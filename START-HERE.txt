@@ -77,13 +77,17 @@ the selected target. The target does not change your monitor.
 
 CPU TEMPERATURE AND PACKAGE POWER  /  optional LibreHardwareMonitor
 https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases
-Start LibreHardwareMonitor and check its CPU sensor list. Its web
-server must return JSON at http://127.0.0.1:8085/data.json for Pulse.
-Use Options > Remote Web Server and the loopback address if available.
-Keep access restricted to this PC. Skip this step if you cannot
-restrict access locally. Pulse does not require inbound firewall
-exceptions. It reads AMD CPU Tctl/Tdie or package temperatures and
-package power where exposed. Authenticated endpoints are unsupported.
+Keep Remote Web Server off. Start LibreHardwareMonitor from a
+writable local folder. Verify CPU temperature and package power
+in its sensor tree. Set Options > Logging Interval > 2s and
+enable Options > Log Sensors. Leave LibreHardwareMonitor running.
+Pulse detects the folder automatically. If needed, place the entire
+LibreHardwareMonitor folder beside Pulse.exe, with the executable
+at LibreHardwareMonitor\LibreHardwareMonitor.exe. Restart both apps.
+Check Pulse Settings for Local CSV. The CSV contains all sensors,
+grows while logging is enabled and remains on disk. Delete older
+logs you no longer need. If you already use a loopback-only HTTP
+feed on port 8085, it remains available as a fallback.
 
 OBS STUDIO  /  optional
 Open Tools > WebSocket Server Settings in OBS Studio. Enable the

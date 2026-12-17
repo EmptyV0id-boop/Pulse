@@ -134,14 +134,31 @@ func readGPU(r io.Reader) {
 	}
 }
 func lhm() {
+	exe, _ := os.Executable()
+	base := filepath.Dir(exe)
+	var dir string
+	var refresh time.Time
 	client := http.Client{Timeout: 1200 * time.Millisecond, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	for {
+		if time.Now().After(refresh) {
+			dir = monitorDirectory()
+			refresh = time.Now().Add(12 * time.Second)
+		}
+		if m := recentLog([]string{dir, filepath.Join(base, "LibreHardwareMonitor"), base}, time.Now()); len(m) > 0 {
+			m["sensorSource"] = "Local CSV"
+			extra.Store(reading{time.Now(), m})
+			time.Sleep(2 * time.Second)
+			continue
+		}
 		resp, e := client.Get("http://127.0.0.1:8085/data.json")
 		if e == nil {
 			var root Node
 			if json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&root) == nil {
 				m := M{}
 				sensors(root, m)
+				if len(m) > 0 {
+					m["sensorSource"] = "Local HTTP"
+				}
 				extra.Store(reading{time.Now(), m})
 			}
 			resp.Body.Close()
@@ -345,4 +362,35 @@ func cpuName() string {
 		return "Processor"
 	}
 	return strings.TrimSpace(syscall.UTF16ToString(buf[:]))
+}
+
+// Query only the installation directory of LibreHardwareMonitor.
+func monitorDirectory() string {
+	snap, e := syscall.CreateToolhelp32Snapshot(syscall.TH32CS_SNAPPROCESS, 0)
+	if e != nil {
+		return ""
+	}
+	defer syscall.CloseHandle(snap)
+	var p syscall.ProcessEntry32
+	p.Size = uint32(unsafe.Sizeof(p))
+	for e = syscall.Process32First(snap, &p); e == nil; e = syscall.Process32Next(snap, &p) {
+		if !strings.EqualFold(syscall.UTF16ToString(p.ExeFile[:]), "LibreHardwareMonitor.exe") {
+			continue
+		}
+		h, err := syscall.OpenProcess(0x1000, false, p.ProcessID)
+		if err != nil {
+			continue
+		}
+		var buf [32768]uint16
+		n := uint32(len(buf))
+		ok, _, _ := kernel.NewProc("QueryFullProcessImageNameW").Call(uintptr(h), 0, uintptr(unsafe.Pointer(&buf[0])), uintptr(unsafe.Pointer(&n)))
+		syscall.CloseHandle(h)
+		if ok != 0 {
+			path := syscall.UTF16ToString(buf[:n])
+			if len(path) > 2 && path[1] == ':' && strings.EqualFold(filepath.Base(path), "LibreHardwareMonitor.exe") {
+				return filepath.Dir(path)
+			}
+		}
+	}
+	return ""
 }

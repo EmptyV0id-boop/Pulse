@@ -193,7 +193,7 @@ func sensors(n Node, m M) {
 	name := strings.ToLower(n.Text)
 	v, e := strconv.ParseFloat(strings.Replace(number.FindString(n.Value), ",", ".", 1), 64)
 	if e == nil && strings.Contains(id, "cpu/") {
-		if strings.Contains(id, "/temperature/") && (strings.Contains(name, "tctl") || strings.Contains(name, "package") || strings.Contains(name, "tdie")) {
+		if strings.Contains(id, "/temperature/") && tempPriority(name) > 0 {
 			if strings.Contains(n.Value, "°F") {
 				v = (v - 32) / 1.8
 			}

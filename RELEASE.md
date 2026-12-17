@@ -1,5 +1,3 @@
-Pulse 1.3 adds update checks, in-app release notes, download progress and an Update & restart button. Game selection, graph mode, refresh target, history length, temperature threshold, accent color and startup check preference now persist.
+Read CPU temperature and package power from LibreHardwareMonitor without enabling its web server. Choose Options → Logging Interval → 2s, then Options → Log Sensors. Keep LibreHardwareMonitor running and check Pulse Settings for Local CSV. Logs stay on your PC and grow while enabled.
 
-For the first install or an upgrade from 1.2, download Pulse-Windows-x64.zip. Quit the old app, extract to a new folder and copy your existing PresentMon.exe beside Pulse.exe. Keep your old folder until you have verified the new build.
-
-This unsigned preview uses GitHub release checksums. Live Windows updates and hardware integrations still need end-to-end verification.
+Pulse prioritizes the Ryzen package reading over individual CCD readings. The existing local HTTP feed remains a fallback. This update leaves PresentMon and saved preferences in place.

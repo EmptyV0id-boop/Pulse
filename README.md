@@ -11,7 +11,7 @@ Extract the ZIP to a writable folder and open Pulse.exe. Pulse launches a local 
 Already using an earlier version? Quit through Settings, extract the new version into a fresh folder, and copy your trusted PresentMon.exe into it. No other monitoring software is bundled.
 
 - Windows counters provide CPU, RAM, disk and network readings.
-- NVIDIA GPU data comes from nvidia-smi. LibreHardwareMonitor can provide local CPU sensor data.
+- NVIDIA GPU data comes from nvidia-smi. For CPU temperature and package power, run LibreHardwareMonitor, set Options → Logging Interval → 2s and enable Log Sensors. Leave the remote web server off. Pulse looks for the latest local CSV beside the running monitor, inside a LibreHardwareMonitor folder beside Pulse.exe or next to Pulse.exe. CSV logs grow over time and stay on your PC.
 - The optional PresentMon console app supplies frame intervals for Geometry Dash, Roblox, Minecraft and Fortnite. Auto follows the foreground supported game.
 - Optional OBS Studio integration uses a local WebSocket connection. The password stays in memory.
 
