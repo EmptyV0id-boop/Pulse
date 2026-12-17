@@ -63,10 +63,18 @@ $('hardware').innerHTML=['NVIDIA GPU','Processor'].map((n,i)=>'<section class=se
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i))
 function plot(el,arr,color,full=false){
 let w=el.clientWidth,h=el.clientHeight,d=devicePixelRatio;el.width=w*d;el.height=h*d;let ctx=el.getContext('2d');ctx.scale(d,d)
-let left=full?36:0,right=w-(full?7:0),bottom=h-(full?25:0),top=full?13:6
+let left=full?36:0,right=w-(full?7:0),bottom=h-(full?25:2),top=full?13:2
 let goal=ms?1000/$('target').value:+$('target').value
-let valid=arr.filter(Number.isFinite);if(!valid.length)return;let min=Math.min(...valid),max=Math.max(...valid),pad=(max-min)*.16+.001
-min-=pad;max+=pad
+let valid=arr.filter(Number.isFinite);if(!valid.length)return;
+// CPU and GPU percentages always use the same 0–100 scale.
+let min=0,max=100
+if(full){
+ min=Math.min(...valid);max=Math.max(...valid)
+ const pad=(max-min)*.16+.001
+ min-=pad;max+=pad
+}else{
+ arr=arr.map(n=>Number.isFinite(n)?Math.max(0,Math.min(100,n)):n)
+}
 let x=i=>left+(right-left)*i/(arr.length-1),y=n=>bottom-(bottom-top)*(n-min)/(max-min)
 if(full){
 ctx.font='12px Arial';ctx.fillStyle='#9b9caf';ctx.strokeStyle='#292938'
