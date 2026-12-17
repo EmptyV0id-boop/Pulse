@@ -5,10 +5,20 @@
 @media(min-width:701px) and (orientation:portrait){main{padding:0 4vw}header{height:10vw}.tools{margin:3vw 0}section{padding:3vw}.heroBody{display:block}.summary{display:flex;align-items:center;justify-content:space-between}.big{font-size:12vw}.low{gap:6vw}.low b,.usage{font-size:4.6vw}.plot{height:30vw;margin-top:3vw}.spark{height:12vw}.stats b,.line b,h2{font-size:2.2vw}small,.line,.foot,p,footer{font-size:1.8vw}.line{margin-top:3.2vw}.bar{height:1.5vw}.grid{gap:2.2vw;margin-top:2.2vw}}
 @media(max-width:940px){.heroBody{grid-template-columns:32% 1fr}.stats div+div{padding-left:4%}.stats b{font-size:17px}}
 @media(max-width:700px){main{padding:0 14px 20px}header{height:66px}.group,.pick{gap:7px}strong{font-size:22px}#logo{width:30px}button{height:35px;padding:0 8px}#status{font-size:12px;margin:0 3px}#expand{display:none}h1{font-size:21px}.tools{margin:19px 0 14px}.pick{font-size:14px;padding:0 9px;height:36px}section{padding:16px;border-radius:15px}.heroBody{display:block}.summary{display:flex;align-items:center;justify-content:space-between}.big{font-size:17vw}.unit{font-size:15px;margin-left:6px}.low{gap:14px;margin:0}.low b{font-size:20px}small,.foot,.tabs button{font-size:12px}.tabs button{padding:0 9px}.plot{margin-top:14px;height:165px}.grid{grid-template-columns:1fr;gap:13px;margin-top:13px}.foot{gap:4px;margin-top:13px;padding-top:13px}.foot svg{display:none}footer{font-size:12px}.spark{height:55px}.reading{margin-top:12px}.hero h2{font-size:15px}}
-#empty{overflow:auto;overflow-wrap:anywhere;font-size:14px;position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#b7b4ce;background:#ffffff03;border-radius:12px;padding:18px;line-height:1.5}#empty[hidden]{display:none}#help{color:#c3b3ff}p{line-height:1.45}dialog{max-height:90vh}#slStatus{font-weight:bold;text-align:right}#slHint{font-size:13px}.big{font-size:clamp(52px,6vw,90px)}@media(orientation:portrait){.big{font-size:11vw}}.pick{max-width:60%}.stats b{font-size:clamp(15px,1.5vw,21px)}.bar i{width:0}.heroBody{gap:8px}.usage{white-space:nowrap}#output{font-size:14px}[hidden]{display:none!important}#notice{color:var(--a);margin:0 0 15px;width:100%}#notes{white-space:pre-wrap;max-height:160px;overflow:auto}#apply{background:var(--a);color:#101117;font-weight:bold}#apply,#check{margin-top:12px;width:100%}button:disabled{opacity:.6;cursor:wait}#saved{margin-bottom:15px}#cpuActions button{margin:10px 0;width:100%}#cpuInfo{color:var(--a)}</style>
+#empty{overflow:auto;overflow-wrap:anywhere;font-size:14px;position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#b7b4ce;background:#ffffff03;border-radius:12px;padding:18px;line-height:1.5}#empty[hidden]{display:none}#help{color:#c3b3ff}p{line-height:1.45}dialog{max-height:90vh}#slStatus{font-weight:bold;text-align:right}#slHint{font-size:13px}.big{font-size:clamp(52px,6vw,90px)}@media(orientation:portrait){.big{font-size:11vw}}.pick{max-width:60%}.stats b{font-size:clamp(15px,1.5vw,21px)}.bar i{width:0}.heroBody{gap:8px}.usage{white-space:nowrap}#output{font-size:14px}[hidden]{display:none!important}#notice{color:var(--a);margin:0 0 15px;width:100%}#notes{white-space:pre-wrap;max-height:160px;overflow:auto}#apply{background:var(--a);color:#101117;font-weight:bold}#apply,#check{margin-top:12px;width:100%}button:disabled{opacity:.6;cursor:wait}#saved{margin-bottom:15px}#cpuActions button{margin:10px 0;width:100%}#cpuInfo{color:var(--a)}#bench{width:min(94vw,540px);max-height:89vh}#bench label{margin:16px 0}#bench select{max-width:71%}
+#benchButton{font-size:14px;color:var(--a);border-color:color-mix(in srgb,var(--a) 35%,transparent);gap:8px;padding:0 14px}
+#benchButton svg{width:18px}#benchButton.busy{color:#67e0c5}
+#startRun,#cancelRun{width:100%;margin:15px 0 4px}#startRun{background:var(--a);color:#111119;font-weight:bold}
+#runBar{width:100%;height:10px;margin-top:12px;accent-color:var(--a)}#results{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+#runList{width:100%;max-width:100%!important;margin-top:12px}#runMsg{color:var(--a)}
+#bench table{border-collapse:collapse;width:100%;font-size:14px;margin:14px 0}#bench th,#bench td{text-align:right;padding:8px 0;border-bottom:1px solid var(--line)}
+#bench th,#bench td:first-child,#bench td:last-child{color:var(--mut);font-weight:normal}#bench th:first-child,#bench td:first-child{text-align:left}#bench td:nth-child(2){font-weight:bold}
+#bench summary{cursor:pointer;margin:12px 0;color:var(--a);font-size:14px}#clearRuns,#exportRun{font-size:14px;height:34px}
+@media(max-width:700px){.tools h1{display:none}#benchButton{padding:0 9px;height:36px;font-size:13px}#benchButton svg{display:none}#bench table{font-size:13px}.tools{gap:5px}}
+</style>
 <main>
 <header><div class=group><svg id=logo viewBox="0 0 36 36"><path d="M2 19h7L15 5l6 26 6-18 3 6h4"/></svg><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" data-i=settings></button></div></header>
-<div class="row tools"><h1>Overview</h1><div class=pick><i data-i=game></i><span id=gameName>Auto</span><select id=game aria-label="Game profile"><option>Auto<option>Roblox<option>Geometry Dash<option>Fortnite<option>Minecraft (Java)<option>Minecraft (Bedrock)</select><i data-i=down></i></div></div>
+<div class="row tools"><div class=group><h1>Overview</h1><button id=benchButton><i data-i=pulse></i><span id=benchLabel>Benchmark</span></button></div><div class=pick><i data-i=game></i><span id=gameName>Auto</span><select id=game aria-label="Game profile"><option>Auto<option>Roblox<option>Geometry Dash<option>Fortnite<option>Minecraft (Java)<option>Minecraft (Bedrock)</select><i data-i=down></i></div></div>
 <button id=notice hidden></button><div id=warning hidden role=status></div>
 <section class=hero><div class=row><div class="group accent"><i data-i=pulse></i><h2 style="color:white" id=title>Performance</h2></div><div class=tabs><button class=on>FPS</button><button>Frametime</button></div></div>
 <div class=heroBody><div class=summary><div><span class=big id=fps></span><span class=unit id=unit>FPS</span></div><div class=low><div><small id=l1>1% low</small><b id=low></b></div><div><small id=l2>0.1% low</small><b id=rare></b></div></div></div><div class=plot><div id=empty></div><canvas id=chart></canvas><div id=tip hidden></div></div></div>
@@ -21,6 +31,22 @@
 <section><div class=group><i class=accent data-i=disk></i><h2>Disk activity</h2></div><div class="stats foot" id=disk></div></section>
 </div><footer class=row><span>Local readings · 1 second</span><span id=clock></span></footer>
 </main>
+<dialog id=bench aria-labelledby=benchTitle>
+<div class=row><h2 id=benchTitle>Game benchmark</h2><button id=benchClose aria-label="Close benchmark" data-i=x></button></div>
+<div id=setupRun>
+<label>Game<select id=benchGame aria-label="Benchmark game"></select></label>
+<label>Duration<select id=duration><option value=30>30 seconds<option value=60 selected>1 minute<option value=180>3 minutes</select></label>
+<p id=benchIntro></p>
+<button id=startRun>Start benchmark</button></div>
+<div id=running hidden><div class="row line"><b id=runGame></b><b id=remain></b></div><progress id=runBar max=1 value=0></progress><p id=runCount></p><button id=cancelRun>Cancel benchmark</button></div>
+<p role=status id=runMsg></p>
+<div id=results hidden><div class=row><h2>Recent runs</h2><button id=exportRun>Export CSV</button></div>
+<select id=runList aria-label="Review a benchmark"></select>
+<p id=runDetail></p>
+<table><thead><tr><th>Metric</th><th>Selected</th><th>Previous</th></tr></thead><tbody id=runStats></tbody></table>
+<p id=compareHint></p>
+<details><summary>How to read the results</summary><p>Frame budget is the percentage of individual frames at or below the target interval. At 480 Hz, that’s 2.08 ms. Long frames took over 16.67 ms. The lows use the average of the slowest 1% or 0.1% of frame intervals and need at least 100 or 1,000 frames.</p><p>The previous column uses the closest older run of the same game, duration and target. Streamlabs activity means Pulse detected it at least once. Only summaries are kept, up to 10 on this PC.</p></details>
+<button id=clearRuns>Clear history</button></div></dialog>
 <dialog id=modal><div class=row><h2>Dashboard settings</h2><button id=closeBtn aria-label="Close" data-i=x></button></div>
 <h2>Pulse v__VERSION__</h2><p id=updateStatus role=status>Updates via GitHub</p><p id=notes></p>
 <button id=apply hidden>Update &amp; restart</button><button id=check>Check for updates</button>
@@ -44,7 +70,7 @@ min-=pad;max+=pad
 let x=i=>left+(right-left)*i/(arr.length-1),y=n=>bottom-(bottom-top)*(n-min)/(max-min)
 if(full){
 ctx.font='12px Arial';ctx.fillStyle='#9b9caf';ctx.strokeStyle='#292938'
-for(let j=0;j<=4;j++){let n=min+(max-min)*j/4;ctx.fillText(n.toFixed(ms?2:0),0,y(n)+4);ctx.beginPath();ctx.moveTo(left,y(n));ctx.lineTo(right,y(n));ctx.stroke();ctx.textAlign=j===4?'right':j?'center':'left';ctx.fillText(j===4?'Now':'−'+(1-j/4)*$('range').value+'s',left+(right-left)*j/4,h-3);ctx.textAlign='left'}
+for(let j=0;j<=4;j++){let n=min+(max-min)*j/4;ctx.fillText(n.toFixed(ms?2:0),0,y(n)+4);ctx.beginPath();ctx.moveTo(left,y(n));ctx.lineTo(right,y(n));ctx.stroke();ctx.textAlign=j===4?'right':j?'center':'left';let age=(arr.length-1)*(1-j/4);ctx.fillText(j===4?'Now':'−'+Number(age.toFixed(2))+'s',left+(right-left)*j/4,h-3);ctx.textAlign='left'}
 if(goal>min&&goal<max){ctx.setLineDash([5,5]);ctx.strokeStyle=color+'88';ctx.beginPath();ctx.moveTo(left,y(goal));ctx.lineTo(right,y(goal));ctx.stroke();ctx.setLineDash([])}
 }
 ctx.beginPath();arr.forEach((n,i)=>{if(Number.isFinite(n)){if(!Number.isFinite(arr[i-1]))ctx.moveTo(x(i),y(n));else ctx.lineTo(x(i),y(n))}});ctx.lineJoin='round';ctx.strokeStyle=color;ctx.lineWidth=full?2.5:2;ctx.shadowBlur=7;ctx.shadowColor=color+'70';ctx.stroke();ctx.shadowBlur=0;ctx.lineTo(right,bottom);ctx.lineTo(left,bottom);ctx.closePath();let grad=ctx.createLinearGradient(0,top,0,bottom);grad.addColorStop(0,color+'55');grad.addColorStop(1,color+'00');ctx.fillStyle=grad;if(valid.length===arr.length)ctx.fill()
@@ -54,7 +80,7 @@ function stats(id,names,values){$(id).innerHTML=names.map((n,i)=>'<div>'+n+'<b>'
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),round=Math.round,ok=Number.isFinite,fmt=(n,u='',d=0)=>ok(n)?n.toFixed(d)+u:'—',put=(id,v)=>$(id).textContent=v
 let paused=false,ms=false,historyData=[],current={},alive=false,busy=false,selection='Auto',sampleTime=''
 function render(){
-let a=historyData.slice(-Number($('range').value)),h=current,tar=Number($('target').value),games=h.games||{}
+let a=historyData.slice(-Number($('range').value)-1),h=current,tar=Number($('target').value),games=h.games||{}
 let chosen=selection==='Auto'?(games[h.focused]?h.focused:Object.keys(games).sort((x,y)=>games[y].fps-games[x].fps)[0]):selection
 let f=games[chosen]||{},values=a.map(s=>s.games?.[chosen]?.fps),valid=values.filter(ok)
 put('status',paused?'Paused':alive?'Live':'Waiting');put('title',chosen||'Performance')
@@ -79,7 +105,7 @@ stats('disk',['Read','Write','Busy'],[fmt(h.read/1e6,' MB/s',1),fmt(h.write/1e6,
 streamlabs(h.streamlabs);put('clock',sampleTime);put('cpuInfo',h.cpuInfo||'Starting built-in CPU sensors…');$('cpuActions').hidden=h.sensorSource==='Built-in'&&ok(h.ct)&&ok(h.cw)
 }
 async function poll(){if(busy)return;busy=true
-try{let resp=await fetch('data',{signal:AbortSignal.timeout(3000)});if(!resp.ok)throw Error();let h=await resp.json();if(!paused&&h){alive=true;current=h;historyData.push(h);if(historyData.length>120)historyData.shift();sampleTime=new Date().toLocaleTimeString()}}
+try{let resp=await fetch('data',{signal:AbortSignal.timeout(3000)});if(!resp.ok)throw Error();let h=await resp.json();if(!paused&&h){alive=true;current=h;let stamp=Date.now(),gap=Math.min(120,Math.round((stamp-(historyData.at(-1)?.stamp||stamp))/1000)-1);for(let n=0;n<gap;n++)historyData.push({});h.stamp=stamp;historyData.push(h);historyData=historyData.slice(-121);sampleTime=new Date().toLocaleTimeString()}}
 catch{if(!paused){alive=false;current={pm:'Collector offline. Restart Pulse.exe.'};historyData=[];sampleTime='Offline'}}
 finally{busy=false}if(!paused)render()}
 $('pause').innerHTML=icon('pause');$('pause').onclick=()=>{paused=!paused;$('pause').innerHTML=icon(paused?'play':'pause');$('pause').ariaLabel=paused?'Resume display':'Pause display';if(!paused){historyData=[];poll()}render()}
@@ -101,7 +127,7 @@ put('drop',fmt(s.Skipped)+' / '+fmt(s.Dropped))
 put('slHint',!s.State?'Open Streamlabs Desktop to connect automatically.':s.State==='unavailable'?'Waiting for the local Streamlabs API…':!active&&!rec?'Connected · Waiting for a stream or recording.':!ok(s.Skipped)?'Skipped frames unavailable in this session.':'')
 $('slHint').hidden=!$('slHint').textContent
 }
-$('quit').onclick=async()=>{await saveChain;clearInterval(interval);try{await fetch('quit',{method:'POST'})}catch{}$('modal').close();document.querySelector('main').textContent='Pulse stopped. You can close this window.';window.close()}
+$('quit').onclick=async()=>{if(benchData.active&&!confirm('Quit Pulse and discard the active benchmark?'))return;await saveChain;clearInterval(interval);try{await fetch('quit',{method:'POST'})}catch{}$('modal').close();document.querySelector('main').textContent='Pulse stopped. You can close this window.';window.close()}
 put('rate','—');window.onresize=render;render();poll();const interval=setInterval(poll,1000)
 async function retryCPU(admin){
  if(admin&&!confirm('Request administrator access for the bundled PulseSensors.exe reader for this session? No drivers will be installed.'))return
@@ -130,6 +156,7 @@ $('notice').onclick=()=>{$('modal').showModal();$('modal').scrollTop=0}
 $('check').onclick=checkUpdate
 $('apply').onclick=async()=>{
  if(!offer)return
+ if(benchData.active){put('updateStatus','Finish or cancel the benchmark before updating.');return}
  $('apply').disabled=$('check').disabled=$('quit').disabled=true
  put('updateStatus','Downloading '+offer+'…')
  let progress=setInterval(async()=>{try{let j=await updateCall('progress');if($('apply').disabled)put('updateStatus',j.percent<100?'Downloading · '+j.percent+'%':'Checking the new build…')}catch{}},600)
@@ -150,4 +177,74 @@ async function initPrefs(){
 }
 $('modal').addEventListener('change',savePrefs)
 initPrefs()
+let benchData={},review=0,benchBusy=false
+const runMetrics=[
+ ['Average FPS','Avg','',1],['1% low','Low','',1],['0.1% low','Rare','',1],['Within budget','Budget','%',1],['Longest frame','Worst',' ms',2],['Long frames','Long','',0],['Peak GPU','GPU',' °C',0],['Peak CPU','CPU',' °C',0],['Peak VRAM','VRAM',' GiB',2]
+]
+function metricValue(r,k){return k==='VRAM'&&ok(r?.VRAM)?r.VRAM/1024:r?.[k]}
+function mode(r){return [r.Live?'Live':'',r.Recording?'Recording':''].filter(Boolean).join(' + ')||'No stream or recording detected'}
+function resultView(){
+ const rows=benchData.history||[],r=rows[review]
+ if(!r)return
+ const old=rows.slice(review+1).find(x=>x.Game===r.Game&&x.Seconds===r.Seconds&&x.Target===r.Target)
+ put('runDetail',r.Count.toLocaleString()+' frames · '+r.Target+' Hz · '+mode(r)+(r.Coverage<90||r.Coverage>110?' · Timing gaps detected. Try again with the game in focus.':''))
+ $('runStats').replaceChildren()
+ for(const [label,key,unit,digits] of runMetrics){
+ const tr=document.createElement('tr')
+ for(const cell of [label,fmt(metricValue(r,key),unit,digits),fmt(metricValue(old,key),unit,digits)]){
+ const td=document.createElement('td');td.textContent=cell;tr.append(td)}
+ $('runStats').append(tr)
+ }
+ put('compareHint',old?'Previous · '+new Date(old.Date).toLocaleString()+' · '+mode(old):'Repeat this game, duration and target to compare runs.')
+}
+function drawBench(d){
+ const was=benchData.active,rows=d.history||[],changed=JSON.stringify(rows)!==JSON.stringify(benchData.history||[])
+ benchData=d
+ const active=!!d.active,waiting=d.elapsed<0
+ $('setupRun').hidden=active;$('running').hidden=!active;$('results').hidden=!rows.length
+ $('clearRuns').disabled=active;$('benchButton').classList.toggle('busy',active)
+ let left=waiting?-d.elapsed:Math.max(0,d.duration-d.elapsed)
+ put('benchLabel',active?(waiting?'Starts in ':'Running · ')+left+'s':was&&changed?'View results':'Benchmark')
+ if(active){put('runGame',d.game);put('remain',waiting?'Starts in '+left+'s':left+'s left');$('runBar').value=Math.max(0,d.elapsed/d.duration);put('runCount',waiting?'Switch back to the game now.':d.count.toLocaleString()+' frames captured · You can close this panel.')}
+ put('runMsg',d.message||'')
+ if(changed&&rows.length){
+ review=0;$('runList').replaceChildren()
+ rows.forEach((r,i)=>$('runList').add(new Option(r.Game+' · '+r.Seconds+'s · '+new Date(r.Date).toLocaleString(),i)))
+ resultView()
+ }
+}
+async function runAction(action){
+ if(benchBusy)return
+ benchBusy=true
+ try{
+ const response=await fetch('benchmark',{method:'POST',headers:{'X-Pulse':'1','Content-Type':'application/json'},body:JSON.stringify({Action:action,Game:$('benchGame').value,Seconds:+$('duration').value,Target:+$('target').value})})
+ if(!response.ok)throw Error()
+ drawBench(await response.json())
+ }catch{put('runMsg','Unable to read benchmark status. Reopen the panel to retry.')}
+ finally{benchBusy=false}
+}
+$('benchButton').onclick=()=>{
+ const h=current.games||{}
+ const game=selection!=='Auto'?selection:current.focused||Object.keys(h).sort((a,b)=>h[b].fps-h[a].fps)[0]||'Geometry Dash'
+ $('benchGame').innerHTML=$('game').innerHTML;$('benchGame').remove(0);$('benchGame').value=game
+ put('benchIntro','Target '+$('target').value+' Hz · You’ll have 5 seconds to return to the game. Capture stays on that game while this panel is closed or the display is paused.')
+ $('bench').showModal();$('bench').scrollTop=0;runAction('status')
+}
+$('benchClose').onclick=()=>$('bench').close()
+$('startRun').onclick=()=>runAction('start')
+$('cancelRun').onclick=()=>runAction('cancel')
+$('runList').onchange=()=>{review=+$('runList').value;resultView()}
+$('clearRuns').onclick=()=>{if(confirm('Remove all saved benchmark summaries from this PC?'))runAction('clear')}
+$('exportRun').onclick=()=>{
+ const columns=['Date','Game','Seconds','Target','Count','Live','Recording','Avg','Low','Rare','Budget','Worst','Long','GPU','CPU','VRAM']
+ const lines=['Start UTC,Game,Seconds,Target Hz,Frames,Live,Recording,Average FPS,1% low FPS,0.1% low FPS,Within budget %,Longest frame ms,Frames over 16.67 ms,Peak GPU C,Peak CPU C,Peak VRAM GiB']
+ for(const r of benchData.history){
+ lines.push(columns.map(k=>{let v=metricValue(r,k)
+ if(k==='Date')return new Date(v).toISOString()
+ if(k==='Game')return '"'+String(v).replace(/[^A-Za-z0-9 ()]/g,'')+'"'
+ return typeof v==='boolean'?String(v):ok(v)?Number(v.toFixed(4)):''}).join(','))}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));a.download='Pulse-benchmarks.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+runAction('status')
+setInterval(()=>{if(benchData.active||$('bench').open)runAction('status')},1000)
 </script></html>

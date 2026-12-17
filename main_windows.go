@@ -255,6 +255,7 @@ func monitor() {
 		}
 		m["cpuInfo"], _ = helperInfo.Load().(string)
 		m["streamlabs"], _ = slLatest.Load().(slSample)
+		bench.tick(time.Now(), m)
 		latest.Store(m)
 	}
 }
@@ -272,6 +273,7 @@ func main() {
 		fmt.Println(version)
 		return
 	}
+	bench.load()
 	ln, e := net.Listen("tcp4", "127.0.0.1:0")
 	if e != nil {
 		alert(e.Error())
@@ -309,6 +311,12 @@ func main() {
 			default:
 				http.Error(w, "Busy", 409)
 			}
+		case "benchmark":
+			if r.Method != "POST" || r.Header.Get("X-Pulse") != "1" {
+				http.Error(w, "Forbidden", 403)
+				return
+			}
+			bench.serve(w, r)
 		case "prefs":
 			settings(w, r)
 		case "check", "install", "progress":

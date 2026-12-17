@@ -75,6 +75,31 @@ at least 100 and 1,000 frames respectively. The graph samples once
 a second. On target is the share of valid visible samples meeting
 the selected target. The target does not change your monitor.
 
+BENCHMARKS
+Open a supported game and confirm the FPS display is working.
+Choose Benchmark, select a game and duration, and start. Return to
+gameplay during the five-second countdown. Capture continues with
+the panel closed or the display paused. Keep Pulse running until
+the timer ends. Repeat the same scene with different settings to
+compare.
+
+Pulse pins the selected game's busiest swap chain at the start of
+capture. Metrics use frame intervals received from PresentMon
+during that window. Within budget counts intervals at or below
+1000 divided by your target in Hz. Long frames exceed 1/60 second.
+Lows invert the mean duration of the slowest 1% or 0.1% of
+intervals. A timing warning appears when the summed intervals
+differ from elapsed time by more than 10%. Changing windows or a
+game restarting can affect the capture.
+
+Peaks use once-per-second sensor samples. Streamlabs tags mean
+streaming or recording was detected at least once during the run.
+Comparison uses the most recent older result with the same game,
+duration and target. Up to 10 summaries persist in
+%APPDATA%\Pulse\benchmarks.json. Use Export CSV to save them
+elsewhere or Clear history to remove them. Raw frame samples are
+not saved.
+
 CPU TEMPERATURE AND PACKAGE POWER
 Pulse starts its bundled LibreHardwareMonitorLib helper, PulseSensors.exe,
 with normal permissions. The helper needs .NET Framework 4.8 on Windows.
@@ -103,8 +128,8 @@ Streamlabs Desktop and wait for it to finish loading.
 
 PRIVACY AND BUILD
 Pulse serves its embedded interface on a random IPv4 loopback port
-and uses a random path. No online account, telemetry upload or saved
-session logs. The URL is temporary. The CPU reader is included. The browser may retain history.
+and uses a random path. No online account, telemetry upload or raw
+frame logs. The URL is temporary. The CPU reader is included. The browser may retain history.
 
 To rebuild with Go 1.24.4 or later on Windows, open a terminal in the downloaded
 source repository and run

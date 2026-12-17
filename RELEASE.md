@@ -1,3 +1,3 @@
-Built-in CPU monitoring. Pulse now includes LibreHardwareMonitorLib and starts a background CPU reader automatically. Turn off Log Sensors and exit standalone LibreHardwareMonitor. Check Settings → Sensor setup for Built-in.
+Benchmark a game for 30, 60 or 180 seconds with a five-second countdown. Compare against your last matching run, including average FPS, 1% and 0.1% lows, longest frame, long-frame count, time-budget hits and peak CPU temperature, GPU temperature and VRAM. Streamlabs activity is marked for each run.
 
-Ryzen sensors require PawnIO. No drivers are installed. If hardware access is restricted, you can request Windows approval for the unsigned CPU reader alone. Only approve a build you trust. Existing local sensor feeds still work as fallbacks. See NOTICES.md in the repository for library information.
+The last 10 summaries stay on your PC. Review, export CSV or clear them from Benchmark. PresentMon is required. Graph time labels now reflect the available history.

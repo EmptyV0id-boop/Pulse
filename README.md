@@ -8,12 +8,20 @@ A portable Windows x64 gaming dashboard with live frame graphs, hardware reading
 
 Extract the ZIP to a writable folder and open Pulse.exe. Pulse launches a local dashboard in Edge or your default browser. The app is unsigned. Review the source or build locally if you prefer. Keep Windows security features enabled.
 
-Already using an earlier version? Quit through Settings, extract the new version into a fresh folder, and copy your trusted PresentMon.exe into it. No other monitoring software is bundled.
+Already using an earlier version? Quit through Settings, extract the new version into a fresh folder, and copy your trusted PresentMon.exe into it.
 
 - Windows counters provide CPU, RAM, disk and network readings.
 - NVIDIA GPU data comes from nvidia-smi. CPU temperature and package power use an embedded LibreHardwareMonitorLib helper. It starts with Pulse and exits when the local connection closes. No CSV logging or standalone monitoring window is necessary. See [notices](NOTICES.md). Ryzen sensors may require an installed PawnIO driver and Windows approval. The reader uses normal permissions first. Optional elevation applies only to the CPU helper for this session. Previous CSV and loopback readings are fallbacks.
 - The optional PresentMon console app supplies frame intervals for Geometry Dash, Roblox, Minecraft and Fortnite. Auto follows the foreground supported game.
 - Streamlabs Desktop connects automatically on this PC through its local TCP interface. Pulse only queries status and performance. No token, stream key or Remote Control setup is needed. Some builds omit skipped frames.
+
+## Benchmarks
+
+Open a supported game and confirm the FPS display is working. Choose Benchmark, select a game and duration, and start. Return to gameplay during the five-second countdown. Capture continues with the panel closed or the display paused. Keep Pulse running until the timer ends. Repeat the same scene with different settings to compare.
+
+Pulse pins the selected game's busiest swap chain at the start of capture. Metrics use frame intervals received from PresentMon during that window. Within budget counts intervals at or below 1000 divided by your target in Hz. Long frames exceed 1/60 second. Lows invert the mean duration of the slowest 1% or 0.1% of intervals. A timing warning appears when the summed intervals differ from elapsed time by more than 10%. Changing windows or a game restarting can affect the capture.
+
+Peaks use once-per-second sensor samples. Streamlabs tags mean streaming or recording was detected at least once during the run. Comparison uses the most recent older result with the same game, duration and target. Up to 10 summaries persist in %APPDATA%\Pulse\benchmarks.json. Use Export CSV to save them elsewhere or Clear history to remove them. Raw frame samples are not saved.
 
 ## Updates and privacy
 
