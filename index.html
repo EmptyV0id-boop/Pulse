@@ -1,0 +1,162 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pulse | Gaming monitor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07080c;color:#f6f6fc;font:16px Arial,sans-serif;font-variant-numeric:tabular-nums;--a:#ad91ff;--line:#272932;--mut:#a5a7ba;color-scheme:dark}main{max-width:1450px;margin:auto;padding:0 4% 26px}header,.row,.group,button,label,.pick{display:flex;align-items:center;gap:12px}header,.row,label{justify-content:space-between}header{height:80px;border-bottom:1px solid var(--line)}strong{font-size:26px;letter-spacing:-1px}svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}#logo{width:38px;height:38px;color:var(--a);stroke-width:2.7}button,.pick,select{cursor:pointer;border:1px solid #30313b;background:#171820;border-radius:10px;color:inherit;font:inherit}button,.pick{justify-content:center;height:40px;padding:0 10px}button:hover,.pick:hover{background:#272733}button svg{width:18px}small,.mut{color:var(--mut);font-size:14px}#status{color:var(--a);margin-right:9px;font-size:14px}#status:before{content:'';display:inline-block;background:currentColor;border-radius:50%;width:7px;height:7px;margin-right:8px;box-shadow:0 0 11px currentColor}
+.pick{position:relative;padding:0 13px;gap:10px;font-weight:600}.pick select{position:absolute;inset:0;width:100%;opacity:0}.pick:focus-within{outline:2px solid var(--a)}.pick svg:last-child{width:16px}.tools{margin:26px 0 20px}h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-1px}h2{font-size:17px;letter-spacing:-.3px}section,dialog{background:linear-gradient(120deg,#15161e,#101117 70%);border:1px solid var(--line);border-radius:19px;padding:24px;min-width:0;color:inherit}.hero{background:radial-gradient(ellipse at 18% 0%,color-mix(in srgb,var(--a) 11%,transparent),transparent 62%),#111119;border-color:#343143}.tabs{display:flex;background:#0c0c12;border:1px solid var(--line);padding:3px;border-radius:10px}.tabs button{font-size:14px;background:none;border:none;height:29px;color:var(--mut);border-radius:7px;padding:0 13px}.tabs .on{color:#fff;background:#2d2c3c}.accent{color:var(--a)}.heroBody{display:grid;grid-template-columns:26% 1fr;margin-top:18px;align-items:center}.big{font-size:clamp(78px,7.7vw,112px);letter-spacing:-.065em;line-height:1.05;font-weight:600}.unit{font-size:20px;margin-left:10px;color:var(--a);font-weight:bold}.low{display:flex;gap:26px;margin-top:22px}.low b{font-size:24px;display:block;margin-top:6px}.plot{height:205px;position:relative}canvas{display:block;width:100%;height:100%}.foot{border-top:1px solid var(--line);margin-top:19px;padding-top:17px;font-size:14px;color:var(--mut)}.foot b{color:white}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:18px}.sensor{--c:#54e3d2}.sensor:nth-child(2){--c:#ffaf73}.sensor svg,.usage{color:var(--c)}.usage{font-size:44px;letter-spacing:-2px}.usage span{font-size:23px}.spark{width:65%;height:72px}.reading{margin-top:19px}.stats{display:flex;justify-content:space-between;gap:8px}.stats b{display:block;font-size:20px;margin-top:6px}.stats div{flex:1}.stats div+div{border-left:1px solid var(--line);padding-left:6%}.bar{height:9px;background:#2a2c37;border-radius:6px;overflow:hidden;margin:11px 0 20px}.bar i{display:block;height:100%;background:var(--a);border-radius:inherit;transition:width .6s}.bar:last-child{margin-bottom:0}p{font-size:14px;color:var(--mut);margin-top:6px}.line{margin-top:20px;font-size:15px}.line span{color:var(--mut)}.line b{font-size:16px}.green{color:#65dfb4}dialog{width:min(92%,420px);padding:24px}dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}label{margin:24px 0;font-size:15px}input{accent-color:var(--a);width:21px;height:21px}select{padding:8px}input[type=color]{width:50px;height:32px;background:none;border:none}#warning{background:#36271d;color:#ffc48f;padding:14px;border-radius:10px;margin-bottom:15px}footer{margin-top:20px;color:var(--mut);font-size:14px}#tip{position:absolute;background:#29283a;padding:7px;border-radius:6px;font-size:13px;pointer-events:none;top:0}
+@media(min-width:701px) and (orientation:portrait){main{padding:0 4vw}header{height:10vw}.tools{margin:3vw 0}section{padding:3vw}.heroBody{display:block}.summary{display:flex;align-items:center;justify-content:space-between}.big{font-size:12vw}.low{gap:6vw}.low b,.usage{font-size:4.6vw}.plot{height:30vw;margin-top:3vw}.spark{height:12vw}.stats b,.line b,h2{font-size:2.2vw}small,.line,.foot,p,footer{font-size:1.8vw}.line{margin-top:3.2vw}.bar{height:1.5vw}.grid{gap:2.2vw;margin-top:2.2vw}}
+@media(max-width:940px){.heroBody{grid-template-columns:32% 1fr}.stats div+div{padding-left:4%}.stats b{font-size:17px}}
+@media(max-width:700px){main{padding:0 14px 20px}header{height:66px}.group,.pick{gap:7px}strong{font-size:22px}#logo{width:30px}button{height:35px;padding:0 8px}#status{font-size:12px;margin:0 3px}#expand{display:none}h1{font-size:21px}.tools{margin:19px 0 14px}.pick{font-size:14px;padding:0 9px;height:36px}section{padding:16px;border-radius:15px}.heroBody{display:block}.summary{display:flex;align-items:center;justify-content:space-between}.big{font-size:17vw}.unit{font-size:15px;margin-left:6px}.low{gap:14px;margin:0}.low b{font-size:20px}small,.foot,.tabs button{font-size:12px}.tabs button{padding:0 9px}.plot{margin-top:14px;height:165px}.grid{grid-template-columns:1fr;gap:13px;margin-top:13px}.foot{gap:4px;margin-top:13px;padding-top:13px}.foot svg{display:none}footer{font-size:12px}.spark{height:55px}.reading{margin-top:12px}.hero h2{font-size:15px}}
+#empty{overflow:auto;overflow-wrap:anywhere;font-size:14px;position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#b7b4ce;background:#ffffff03;border-radius:12px;padding:18px;line-height:1.5}#empty[hidden]{display:none}#help{color:#c3b3ff}p{line-height:1.45}dialog{max-height:90vh}#connect{height:31px;font-size:14px}.big{font-size:clamp(52px,6vw,90px)}@media(orientation:portrait){.big{font-size:11vw}}.pick{max-width:60%}.stats b{font-size:clamp(15px,1.5vw,21px)}.bar i{width:0}.heroBody{gap:8px}.usage{white-space:nowrap}#output{font-size:14px}[hidden]{display:none!important}#notice{color:var(--a);margin:0 0 15px;width:100%}#notes{white-space:pre-wrap;max-height:160px;overflow:auto}#apply{background:var(--a);color:#101117;font-weight:bold}#apply,#check{margin-top:12px;width:100%}button:disabled{opacity:.6;cursor:wait}#saved{margin-bottom:15px}</style>
+<main>
+<header><div class=group><svg id=logo viewBox="0 0 36 36"><path d="M2 19h7L15 5l6 26 6-18 3 6h4"/></svg><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" data-i=settings></button></div></header>
+<div class="row tools"><h1>Overview</h1><div class=pick><i data-i=game></i><span id=gameName>Auto</span><select id=game aria-label="Game profile"><option>Auto<option>Roblox<option>Geometry Dash<option>Fortnite<option>Minecraft (Java)<option>Minecraft (Bedrock)</select><i data-i=down></i></div></div>
+<button id=notice hidden></button><div id=warning hidden role=status></div>
+<section class=hero><div class=row><div class="group accent"><i data-i=pulse></i><h2 style="color:white" id=title>Performance</h2></div><div class=tabs><button class=on>FPS</button><button>Frametime</button></div></div>
+<div class=heroBody><div class=summary><div><span class=big id=fps></span><span class=unit id=unit>FPS</span></div><div class=low><div><small id=l1>1% low</small><b id=low></b></div><div><small id=l2>0.1% low</small><b id=rare></b></div></div></div><div class=plot><div id=empty></div><canvas id=chart></canvas><div id=tip hidden></div></div></div>
+<div class="row foot"><span class=group><i data-i=screen></i>Target <b id=goal></b></span><span id=hit></span><span id=time></span></div></section>
+<div class=grid id=hardware></div>
+<div class=grid>
+<section><div class=group><i class=accent data-i=ram></i><h2>Memory</h2></div><div class="row line"><span>VRAM</span><b id=v></b></div><div class=bar><i id=vb></i></div><div class="row line"><span>System RAM</span><b id=m></b></div><div class=bar><i id=mb style="background:#67aaff"></i></div></section>
+<section><div class=row><div class=group><i class=accent data-i=obs></i><h2>OBS Studio</h2></div><button id=connect>Connect</button></div><div class="row line"><span>Output</span><b id=output>Offline</b></div><div class="row line"><span>Bitrate</span><b id=rate></b></div><div class="row line"><span>Skipped / dropped frames</span><b id=drop>—</b></div></section>
+<section><div class=group><i class=accent data-i=wifi></i><h2>Network</h2></div><div class="stats foot" id=net></div></section>
+<section><div class=group><i class=accent data-i=disk></i><h2>Disk activity</h2></div><div class="stats foot" id=disk></div></section>
+</div><footer class=row><span>Local readings · 1 second</span><span id=clock></span></footer>
+</main>
+<dialog id=modal><div class=row><h2>Dashboard settings</h2><button id=closeBtn aria-label="Close" data-i=x></button></div>
+<h2>Pulse v__VERSION__</h2><p id=updateStatus role=status>Updates via GitHub</p><p id=notes></p>
+<button id=apply hidden>Update &amp; restart</button><button id=check>Check for updates</button>
+<label>Check GitHub on startup<input type=checkbox id=autoCheck checked></label><p id=saved>Preferences save on this PC</p>
+<label>Refresh target<select id=target><option>480</option><option>280</option><option>240</option><option>144</option><option>120</option><option>60</option></select></label>
+<label>Graph history<select id=range><option value=60>60 seconds</option><option value=30>30 seconds</option><option value=120>2 minutes</option></select></label>
+<label>Accent color<input type=color id=color value="#ad91ff"></label>
+<label>Temperature alert<select id=temp><option value=85>85 °C</option><option value=75>75 °C</option><option value=65>65 °C</option><option value=55>55 °C</option></select></label>
+<h2>Sensor setup</h2><p id=help></p><p>If you see Access denied, check Windows trace permissions for your account (Performance Log Users). Exit Pulse and sign out and back in after a group change. No firewall changes are needed.</p><p>Place the PresentMon 2.x console executable beside Pulse as PresentMon.exe and restart for FPS. Java detection includes other javaw.exe apps.</p><p>CPU temperature and power use LibreHardwareMonitor at 127.0.0.1:8085. See the included guide for details.</p><p>Frame lows average the slowest 1% and 0.1% of frame times over up to 60 seconds, then convert to FPS. Target percentage uses the visible graph samples.</p><br><button id=quit>Quit Pulse</button></dialog>
+<dialog id=obs><h2>Connect OBS Studio</h2><p>Enable the WebSocket server in OBS Studio under Tools. Use port 4455 with authentication. This connection stays on your PC.</p><label>Server password<input id=pass type=password autocomplete=off style="width:52%;height:36px"></label><div class=row><button id=cancel>Cancel</button><button id=join>Connect</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id),icons={game:'M7 6h10q3 0 4 5l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-5 4-5M6 11h4m-2-2v4m7-2h.1m2-2h.1',down:'M6 9l6 6 6-6',pause:'M8 5v14M16 5v14',play:'M6 4l13 8-13 8Z',expand:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5',settings:'M4 7h7m4 0h5M4 17h3m4 0h9M11 5h4v4h-4zM7 15h4v4H7z',pulse:'M2 12h5l3-9 4 18 3-9h5',screen:'M2 4h20v13H2zM12 17v4m-4 0h8',gpu:'M2 5h20v13H2zM5 18v2h10v-2M11 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M19 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0',cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',ram:'M2 6h20v11H2zM6 10v3m4-3v3m4-3v3m4-3v3M5 17v2m4-2v2m6-2v2m4-2v2',obs:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 12q-8 0-5-7M12 12q4-7 9-1M12 12q4 7-4 8',wifi:'M2 8Q12 0 22 8M5 12q7-6 14 0M8 16q4-4 8 0M12 20h.1',disk:'M2 14l4-9h12l4 9v6H2zM2 14h20M6 17h1',x:'M6 6l12 12M18 6L6 18'}
+const icon=k=>'<svg style="display:block" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
+$('hardware').innerHTML=['NVIDIA GPU','Processor'].map((n,i)=>'<section class=sensor><div class=group>'+icon(i?'cpu':'gpu')+'<h2>'+n+'</h2></div><div class="row reading"><b class=usage id=u'+i+'></b><div class=spark><canvas id=s'+i+'></canvas></div></div><div class="stats foot" id=d'+i+'></div></section>').join('')
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i))
+function plot(el,arr,color,full=false){
+let w=el.clientWidth,h=el.clientHeight,d=devicePixelRatio;el.width=w*d;el.height=h*d;let ctx=el.getContext('2d');ctx.scale(d,d)
+let left=full?36:0,right=w-(full?7:0),bottom=h-(full?25:0),top=full?13:6
+let goal=ms?1000/$('target').value:+$('target').value
+let valid=arr.filter(Number.isFinite);if(!valid.length)return;let min=Math.min(...valid),max=Math.max(...valid),pad=(max-min)*.16+.001
+min-=pad;max+=pad
+let x=i=>left+(right-left)*i/(arr.length-1),y=n=>bottom-(bottom-top)*(n-min)/(max-min)
+if(full){
+ctx.font='12px Arial';ctx.fillStyle='#9b9caf';ctx.strokeStyle='#292938'
+for(let j=0;j<=4;j++){let n=min+(max-min)*j/4;ctx.fillText(n.toFixed(ms?2:0),0,y(n)+4);ctx.beginPath();ctx.moveTo(left,y(n));ctx.lineTo(right,y(n));ctx.stroke();ctx.textAlign=j===4?'right':j?'center':'left';ctx.fillText(j===4?'Now':'−'+(1-j/4)*$('range').value+'s',left+(right-left)*j/4,h-3);ctx.textAlign='left'}
+if(goal>min&&goal<max){ctx.setLineDash([5,5]);ctx.strokeStyle=color+'88';ctx.beginPath();ctx.moveTo(left,y(goal));ctx.lineTo(right,y(goal));ctx.stroke();ctx.setLineDash([])}
+}
+ctx.beginPath();arr.forEach((n,i)=>{if(Number.isFinite(n)){if(!Number.isFinite(arr[i-1]))ctx.moveTo(x(i),y(n));else ctx.lineTo(x(i),y(n))}});ctx.lineJoin='round';ctx.strokeStyle=color;ctx.lineWidth=full?2.5:2;ctx.shadowBlur=7;ctx.shadowColor=color+'70';ctx.stroke();ctx.shadowBlur=0;ctx.lineTo(right,bottom);ctx.lineTo(left,bottom);ctx.closePath();let grad=ctx.createLinearGradient(0,top,0,bottom);grad.addColorStop(0,color+'55');grad.addColorStop(1,color+'00');ctx.fillStyle=grad;if(valid.length===arr.length)ctx.fill()
+if(full&&Number.isFinite(arr.at(-1))){ctx.beginPath();ctx.arc(right,y(arr.at(-1)),4,0,7);ctx.fillStyle=color;ctx.fill();el.onpointermove=e=>{let i=round(clamp((e.offsetX-left)/(right-left),0,1)*(arr.length-1));if(!Number.isFinite(arr[i])){$('tip').hidden=true;return};$('tip').hidden=false;$('tip').style.left=clamp(x(i)-40,0,w-100)+'px';$('tip').textContent=arr[i].toFixed(ms?2:0)+(ms?' ms':' FPS')};el.onpointerleave=()=>$('tip').hidden=true}
+}
+function stats(id,names,values){$(id).innerHTML=names.map((n,i)=>'<div>'+n+'<b>'+values[i]+'</b></div>').join('')}
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),round=Math.round,ok=Number.isFinite,fmt=(n,u='',d=0)=>ok(n)?n.toFixed(d)+u:'—',put=(id,v)=>$(id).textContent=v
+let paused=false,ms=false,historyData=[],current={},alive=false,busy=false,selection='Auto',sampleTime=''
+function render(){
+let a=historyData.slice(-Number($('range').value)),h=current,tar=Number($('target').value),games=h.games||{}
+let chosen=selection==='Auto'?(games[h.focused]?h.focused:Object.keys(games).sort((x,y)=>games[y].fps-games[x].fps)[0]):selection
+let f=games[chosen]||{},values=a.map(s=>s.games?.[chosen]?.fps),valid=values.filter(ok)
+put('status',paused?'Paused':alive?'Live':'Waiting');put('title',chosen||'Performance')
+put('fps',ms?fmt(f.ms,'',2):fmt(f.fps));put('unit',ms?'ms':'FPS')
+put('low',ms?fmt(1000/f[100],'',2):fmt(f[100]));put('rare',ms?fmt(1000/f[1000],'',2):fmt(f[1000]))
+put('l1',ms?'1% slow':'1% low');put('l2',ms?'0.1% slow':'0.1% low')
+put('goal',tar+' Hz');put('time',ms?fmt(f.fps,' FPS'):fmt(f.ms,' ms',2))
+put('hit',valid.length?round(100*valid.filter(n=>n>=tar).length/valid.length)+'% on target':'— on target')
+let message=chosen==='Roblox'&&h.pm==='Waiting for game frames'?'Waiting for Roblox frames. Join an experience and keep the game visible.':h.pm==='PresentMon.exe missing'?'FPS needs PresentMon.exe. Open settings for setup.':h.pm||'Connecting to Pulse…'
+$('empty').hidden=!!f.fps;put('empty',message);put('help',[h.gpu||'No NVIDIA data',f.fps?'Frames received':message,ok(h.ct)?'CPU temperature connected':'No CPU temperature'].join(' · '))
+function graph(id,series,color,full=false){let el=$(id);if(series.length<2||!ok(series.at(-1))){el.width=el.width;return}plot(el,series,color,full)}
+graph('chart',ms?values.map(v=>1000/v):values,$('color').value,true)
+document.querySelector('.sensor h2').textContent=h.gpu||'NVIDIA GPU'
+document.querySelector('.sensor:nth-child(2) h2').textContent=h.model||'Processor'
+;['load','cpu'].forEach((k,i)=>{put('u'+i,fmt(h[k],'%'));graph('s'+i,a.map(s=>s[k]),i?'#ffaf73':'#54e3d2');stats('d'+i,['Temp','Power','Clock'],[fmt(i?h.ct:h.gt,' °C'),fmt(i?h.cw:h.watts,' W'),fmt(i?h.freq:h.clock,' MHz')])})
+function mem(id,n,t){put(id,ok(n)&&t?fmt(n,'',1)+' / '+fmt(t,' GiB',1):'—');$(id+'b').style.width=(t&&ok(n)?clamp(n/t*100,0,100):0)+'%'}
+mem('v',h.vram/1024,h.total/1024);mem('m',h.ram/2**30,h.memory/2**30)
+let warn=[];let growth=historyData.slice(-31);if(growth.length===31&&h.vram-growth[0].vram>=2048&&growth.every((v,i)=>i===0||v.vram>=growth[i-1].vram-32))warn.push('VRAM rose at least 2 GiB over 30 samples. Check whether it keeps rising.');if(h.vram/h.total>=.9)warn.push('VRAM usage is at least 90%.');if(h.ct>=+$('temp').value)warn.push('CPU temperature alert.');if(h.gt>=+$('temp').value)warn.push('GPU temperature alert.')
+$('warning').hidden=!warn.length;put('warning',warn.join(' '));$('vb').style.background=h.vram/h.total>=.9?'#ffae68':''
+stats('net',['Download','Upload'],[fmt(h.down,' Mbps',2),fmt(h.up,' Mbps',2)])
+stats('disk',['Read','Write','Busy'],[fmt(h.read/1e6,' MB/s',1),fmt(h.write/1e6,' MB/s',1),fmt(h.busy,'%')])
+put('clock',sampleTime)
+}
+async function poll(){if(busy)return;busy=true
+try{let resp=await fetch('data',{signal:AbortSignal.timeout(3000)});if(!resp.ok)throw Error();let h=await resp.json();if(!paused&&h){alive=true;current=h;historyData.push(h);if(historyData.length>120)historyData.shift();sampleTime=new Date().toLocaleTimeString()}}
+catch{if(!paused){alive=false;current={pm:'Collector offline. Restart Pulse.exe.'};historyData=[];sampleTime='Offline'}}
+finally{busy=false}if(!paused)render()}
+$('pause').innerHTML=icon('pause');$('pause').onclick=()=>{paused=!paused;$('pause').innerHTML=icon(paused?'play':'pause');$('pause').ariaLabel=paused?'Resume display':'Pause display';if(!paused){historyData=[];poll()}render()}
+$('settings').onclick=()=>$('modal').showModal();$('closeBtn').onclick=()=>$('modal').close()
+if(!document.fullscreenEnabled)$('expand').style.display='none'
+$('expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+$('game').onchange=()=>{selection=$('game').value;put('gameName',selection);render();savePrefs()}
+$('modal').oninput=()=>{document.body.style.setProperty('--a',$('color').value);render()}
+document.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>{ms=!!i;document.querySelector('.on').classList.remove('on');b.classList.add('on');render();savePrefs()})
+let ws,timer,prev
+const hash=async s=>btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))))
+$('connect').onclick=()=>{if(ws)ws.close();else $('obs').showModal()}
+$('obs').onclose=()=>$('pass').value=''
+$('cancel').onclick=()=>$('obs').close()
+$('join').onclick=()=>{
+let password=$('pass').value;$('obs').close();put('output','Connecting…');put('connect','Cancel')
+const sock=ws=new WebSocket('ws://127.0.0.1:4455')
+function send(op,d){if(sock.readyState===1)sock.send(JSON.stringify({op,d}))}
+function ask(){send(6,{requestType:'GetStreamStatus',requestId:'stream',requestData:{}});send(6,{requestType:'GetStats',requestId:'stats',requestData:{}})}
+let ready=false,skipped=null,deadline=setTimeout(()=>{if(!ready)sock.close()},7000)
+sock.onmessage=async e=>{try{
+let {op,d}=JSON.parse(e.data)
+if(op===0){let id={rpcVersion:1,eventSubscriptions:0};if(d.authentication){let a=d.authentication;id.authentication=await hash(await hash(password+a.salt)+a.challenge)}password='';send(1,id)}
+if(op===2){ready=true;put('connect','Disconnect');ask();timer=setInterval(ask,1500)}
+if(op===7&&d.requestStatus.result&&!paused){
+let o=d.responseData
+if(d.requestId==='stats'){skipped=o.outputSkippedFrames;return}
+put('output',o.outputActive?'Streaming':'Idle')
+put('drop',fmt(skipped)+' / '+fmt(o.outputSkippedFrames))
+let now=performance.now();put('rate',prev&&o.outputActive&&o.outputBytes>=prev.bytes?fmt((o.outputBytes-prev.bytes)*8/(now-prev.time)/1000,' Mbps',2):'—')
+prev=o.outputActive?{bytes:o.outputBytes,time:now}:null
+}}catch{sock.close()}}
+sock.onclose=e=>{password='';clearTimeout(deadline);clearInterval(timer);ws=null;prev=null;put('connect','Connect');put('output',e.code===4009?'Check password':ready?'Offline':'Check OBS settings');put('rate','—');put('drop','—')}
+}
+$('quit').onclick=async()=>{await saveChain;clearInterval(interval);if(ws)ws.close();try{await fetch('quit',{method:'POST'})}catch{}$('modal').close();document.querySelector('main').textContent='Pulse stopped. You can close this window.';window.close()}
+put('rate','—');window.onresize=render;render();poll();const interval=setInterval(poll,1000)
+let prefsReady=false,saveChain=Promise.resolve(),offer=''
+function savePrefs(){
+ if(!prefsReady)return
+ let body=JSON.stringify({Game:selection,Target:$('target').value,Range:$('range').value,Temp:$('temp').value,Color:$('color').value,FrameTime:ms,Offline:!$('autoCheck').checked})
+ saveChain=saveChain.then(async()=>{try{let r=await fetch('prefs',{method:'POST',body});if(!r.ok)throw Error();put('saved','Settings saved on this PC')}catch{put('saved','Could not save settings')}})
+}
+async function updateCall(action){
+ const r=await fetch(action,{method:'POST',headers:{'X-Pulse':'1','X-Pulse-Version':offer}})
+ if(!r.ok)throw Error('Pulse is unavailable. Reopen the dashboard.')
+ const j=await r.json();if(j.error)throw Error(j.error);return j
+}
+async function checkUpdate(){
+ $('check').disabled=true;$('apply').hidden=true;$('notice').hidden=true;put('notes','');put('updateStatus','Checking GitHub…')
+ try{const j=await updateCall('check');offer=j.available?j.tag:''
+ put('updateStatus',offer?'Pulse '+offer+' is available':'Up to date · v'+j.version)
+ if(offer){put('notes',j.notes.slice(0,900));$('apply').hidden=false;put('notice','Pulse '+offer+' is ready · Review update');$('notice').hidden=false}
+ }catch(e){put('updateStatus',e.message)}finally{$('check').disabled=false}
+}
+$('notice').onclick=()=>{$('modal').showModal();$('modal').scrollTop=0}
+$('check').onclick=checkUpdate
+$('apply').onclick=async()=>{
+ if(!offer)return
+ $('apply').disabled=$('check').disabled=$('quit').disabled=true
+ put('updateStatus','Downloading '+offer+'…')
+ let progress=setInterval(async()=>{try{let j=await updateCall('progress');if($('apply').disabled)put('updateStatus',j.percent<100?'Downloading · '+j.percent+'%':'Checking the new build…')}catch{}},600)
+ try{await saveChain;let j=await updateCall('install');if(j.installed){clearInterval(interval);if(ws)ws.close();$('modal').close();document.querySelector('main').textContent='Pulse updated. Continue in the new window.';window.close()}}
+ catch(e){put('updateStatus',e.message)}finally{clearInterval(progress);$('check').disabled=$('apply').disabled=$('quit').disabled=false}
+}
+async function initPrefs(){
+ try{let p=await (await fetch('prefs')).json()
+ if(p.Game){
+ for(let k of ['Game','Target','Temp','Color','Range'])$(k.toLowerCase()).value=p[k]
+ $('autoCheck').checked=!p.Offline;selection=p.Game;put('gameName',selection)
+ document.body.style.setProperty('--a',p.Color)
+ if(p.FrameTime)document.querySelectorAll('.tabs button')[1].click()
+ render()
+ }}catch{put('saved','Could not load preferences')}
+ prefsReady=true
+ if($('autoCheck').checked)checkUpdate()
+}
+$('modal').addEventListener('change',savePrefs)
+initPrefs()
+</script></html>

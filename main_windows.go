@@ -1,0 +1,348 @@
+package main
+
+import (
+	"bufio"
+	"context"
+	"crypto/rand"
+	_ "embed"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"sync/atomic"
+	"syscall"
+	"time"
+	"unsafe"
+)
+
+//go:embed index.html
+var page []byte
+var system = filepath.Join(os.Getenv("SystemRoot"), "System32")
+var kernel = syscall.NewLazyDLL("kernel32.dll")
+var pdh = syscall.NewLazyDLL(filepath.Join(system, "pdh.dll"))
+var iftable = syscall.NewLazyDLL(filepath.Join(system, "iphlpapi.dll")).NewProc("GetIfTable")
+
+func wide(s string) *uint16 { p, _ := syscall.UTF16PtrFromString(s); return p }
+func hidden(ctx context.Context, path string, args ...string) *exec.Cmd {
+	c := exec.CommandContext(ctx, path, args...)
+	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	return c
+}
+func exists(path string) bool { f, e := os.Stat(path); return e == nil && !f.IsDir() }
+func alert(s string) {
+	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(wide(s))), uintptr(unsafe.Pointer(wide("Pulse"))), 16)
+}
+func counters() func(M) {
+	var q uintptr
+	pdh.NewProc("PdhOpenQueryW").Call(0, 0, uintptr(unsafe.Pointer(&q)))
+	handles := map[string]uintptr{}
+	for key, path := range map[string]string{"cpu": `\Processor(_Total)\% Processor Time`, "freq": `\Processor Information(_Total)\Processor Frequency`, "read": `\PhysicalDisk(_Total)\Disk Read Bytes/sec`, "write": `\PhysicalDisk(_Total)\Disk Write Bytes/sec`, "busy": `\PhysicalDisk(_Total)\% Idle Time`} {
+		var h uintptr
+		r, _, _ := pdh.NewProc("PdhAddEnglishCounterW").Call(q, uintptr(unsafe.Pointer(wide(path))), 0, uintptr(unsafe.Pointer(&h)))
+		if r == 0 {
+			handles[key] = h
+		}
+	}
+	collect := pdh.NewProc("PdhCollectQueryData")
+	collect.Call(q)
+	return func(m M) {
+		collect.Call(q)
+		for k, h := range handles {
+			var v struct {
+				Status, Pad uint32
+				Value       float64
+			}
+			r, _, _ := pdh.NewProc("PdhGetFormattedCounterValue").Call(h, 0x200, 0, uintptr(unsafe.Pointer(&v)))
+			if r == 0 && v.Status <= 1 && !math.IsNaN(v.Value) && !math.IsInf(v.Value, 0) {
+				if k == "busy" {
+					v.Value = 100 - v.Value
+				}
+				m[k] = v.Value
+			}
+		}
+		var info struct {
+			Length, Load uint32
+			Total, Free  uint64
+			Other        [5]uint64
+		}
+		info.Length = uint32(unsafe.Sizeof(info))
+		r, _, _ := kernel.NewProc("GlobalMemoryStatusEx").Call(uintptr(unsafe.Pointer(&info)))
+		if r != 0 {
+			m["ram"] = info.Total - info.Free
+			m["memory"] = info.Total
+		}
+	}
+}
+
+type traffic struct{ in, out uint32 }
+
+func network() map[uint32]traffic {
+	buf := make([]uint32, 262144)
+	size := uint32(len(buf) * 4)
+	v := map[uint32]traffic{}
+	r, _, _ := iftable.Call(uintptr(unsafe.Pointer(&buf[0])), uintptr(unsafe.Pointer(&size)), 0)
+	if r != 0 {
+		return v
+	}
+	for i := 0; i < int(buf[0]) && 1+(i+1)*215 <= len(buf); i++ {
+		row := buf[1+i*215:]
+		if (row[129] == 6 || row[129] == 71) && row[136] == 5 {
+			v[row[128]] = traffic{row[138], row[144]}
+		}
+	}
+	return v
+}
+func nvidia(ctx context.Context) {
+	path := filepath.Join(system, "nvidia-smi.exe")
+	if !exists(path) {
+		path = filepath.Join(os.Getenv("ProgramFiles"), "NVIDIA Corporation", "NVSMI", "nvidia-smi.exe")
+	}
+	if !exists(path) {
+		return
+	}
+	for ctx.Err() == nil {
+		c := hidden(ctx, path, "--query-gpu=name,utilization.gpu,temperature.gpu,power.draw,clocks.current.graphics,memory.used,memory.total", "--format=csv,noheader,nounits", "-i", "0", "-l", "1")
+		pipe, e := c.StdoutPipe()
+		if e != nil || c.Start() != nil {
+			return
+		}
+		readGPU(pipe)
+		c.Wait()
+		time.Sleep(5 * time.Second)
+	}
+}
+
+var lastGPU, extra, latest atomic.Value
+
+type reading struct {
+	when time.Time
+	data M
+}
+
+func readGPU(r io.Reader) {
+	b := bufio.NewScanner(r)
+	for b.Scan() {
+		if g := gpu(b.Text()); len(g) > 0 {
+			lastGPU.Store(reading{time.Now(), g})
+		}
+	}
+}
+func lhm() {
+	client := http.Client{Timeout: 1200 * time.Millisecond, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	for {
+		resp, e := client.Get("http://127.0.0.1:8085/data.json")
+		if e == nil {
+			var root Node
+			if json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&root) == nil {
+				m := M{}
+				sensors(root, m)
+				extra.Store(reading{time.Now(), m})
+			}
+			resp.Body.Close()
+		}
+		time.Sleep(3 * time.Second)
+	}
+}
+func present(ctx context.Context, pm, session string, done chan struct{}) {
+	defer close(done)
+	if !exists(pm) {
+		return
+	}
+	set := func(s string) { lock.Lock(); state = s; lock.Unlock() }
+	args := []string{"--output_stdout", "--v1_metrics", "--no_track_gpu", "--no_track_input", "--session_name", session}
+	for name := range games {
+		args = append(args, "--process_name", name)
+	}
+	c := hidden(ctx, pm, args...)
+	var diagnostic diagnosticTail
+	c.Stderr = &diagnostic
+	p, e := c.StdoutPipe()
+	if e == nil {
+		e = c.Start()
+	}
+	if e != nil {
+		set("PresentMon could not start · " + e.Error())
+		return
+	}
+	set("Waiting for game frames")
+	capture(p)
+	_ = c.Wait()
+	if ctx.Err() == nil {
+		set(exitMessage(c.ProcessState.ExitCode(), diagnostic.text))
+	}
+}
+func monitor() {
+	model := cpuName()
+	user := syscall.NewLazyDLL(filepath.Join(system, "user32.dll"))
+	window := user.NewProc("GetForegroundWindow")
+	owner := user.NewProc("GetWindowThreadProcessId")
+	lastGame := ""
+	read := counters()
+	prev := network()
+	last := time.Now()
+	tick := time.NewTicker(time.Second)
+	for now := range tick.C {
+		m := frames(now)
+		var pid uint32
+		hwnd, _, _ := window.Call()
+		if hwnd != 0 {
+			owner.Call(hwnd, uintptr(unsafe.Pointer(&pid)))
+		}
+		if g := focusedGame(pid, now); g != "" {
+			lastGame = g
+		}
+		if m["games"].(M)[lastGame] == nil {
+			lastGame = ""
+		}
+		m["focused"] = lastGame
+		m["model"] = model
+		read(m)
+		cur := network()
+		var down, up float64
+		for k, t := range cur {
+			if old, ok := prev[k]; ok && t.in >= old.in && t.out >= old.out {
+				down += float64(t.in - old.in)
+				up += float64(t.out - old.out)
+				m["down"] = down * 8 / 1e6 / now.Sub(last).Seconds()
+				m["up"] = up * 8 / 1e6 / now.Sub(last).Seconds()
+			}
+		}
+		prev = cur
+		last = now
+		for _, src := range []*atomic.Value{&lastGPU, &extra} {
+			if v, ok := src.Load().(reading); ok && time.Since(v.when) < 7*time.Second {
+				for k, x := range v.data {
+					m[k] = x
+				}
+			}
+		}
+		latest.Store(m)
+	}
+}
+func launch(url string) bool {
+	for _, root := range []string{os.Getenv("ProgramFiles(x86)"), os.Getenv("ProgramFiles")} {
+		path := filepath.Join(root, "Microsoft", "Edge", "Application", "msedge.exe")
+		if exists(path) && exec.Command(path, "--app="+url).Start() == nil {
+			return true
+		}
+	}
+	return exec.Command(filepath.Join(system, "rundll32.exe"), "url.dll,FileProtocolHandler", url).Start() == nil
+}
+func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--pulse-version" {
+		fmt.Println(version)
+		return
+	}
+	ln, e := net.Listen("tcp4", "127.0.0.1:0")
+	if e != nil {
+		alert(e.Error())
+		return
+	}
+	var b [20]byte
+	rand.Read(b[:])
+	base := fmt.Sprintf("/%x/", b)
+	host := ln.Addr().String()
+	var seen atomic.Int64
+	seen.Store(time.Now().Unix())
+	quit := make(chan struct{}, 1)
+	server := http.Server{ReadHeaderTimeout: 3 * time.Second, IdleTimeout: 10 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Host != host || !strings.HasPrefix(r.URL.Path, base) {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' ws://127.0.0.1:4455; frame-ancestors 'none'; base-uri 'none'")
+		op := r.URL.Path[len(base):]
+		if r.Method != "GET" && (r.Method != "POST" || r.Header.Get("Origin") != "http://"+host) {
+			http.Error(w, "Forbidden", 403)
+			return
+		}
+		switch op {
+		case "prefs":
+			settings(w, r)
+		case "check", "install", "progress":
+			if r.Method != "POST" || r.Header.Get("X-Pulse") != "1" {
+				http.Error(w, "Forbidden", 403)
+				return
+			}
+			updates(w, r, op, quit)
+		case "":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			io.WriteString(w, strings.ReplaceAll(string(page), "__VERSION__", version))
+		case "data":
+			seen.Store(time.Now().Unix())
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(latest.Load())
+		case "quit":
+			if r.Method == "POST" && r.Header.Get("Origin") == "http://"+host {
+				w.WriteHeader(204)
+				select {
+				case quit <- struct{}{}:
+				default:
+				}
+			}
+		default:
+			http.NotFound(w, r)
+		}
+	})}
+	go server.Serve(ln)
+	if !launch("http://" + host + base) {
+		alert("Could not open Edge or your default browser.")
+		return
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	path, _ := os.Executable()
+	pm := filepath.Join(filepath.Dir(path), "PresentMon.exe")
+	session := fmt.Sprintf("Pulse-%x", b[:6])
+	done := make(chan struct{})
+	go present(ctx, pm, session, done)
+	go nvidia(ctx)
+	go lhm()
+	go monitor()
+loop:
+	for {
+		select {
+		case <-quit:
+			break loop
+		case <-time.After(2 * time.Second):
+			if time.Now().Unix()-seen.Load() > 125 {
+				break loop
+			}
+		}
+	}
+	server.Close()
+	select {
+	case <-done:
+	default:
+		stop, finish := context.WithTimeout(context.Background(), 3*time.Second)
+		hidden(stop, pm, "--session_name", session, "--terminate_existing_session").Run()
+		finish()
+	}
+	cancel()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+	}
+}
+
+func cpuName() string {
+	var key syscall.Handle
+	if syscall.RegOpenKeyEx(syscall.HKEY_LOCAL_MACHINE, wide(`HARDWARE\DESCRIPTION\System\CentralProcessor\0`), 0, syscall.KEY_QUERY_VALUE, &key) != nil {
+		return "Processor"
+	}
+	defer syscall.RegCloseKey(key)
+	var buf [512]uint16
+	size := uint32(len(buf) * 2)
+	if syscall.RegQueryValueEx(key, wide("ProcessorNameString"), nil, nil, (*byte)(unsafe.Pointer(&buf[0])), &size) != nil {
+		return "Processor"
+	}
+	return strings.TrimSpace(syscall.UTF16ToString(buf[:]))
+}

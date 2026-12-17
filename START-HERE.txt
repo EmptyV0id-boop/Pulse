@@ -1,0 +1,111 @@
+PULSE   /   Windows x64
+Quit the old Pulse through Settings. Extract the full ZIP to a
+writable folder. Copy your trusted PresentMon.exe beside Pulse.exe.
+Settings > Check for updates checks the public GitHub release.
+Startup checks can be turned off. Installing requires a click.
+Update checks send your Pulse version and network request to GitHub.
+Only the executable changes. A backup remains as Pulse.exe.previous.
+If necessary, quit Pulse and rename the backup to Pulse.exe after
+moving the failed version aside. Settings are in %APPDATA%\Pulse.
+
+1. Extract the entire ZIP into a folder you control on your PC.
+2. Open Pulse.exe. Allow a few seconds for the first samples.
+   The app opens in an Edge window, falling back to your browser.
+   It requires no Go installation. Use the expand icon on your
+   portrait monitor. The default target is 480 Hz.
+3. Open the sliders icon for settings or to quit. Closing the window
+   without using Quit stops the collector after about two minutes
+   without requests. Pausing freezes the display only. Resuming
+   starts a new graph. Preferences save locally.
+
+This is an unsigned preview cross-compiled for Windows x64. Windows
+may display a publisher warning. No administrator access is requested
+by Pulse. Review the included source or build it yourself if desired.
+Do not disable security features to run it. Keep only trusted files
+in the app folder. Pulse runs PresentMon.exe if present there.
+
+BASIC READINGS
+Windows performance counters provide overall CPU use, reported MHz
+and aggregate disk activity. Reported MHz can differ from boost clocks.
+RAM is physical memory in use. Network totals cover active Ethernet
+and Wi-Fi interfaces, including some virtual adapters. A dash means
+no reading. Disk and network rates use decimal units.
+
+GPU readings use NVIDIA's nvidia-smi.exe from Windows System32 or
+Program Files\NVIDIA Corporation\NVSMI. Pulse queries GPU index 0.
+If the panel stays blank, run nvidia-smi in a terminal to check the
+driver installation. Not all GPUs report every field.
+Pulse flags VRAM at 90% or more and a sustained increase of 2 GiB
+over 30 samples. Asset loading can also cause this. A rise alone
+cannot establish a leak.
+
+FPS AND FRAMETIME  /  optional PresentMon
+Get the official Intel PresentMon 2.x x64 console EXE, not the desktop
+installer. The documented console build is PresentMon-2.3.1-x64.exe.
+https://github.com/GameTechDev/PresentMon/releases/tag/v2.3.1
+https://github.com/GameTechDev/PresentMon/blob/main/README-ConsoleApplication.md
+
+Quit Pulse first. Put the trusted console build next to Pulse.exe
+and rename it PresentMon.exe (check file extensions). Start Pulse
+and play the game. No overlay or game injection is required.
+If capture stops, check that the CLI supports --v1_metrics and
+--output_stdout and that your account can capture ETW traces.
+Consult the PresentMon permissions documentation if access is denied.
+Do not bypass anti-cheat or device policies.
+
+Supported processes
+ RobloxPlayerBeta.exe (Roblox desktop)
+ Windows10Universal.exe (legacy Roblox)
+ GeometryDash.exe
+ FortniteClient-Win64-Shipping.exe
+ javaw.exe (Minecraft Java, also matches other Java apps)
+ Minecraft.Windows.exe (Bedrock)
+
+Auto follows the foreground supported game and keeps it selected
+while it reports frames when you click away. Otherwise it falls back
+to the highest reporting FPS. To pin a game, select it manually.
+Only the foreground process ID is compared to the supported game
+streams locally. Pulse does not collect window titles.
+For each game Pulse selects the swap chain with the most samples
+in the past 1.5 seconds. FPS is 1000 / mean ms between presents
+in that interval. It measures application presents, which may
+differ from displayed frames. Frame lows invert the mean of the
+slowest 1% and 0.1% of intervals over up to 60 seconds, after
+at least 100 and 1,000 frames respectively. The graph samples once
+a second. On target is the share of valid visible samples meeting
+the selected target. The target does not change your monitor.
+
+CPU TEMPERATURE AND PACKAGE POWER  /  optional LibreHardwareMonitor
+https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases
+Start LibreHardwareMonitor and check its CPU sensor list. Its web
+server must return JSON at http://127.0.0.1:8085/data.json for Pulse.
+Use Options > Remote Web Server and the loopback address if available.
+Keep access restricted to this PC. Skip this step if you cannot
+restrict access locally. Pulse does not require inbound firewall
+exceptions. It reads AMD CPU Tctl/Tdie or package temperatures and
+package power where exposed. Authenticated endpoints are unsupported.
+
+OBS STUDIO  /  optional
+Open Tools > WebSocket Server Settings in OBS Studio. Enable the
+server on port 4455 with authentication. Keep access local. In
+Pulse choose Connect and use the OBS WebSocket password, never a
+stream key. Pulse requests GetStreamStatus and GetStats from
+ws://127.0.0.1:4455. It does not save the password. The first bitrate
+appears after two active samples. Counts are OBS output skipped
+frames and stream skipped frames as reported by OBS WebSocket v5.
+Streamlabs Desktop is not supported.
+
+PRIVACY AND BUILD
+Pulse serves its embedded interface on a random IPv4 loopback port
+and uses a random path. No online account, telemetry upload or saved
+session logs. The URL is temporary. No optional third-party sensor
+software is bundled. The browser may retain history.
+
+To rebuild with Go 1.24.4 or later on Windows, open a terminal in the downloaded
+source repository and run
+  go test -buildvcs=false .
+  go build -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o Pulse.exe .
+
+The supplied binary was cross-compiled on Linux. Parser and UI logic
+tests passed with fixture data. Live Windows sensors, OBS, and ETW
+capture still need verification on a Windows system.
