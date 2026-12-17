@@ -140,6 +140,10 @@ func lhm() {
 	var refresh time.Time
 	client := http.Client{Timeout: 1200 * time.Millisecond, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	for {
+		if b, ok := builtin.Load().(reading); ok && time.Since(b.when) < 6*time.Second && len(b.data) == 2 {
+			time.Sleep(2 * time.Second)
+			continue
+		}
 		if time.Now().After(refresh) {
 			dir = monitorDirectory()
 			refresh = time.Now().Add(12 * time.Second)
@@ -239,6 +243,17 @@ func monitor() {
 				}
 			}
 		}
+		if b, ok := builtin.Load().(reading); ok && time.Since(b.when) < 6*time.Second {
+			for k, x := range b.data {
+				m[k] = x
+			}
+			if len(b.data) == 2 || m["sensorSource"] == nil {
+				m["sensorSource"] = "Built-in"
+			} else {
+				m["sensorSource"] = "Built-in + fallback"
+			}
+		}
+		m["cpuInfo"], _ = helperInfo.Load().(string)
 		m["streamlabs"], _ = slLatest.Load().(slSample)
 		latest.Store(m)
 	}
@@ -283,6 +298,17 @@ func main() {
 			return
 		}
 		switch op {
+		case "sensor-retry", "sensor-approve":
+			if r.Method != "POST" || r.Header.Get("X-Pulse") != "1" {
+				http.Error(w, "Forbidden", 403)
+				return
+			}
+			select {
+			case restartSensor <- op == "sensor-approve":
+				w.WriteHeader(204)
+			default:
+				http.Error(w, "Busy", 409)
+			}
 		case "prefs":
 			settings(w, r)
 		case "check", "install", "progress":
@@ -323,6 +349,8 @@ func main() {
 	done := make(chan struct{})
 	go present(ctx, pm, session, done)
 	go nvidia(ctx)
+	sensorDone := make(chan struct{})
+	go func() { defer close(sensorDone); manageSensors(ctx) }()
 	go lhm()
 	go watchStreamlabs(ctx)
 	go monitor()
@@ -346,6 +374,10 @@ loop:
 		finish()
 	}
 	cancel()
+	select {
+	case <-sensorDone:
+	case <-time.After(4 * time.Second):
+	}
 	select {
 	case <-done:
 	case <-time.After(time.Second):

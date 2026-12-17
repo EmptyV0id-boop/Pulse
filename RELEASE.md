@@ -1,3 +1,3 @@
-The streaming widget now connects automatically to Streamlabs Desktop on the same PC. Open Streamlabs and look for Idle, Live or Recording. The panel shows output FPS, stream bitrate, and skipped and dropped frames where available. No token or Remote Control setup is required.
+Built-in CPU monitoring. Pulse now includes LibreHardwareMonitorLib and starts a background CPU reader automatically. Turn off Log Sensors and exit standalone LibreHardwareMonitor. Check Settings → Sensor setup for Built-in.
 
-Pulse reads status only. The integration was tested with simulated Streamlabs API responses and still needs live Windows verification.
+Ryzen sensors require PawnIO. No drivers are installed. If hardware access is restricted, you can request Windows approval for the unsigned CPU reader alone. Only approve a build you trust. Existing local sensor feeds still work as fallbacks. See NOTICES.md in the repository for library information.

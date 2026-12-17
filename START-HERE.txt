@@ -75,19 +75,20 @@ at least 100 and 1,000 frames respectively. The graph samples once
 a second. On target is the share of valid visible samples meeting
 the selected target. The target does not change your monitor.
 
-CPU TEMPERATURE AND PACKAGE POWER  /  optional LibreHardwareMonitor
-https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases
-Keep Remote Web Server off. Start LibreHardwareMonitor from a
-writable local folder. Verify CPU temperature and package power
-in its sensor tree. Set Options > Logging Interval > 2s and
-enable Options > Log Sensors. Leave LibreHardwareMonitor running.
-Pulse detects the folder automatically. If needed, place the entire
-LibreHardwareMonitor folder beside Pulse.exe, with the executable
-at LibreHardwareMonitor\LibreHardwareMonitor.exe. Restart both apps.
-Check Pulse Settings for Local CSV. The CSV contains all sensors,
-grows while logging is enabled and remains on disk. Delete older
-logs you no longer need. If you already use a loopback-only HTTP
-feed on port 8085, it remains available as a fallback.
+CPU TEMPERATURE AND PACKAGE POWER
+Pulse starts its bundled LibreHardwareMonitorLib helper, PulseSensors.exe,
+with normal permissions. The helper needs .NET Framework 4.8 on Windows.
+Check Settings > Sensor setup for Built-in. No web server or log files
+are required. If you previously enabled Log Sensors, turn it off and
+exit LibreHardwareMonitor. Existing CSV files are left alone.
+Ryzen temperature and package power depend on PawnIO. Check the
+installed driver if readings are missing. Pulse installs no drivers.
+If the driver is present and access is denied, Settings offers an
+optional Windows approval prompt for the unsigned reader only. Only
+approve if you trust the release. It lasts for this session.
+The former local CSV and HTTP methods remain available as fallbacks.
+Choose Settings > Quit Pulse for immediate shutdown.
+Library source and notices are listed in NOTICES.md.
 
 STREAMLABS DESKTOP  /  optional
 Open Streamlabs Desktop on the same Windows PC. Pulse automatically
@@ -103,14 +104,14 @@ Streamlabs Desktop and wait for it to finish loading.
 PRIVACY AND BUILD
 Pulse serves its embedded interface on a random IPv4 loopback port
 and uses a random path. No online account, telemetry upload or saved
-session logs. The URL is temporary. No optional third-party sensor
-software is bundled. The browser may retain history.
+session logs. The URL is temporary. The CPU reader is included. The browser may retain history.
 
 To rebuild with Go 1.24.4 or later on Windows, open a terminal in the downloaded
 source repository and run
+  .\sensor\build.ps1
   go test -buildvcs=false .
   go build -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o Pulse.exe .
 
-The supplied binary was cross-compiled on Linux. Parser and UI logic
+The release is built on Windows. Parser and UI logic
 tests passed with fixture data. Live Windows sensors, Streamlabs, and ETW
 capture still need verification on a Windows system.

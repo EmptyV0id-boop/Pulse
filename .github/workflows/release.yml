@@ -10,7 +10,7 @@ concurrency: pulse-release
 jobs:
   release:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,19 +19,28 @@ jobs:
         with:
           go-version: stable
           cache: false
+      - name: Build and test bundled LibreHardwareMonitor reader
+        shell: pwsh
+        run: ./sensor/build.ps1
       - name: Test and build Windows x64
+        shell: bash
         run: |
           set -eu
           go test ./...
-          GOOS=windows GOARCH=amd64 go vet ./...
-          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-H windowsgui -s -w" -o Pulse.exe .
+          go vet ./...
+          CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-H windowsgui -s -w" -o Pulse.exe .
           sha256sum Pulse.exe > SHA256.txt
-          zip -q Pulse-Windows-x64.zip Pulse.exe SHA256.txt START-HERE.txt
+      - name: Package Windows build
+        shell: pwsh
+        run: |
+          if ((Get-Item Pulse.exe).Length -gt 64MB) { throw 'Updater size exceeded' }
+          Compress-Archive -Path Pulse.exe,SHA256.txt,START-HERE.txt,NOTICES.md -DestinationPath Pulse-Windows-x64.zip
       - name: Publish stable assets
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          version=$(cat VERSION)
+          version=$(tr -d '\r\n' < VERSION)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           gh release create "v$version" Pulse.exe SHA256.txt Pulse-Windows-x64.zip --target "$GITHUB_SHA" --title "Pulse $version" --notes-file RELEASE.md

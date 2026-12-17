@@ -11,7 +11,7 @@ Extract the ZIP to a writable folder and open Pulse.exe. Pulse launches a local 
 Already using an earlier version? Quit through Settings, extract the new version into a fresh folder, and copy your trusted PresentMon.exe into it. No other monitoring software is bundled.
 
 - Windows counters provide CPU, RAM, disk and network readings.
-- NVIDIA GPU data comes from nvidia-smi. For CPU temperature and package power, run LibreHardwareMonitor, set Options → Logging Interval → 2s and enable Log Sensors. Leave the remote web server off. Pulse looks for the latest local CSV beside the running monitor, inside a LibreHardwareMonitor folder beside Pulse.exe or next to Pulse.exe. CSV logs grow over time and stay on your PC.
+- NVIDIA GPU data comes from nvidia-smi. CPU temperature and package power use an embedded LibreHardwareMonitorLib helper. It starts with Pulse and exits when the local connection closes. No CSV logging or standalone monitoring window is necessary. See [notices](NOTICES.md). Ryzen sensors may require an installed PawnIO driver and Windows approval. The reader uses normal permissions first. Optional elevation applies only to the CPU helper for this session. Previous CSV and loopback readings are fallbacks.
 - The optional PresentMon console app supplies frame intervals for Geometry Dash, Roblox, Minecraft and Fortnite. Auto follows the foreground supported game.
 - Streamlabs Desktop connects automatically on this PC through its local TCP interface. Pulse only queries status and performance. No token, stream key or Remote Control setup is needed. Some builds omit skipped frames.
 
@@ -25,7 +25,7 @@ Pulse keeps the last executable as Pulse.exe.previous. If launching the replacem
 
 ## Building
 
-Use Go 1.24.4 or newer. Run these commands from the repository root in a POSIX shell.
+Use Go 1.24.4 or newer. On x64 Windows with .NET Framework 4.8, first run `./sensor/build.ps1` in PowerShell to build and test the helper from the pinned upstream archive. Then run these commands from the repository root in Git Bash.
 
 ```sh
 go test ./...
