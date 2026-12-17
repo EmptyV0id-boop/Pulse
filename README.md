@@ -12,7 +12,7 @@ Already using an earlier version? Quit through Settings, extract the new version
 
 - Windows counters provide CPU, RAM, disk and network readings.
 - NVIDIA GPU data comes from nvidia-smi. CPU temperature and package power use an embedded LibreHardwareMonitorLib helper. It starts with Pulse and exits when the local connection closes. No CSV logging or standalone monitoring window is necessary. See [notices](NOTICES.md). Ryzen sensors may require an installed PawnIO driver and Windows approval. The reader uses normal permissions first. Optional elevation applies only to the CPU helper for this session. Previous CSV and loopback readings are fallbacks.
-- The optional PresentMon console app supplies frame intervals for Geometry Dash, Roblox, Minecraft and Fortnite. Auto follows the foreground supported game.
+- The optional PresentMon console app supplies frame intervals for Bodycam, Geometry Dash, Roblox, Minecraft and Fortnite. Auto follows the foreground supported game.
 - Streamlabs Desktop connects automatically on this PC through its local TCP interface. Pulse only queries status and performance. No token, stream key or Remote Control setup is needed. Some builds omit skipped frames.
 
 ## Benchmarks

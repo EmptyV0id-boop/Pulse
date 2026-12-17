@@ -70,3 +70,18 @@ func TestRobloxFocus(t *testing.T) {
 	}
 	streams = map[string]*stream{}
 }
+
+func TestBodycamSteam(t *testing.T) {
+	old := streams
+	defer func() { streams = old }()
+	for _, exe := range []string{`D:\SteamLibrary\steamapps\common\Bodycam\Bodycam\Binaries\Win64\Bodycam-Win64-Shipping.exe`, "BODYCAM.EXE"} {
+		streams = map[string]*stream{}
+		capture(strings.NewReader("Application,ProcessID,SwapChainAddress,msBetweenPresents\r\nGeometryDash.exe,8,A,2.083333\r\n" + exe + ",19,B,10\r\nBodycamLauncher.exe,12,C,1\r\n"))
+		now := time.Now()
+		data := frames(now)["games"].(M)
+		game, ok := data["Bodycam"].(M)
+		if !ok || game["fps"] != 100.0 || len(data) != 2 || focusedGame(19, now) != "Bodycam" || focusedGame(12, now) != "" || focusedGame(8, now) != "Geometry Dash" {
+			t.Fatal(data)
+		}
+	}
+}

@@ -16,7 +16,16 @@ import (
 
 type M map[string]any
 
-var games = map[string]string{"robloxplayerbeta.exe": "Roblox", "windows10universal.exe": "Roblox", "geometrydash.exe": "Geometry Dash", "fortniteclient-win64-shipping.exe": "Fortnite", "javaw.exe": "Minecraft (Java)", "minecraft.windows.exe": "Minecraft (Bedrock)"}
+var games = map[string]string{
+	"bodycam-win64-shipping.exe":        "Bodycam",
+	"bodycam.exe":                       "Bodycam",
+	"robloxplayerbeta.exe":              "Roblox",
+	"windows10universal.exe":            "Roblox",
+	"geometrydash.exe":                  "Geometry Dash",
+	"fortniteclient-win64-shipping.exe": "Fortnite",
+	"javaw.exe":                         "Minecraft (Java)",
+	"minecraft.windows.exe":             "Minecraft (Bedrock)",
+}
 
 type frame struct {
 	t  time.Time

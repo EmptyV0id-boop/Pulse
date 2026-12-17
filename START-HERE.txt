@@ -54,6 +54,7 @@ Consult the PresentMon permissions documentation if access is denied.
 Do not bypass anti-cheat or device policies.
 
 Supported processes
+ Bodycam-Win64-Shipping.exe or Bodycam.exe (Steam)
  RobloxPlayerBeta.exe (Roblox desktop)
  Windows10Universal.exe (legacy Roblox)
  GeometryDash.exe

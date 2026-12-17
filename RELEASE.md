@@ -1,1 +1,1 @@
-CPU and GPU usage graphs now use a fixed 0–100% scale. A 25% reading stays a quarter of the way up even when it is the highest recent sample. FPS and frametime graphs retain their automatic scaling.
+Added Bodycam on Steam to Auto detection, the game selector and benchmarks. Pulse recognizes both Bodycam-Win64-Shipping.exe and Bodycam.exe. Keep your current PresentMon.exe and focus the game during play.
