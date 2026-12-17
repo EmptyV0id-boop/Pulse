@@ -1,6 +1,6 @@
 # Pulse
 
-A portable Windows x64 gaming dashboard with live frame graphs, hardware readings and optional OBS Studio statistics.
+A portable Windows x64 gaming dashboard with live frame graphs, hardware readings and Streamlabs Desktop statistics.
 
 [Download the latest Windows ZIP](https://github.com/EmptyV0id-boop/Pulse/releases/latest/download/Pulse-Windows-x64.zip) · [All releases](https://github.com/EmptyV0id-boop/Pulse/releases) · [Setup guide](START-HERE.txt)
 
@@ -13,7 +13,7 @@ Already using an earlier version? Quit through Settings, extract the new version
 - Windows counters provide CPU, RAM, disk and network readings.
 - NVIDIA GPU data comes from nvidia-smi. For CPU temperature and package power, run LibreHardwareMonitor, set Options → Logging Interval → 2s and enable Log Sensors. Leave the remote web server off. Pulse looks for the latest local CSV beside the running monitor, inside a LibreHardwareMonitor folder beside Pulse.exe or next to Pulse.exe. CSV logs grow over time and stay on your PC.
 - The optional PresentMon console app supplies frame intervals for Geometry Dash, Roblox, Minecraft and Fortnite. Auto follows the foreground supported game.
-- Optional OBS Studio integration uses a local WebSocket connection. The password stays in memory.
+- Streamlabs Desktop connects automatically on this PC through its local TCP interface. Pulse only queries status and performance. No token, stream key or Remote Control setup is needed. Some builds omit skipped frames.
 
 ## Updates and privacy
 

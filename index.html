@@ -5,7 +5,7 @@
 @media(min-width:701px) and (orientation:portrait){main{padding:0 4vw}header{height:10vw}.tools{margin:3vw 0}section{padding:3vw}.heroBody{display:block}.summary{display:flex;align-items:center;justify-content:space-between}.big{font-size:12vw}.low{gap:6vw}.low b,.usage{font-size:4.6vw}.plot{height:30vw;margin-top:3vw}.spark{height:12vw}.stats b,.line b,h2{font-size:2.2vw}small,.line,.foot,p,footer{font-size:1.8vw}.line{margin-top:3.2vw}.bar{height:1.5vw}.grid{gap:2.2vw;margin-top:2.2vw}}
 @media(max-width:940px){.heroBody{grid-template-columns:32% 1fr}.stats div+div{padding-left:4%}.stats b{font-size:17px}}
 @media(max-width:700px){main{padding:0 14px 20px}header{height:66px}.group,.pick{gap:7px}strong{font-size:22px}#logo{width:30px}button{height:35px;padding:0 8px}#status{font-size:12px;margin:0 3px}#expand{display:none}h1{font-size:21px}.tools{margin:19px 0 14px}.pick{font-size:14px;padding:0 9px;height:36px}section{padding:16px;border-radius:15px}.heroBody{display:block}.summary{display:flex;align-items:center;justify-content:space-between}.big{font-size:17vw}.unit{font-size:15px;margin-left:6px}.low{gap:14px;margin:0}.low b{font-size:20px}small,.foot,.tabs button{font-size:12px}.tabs button{padding:0 9px}.plot{margin-top:14px;height:165px}.grid{grid-template-columns:1fr;gap:13px;margin-top:13px}.foot{gap:4px;margin-top:13px;padding-top:13px}.foot svg{display:none}footer{font-size:12px}.spark{height:55px}.reading{margin-top:12px}.hero h2{font-size:15px}}
-#empty{overflow:auto;overflow-wrap:anywhere;font-size:14px;position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#b7b4ce;background:#ffffff03;border-radius:12px;padding:18px;line-height:1.5}#empty[hidden]{display:none}#help{color:#c3b3ff}p{line-height:1.45}dialog{max-height:90vh}#connect{height:31px;font-size:14px}.big{font-size:clamp(52px,6vw,90px)}@media(orientation:portrait){.big{font-size:11vw}}.pick{max-width:60%}.stats b{font-size:clamp(15px,1.5vw,21px)}.bar i{width:0}.heroBody{gap:8px}.usage{white-space:nowrap}#output{font-size:14px}[hidden]{display:none!important}#notice{color:var(--a);margin:0 0 15px;width:100%}#notes{white-space:pre-wrap;max-height:160px;overflow:auto}#apply{background:var(--a);color:#101117;font-weight:bold}#apply,#check{margin-top:12px;width:100%}button:disabled{opacity:.6;cursor:wait}#saved{margin-bottom:15px}</style>
+#empty{overflow:auto;overflow-wrap:anywhere;font-size:14px;position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#b7b4ce;background:#ffffff03;border-radius:12px;padding:18px;line-height:1.5}#empty[hidden]{display:none}#help{color:#c3b3ff}p{line-height:1.45}dialog{max-height:90vh}#slStatus{font-weight:bold;text-align:right}#slHint{font-size:13px}.big{font-size:clamp(52px,6vw,90px)}@media(orientation:portrait){.big{font-size:11vw}}.pick{max-width:60%}.stats b{font-size:clamp(15px,1.5vw,21px)}.bar i{width:0}.heroBody{gap:8px}.usage{white-space:nowrap}#output{font-size:14px}[hidden]{display:none!important}#notice{color:var(--a);margin:0 0 15px;width:100%}#notes{white-space:pre-wrap;max-height:160px;overflow:auto}#apply{background:var(--a);color:#101117;font-weight:bold}#apply,#check{margin-top:12px;width:100%}button:disabled{opacity:.6;cursor:wait}#saved{margin-bottom:15px}</style>
 <main>
 <header><div class=group><svg id=logo viewBox="0 0 36 36"><path d="M2 19h7L15 5l6 26 6-18 3 6h4"/></svg><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" data-i=settings></button></div></header>
 <div class="row tools"><h1>Overview</h1><div class=pick><i data-i=game></i><span id=gameName>Auto</span><select id=game aria-label="Game profile"><option>Auto<option>Roblox<option>Geometry Dash<option>Fortnite<option>Minecraft (Java)<option>Minecraft (Bedrock)</select><i data-i=down></i></div></div>
@@ -16,7 +16,7 @@
 <div class=grid id=hardware></div>
 <div class=grid>
 <section><div class=group><i class=accent data-i=ram></i><h2>Memory</h2></div><div class="row line"><span>VRAM</span><b id=v></b></div><div class=bar><i id=vb></i></div><div class="row line"><span>System RAM</span><b id=m></b></div><div class=bar><i id=mb style="background:#67aaff"></i></div></section>
-<section><div class=row><div class=group><i class=accent data-i=obs></i><h2>OBS Studio</h2></div><button id=connect>Connect</button></div><div class="row line"><span>Output</span><b id=output>Offline</b></div><div class="row line"><span>Bitrate</span><b id=rate></b></div><div class="row line"><span>Skipped / dropped frames</span><b id=drop>—</b></div></section>
+<section><div class=row><div class=group><i style="color:#72e7cb" data-i=sl></i><h2>Streamlabs Desktop</h2></div><small id=slStatus>Offline</small></div><div class="row line"><span>Output FPS</span><b id=slFps>—</b></div><div class="row line"><span>Stream bitrate</span><b id=rate>—</b></div><div class="row line"><span>Skipped / dropped frames</span><b id=drop>—</b></div><p id=slHint></p></section>
 <section><div class=group><i class=accent data-i=wifi></i><h2>Network</h2></div><div class="stats foot" id=net></div></section>
 <section><div class=group><i class=accent data-i=disk></i><h2>Disk activity</h2></div><div class="stats foot" id=disk></div></section>
 </div><footer class=row><span>Local readings · 1 second</span><span id=clock></span></footer>
@@ -30,9 +30,8 @@
 <label>Accent color<input type=color id=color value="#ad91ff"></label>
 <label>Temperature alert<select id=temp><option value=85>85 °C</option><option value=75>75 °C</option><option value=65>65 °C</option><option value=55>55 °C</option></select></label>
 <h2>Sensor setup</h2><p id=help></p><p>If you see Access denied, check Windows trace permissions for your account (Performance Log Users). Exit Pulse and sign out and back in after a group change. No firewall changes are needed.</p><p>Place the PresentMon 2.x console executable beside Pulse as PresentMon.exe and restart for FPS. Java detection includes other javaw.exe apps.</p><p>In LibreHardwareMonitor, select Options → Logging Interval → 2s and enable Log Sensors. Leave the remote web server off. Pulse checks the running monitor’s folder and the LibreHardwareMonitor subfolder beside Pulse.exe. Logs grow while enabled.</p><p>Frame lows average the slowest 1% and 0.1% of frame times over up to 60 seconds, then convert to FPS. Target percentage uses the visible graph samples.</p><br><button id=quit>Quit Pulse</button></dialog>
-<dialog id=obs><h2>Connect OBS Studio</h2><p>Enable the WebSocket server in OBS Studio under Tools. Use port 4455 with authentication. This connection stays on your PC.</p><label>Server password<input id=pass type=password autocomplete=off style="width:52%;height:36px"></label><div class=row><button id=cancel>Cancel</button><button id=join>Connect</button></div></dialog>
 <script>
-const $=id=>document.getElementById(id),icons={game:'M7 6h10q3 0 4 5l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-5 4-5M6 11h4m-2-2v4m7-2h.1m2-2h.1',down:'M6 9l6 6 6-6',pause:'M8 5v14M16 5v14',play:'M6 4l13 8-13 8Z',expand:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5',settings:'M4 7h7m4 0h5M4 17h3m4 0h9M11 5h4v4h-4zM7 15h4v4H7z',pulse:'M2 12h5l3-9 4 18 3-9h5',screen:'M2 4h20v13H2zM12 17v4m-4 0h8',gpu:'M2 5h20v13H2zM5 18v2h10v-2M11 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M19 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0',cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',ram:'M2 6h20v11H2zM6 10v3m4-3v3m4-3v3m4-3v3M5 17v2m4-2v2m6-2v2m4-2v2',obs:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 12q-8 0-5-7M12 12q4-7 9-1M12 12q4 7-4 8',wifi:'M2 8Q12 0 22 8M5 12q7-6 14 0M8 16q4-4 8 0M12 20h.1',disk:'M2 14l4-9h12l4 9v6H2zM2 14h20M6 17h1',x:'M6 6l12 12M18 6L6 18'}
+const $=id=>document.getElementById(id),icons={game:'M7 6h10q3 0 4 5l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-5 4-5M6 11h4m-2-2v4m7-2h.1m2-2h.1',down:'M6 9l6 6 6-6',pause:'M8 5v14M16 5v14',play:'M6 4l13 8-13 8Z',expand:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5',settings:'M4 7h7m4 0h5M4 17h3m4 0h9M11 5h4v4h-4zM7 15h4v4H7z',pulse:'M2 12h5l3-9 4 18 3-9h5',screen:'M2 4h20v13H2zM12 17v4m-4 0h8',gpu:'M2 5h20v13H2zM5 18v2h10v-2M11 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M19 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0',cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',ram:'M2 6h20v11H2zM6 10v3m4-3v3m4-3v3m4-3v3M5 17v2m4-2v2m6-2v2m4-2v2',sl:'M4 4h16v13h-5l-5 4v-4H4zM9 9v3m6-3v3',wifi:'M2 8Q12 0 22 8M5 12q7-6 14 0M8 16q4-4 8 0M12 20h.1',disk:'M2 14l4-9h12l4 9v6H2zM2 14h20M6 17h1',x:'M6 6l12 12M18 6L6 18'}
 const icon=k=>'<svg style="display:block" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
 $('hardware').innerHTML=['NVIDIA GPU','Processor'].map((n,i)=>'<section class=sensor><div class=group>'+icon(i?'cpu':'gpu')+'<h2>'+n+'</h2></div><div class="row reading"><b class=usage id=u'+i+'></b><div class=spark><canvas id=s'+i+'></canvas></div></div><div class="stats foot" id=d'+i+'></div></section>').join('')
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i))
@@ -77,7 +76,7 @@ let warn=[];let growth=historyData.slice(-31);if(growth.length===31&&h.vram-grow
 $('warning').hidden=!warn.length;put('warning',warn.join(' '));$('vb').style.background=h.vram/h.total>=.9?'#ffae68':''
 stats('net',['Download','Upload'],[fmt(h.down,' Mbps',2),fmt(h.up,' Mbps',2)])
 stats('disk',['Read','Write','Busy'],[fmt(h.read/1e6,' MB/s',1),fmt(h.write/1e6,' MB/s',1),fmt(h.busy,'%')])
-put('clock',sampleTime)
+streamlabs(h.streamlabs);put('clock',sampleTime)
 }
 async function poll(){if(busy)return;busy=true
 try{let resp=await fetch('data',{signal:AbortSignal.timeout(3000)});if(!resp.ok)throw Error();let h=await resp.json();if(!paused&&h){alive=true;current=h;historyData.push(h);if(historyData.length>120)historyData.shift();sampleTime=new Date().toLocaleTimeString()}}
@@ -90,32 +89,19 @@ $('expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():doc
 $('game').onchange=()=>{selection=$('game').value;put('gameName',selection);render();savePrefs()}
 $('modal').oninput=()=>{document.body.style.setProperty('--a',$('color').value);render()}
 document.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>{ms=!!i;document.querySelector('.on').classList.remove('on');b.classList.add('on');render();savePrefs()})
-let ws,timer,prev
-const hash=async s=>btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))))
-$('connect').onclick=()=>{if(ws)ws.close();else $('obs').showModal()}
-$('obs').onclose=()=>$('pass').value=''
-$('cancel').onclick=()=>$('obs').close()
-$('join').onclick=()=>{
-let password=$('pass').value;$('obs').close();put('output','Connecting…');put('connect','Cancel')
-const sock=ws=new WebSocket('ws://127.0.0.1:4455')
-function send(op,d){if(sock.readyState===1)sock.send(JSON.stringify({op,d}))}
-function ask(){send(6,{requestType:'GetStreamStatus',requestId:'stream',requestData:{}});send(6,{requestType:'GetStats',requestId:'stats',requestData:{}})}
-let ready=false,skipped=null,deadline=setTimeout(()=>{if(!ready)sock.close()},7000)
-sock.onmessage=async e=>{try{
-let {op,d}=JSON.parse(e.data)
-if(op===0){let id={rpcVersion:1,eventSubscriptions:0};if(d.authentication){let a=d.authentication;id.authentication=await hash(await hash(password+a.salt)+a.challenge)}password='';send(1,id)}
-if(op===2){ready=true;put('connect','Disconnect');ask();timer=setInterval(ask,1500)}
-if(op===7&&d.requestStatus.result&&!paused){
-let o=d.responseData
-if(d.requestId==='stats'){skipped=o.outputSkippedFrames;return}
-put('output',o.outputActive?'Streaming':'Idle')
-put('drop',fmt(skipped)+' / '+fmt(o.outputSkippedFrames))
-let now=performance.now();put('rate',prev&&o.outputActive&&o.outputBytes>=prev.bytes?fmt((o.outputBytes-prev.bytes)*8/(now-prev.time)/1000,' Mbps',2):'—')
-prev=o.outputActive?{bytes:o.outputBytes,time:now}:null
-}}catch{sock.close()}}
-sock.onclose=e=>{password='';clearTimeout(deadline);clearInterval(timer);ws=null;prev=null;put('connect','Connect');put('output',e.code===4009?'Check password':ready?'Offline':'Check OBS settings');put('rate','—');put('drop','—')}
+function streamlabs(s={}){
+const active=s.State==='live',rec=s.Recording==='recording'
+const modes={offline:'Idle',starting:'Starting',live:'Live',ending:'Ending',reconnecting:'Reconnecting',unavailable:'Retrying'}
+const label=modes[s.State]||'Offline'
+put('slStatus',rec?(active?'Live + REC':'Recording'):label)
+$('slStatus').className=active||rec?'green':'mut'
+put('slFps',fmt(s.FPS,' FPS',1))
+put('rate',active&&ok(s.Kbps)?fmt(s.Kbps/1000,' Mbps',2):'—')
+put('drop',fmt(s.Skipped)+' / '+fmt(s.Dropped))
+put('slHint',!s.State?'Open Streamlabs Desktop to connect automatically.':s.State==='unavailable'?'Waiting for the local Streamlabs API…':!active&&!rec?'Connected · Waiting for a stream or recording.':!ok(s.Skipped)?'Skipped frames unavailable in this session.':'')
+$('slHint').hidden=!$('slHint').textContent
 }
-$('quit').onclick=async()=>{await saveChain;clearInterval(interval);if(ws)ws.close();try{await fetch('quit',{method:'POST'})}catch{}$('modal').close();document.querySelector('main').textContent='Pulse stopped. You can close this window.';window.close()}
+$('quit').onclick=async()=>{await saveChain;clearInterval(interval);try{await fetch('quit',{method:'POST'})}catch{}$('modal').close();document.querySelector('main').textContent='Pulse stopped. You can close this window.';window.close()}
 put('rate','—');window.onresize=render;render();poll();const interval=setInterval(poll,1000)
 let prefsReady=false,saveChain=Promise.resolve(),offer=''
 function savePrefs(){
@@ -142,7 +128,7 @@ $('apply').onclick=async()=>{
  $('apply').disabled=$('check').disabled=$('quit').disabled=true
  put('updateStatus','Downloading '+offer+'…')
  let progress=setInterval(async()=>{try{let j=await updateCall('progress');if($('apply').disabled)put('updateStatus',j.percent<100?'Downloading · '+j.percent+'%':'Checking the new build…')}catch{}},600)
- try{await saveChain;let j=await updateCall('install');if(j.installed){clearInterval(interval);if(ws)ws.close();$('modal').close();document.querySelector('main').textContent='Pulse updated. Continue in the new window.';window.close()}}
+ try{await saveChain;let j=await updateCall('install');if(j.installed){clearInterval(interval);$('modal').close();document.querySelector('main').textContent='Pulse updated. Continue in the new window.';window.close()}}
  catch(e){put('updateStatus',e.message)}finally{clearInterval(progress);$('check').disabled=$('apply').disabled=$('quit').disabled=false}
 }
 async function initPrefs(){

@@ -239,6 +239,7 @@ func monitor() {
 				}
 			}
 		}
+		m["streamlabs"], _ = slLatest.Load().(slSample)
 		latest.Store(m)
 	}
 }
@@ -275,7 +276,7 @@ func main() {
 		}
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Referrer-Policy", "no-referrer")
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' ws://127.0.0.1:4455; frame-ancestors 'none'; base-uri 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
 		op := r.URL.Path[len(base):]
 		if r.Method != "GET" && (r.Method != "POST" || r.Header.Get("Origin") != "http://"+host) {
 			http.Error(w, "Forbidden", 403)
@@ -323,6 +324,7 @@ func main() {
 	go present(ctx, pm, session, done)
 	go nvidia(ctx)
 	go lhm()
+	go watchStreamlabs(ctx)
 	go monitor()
 loop:
 	for {

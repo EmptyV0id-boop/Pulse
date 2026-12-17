@@ -89,15 +89,16 @@ grows while logging is enabled and remains on disk. Delete older
 logs you no longer need. If you already use a loopback-only HTTP
 feed on port 8085, it remains available as a fallback.
 
-OBS STUDIO  /  optional
-Open Tools > WebSocket Server Settings in OBS Studio. Enable the
-server on port 4455 with authentication. Keep access local. In
-Pulse choose Connect and use the OBS WebSocket password, never a
-stream key. Pulse requests GetStreamStatus and GetStats from
-ws://127.0.0.1:4455. It does not save the password. The first bitrate
-appears after two active samples. Counts are OBS output skipped
-frames and stream skipped frames as reported by OBS WebSocket v5.
-Streamlabs Desktop is not supported.
+STREAMLABS DESKTOP  /  optional
+Open Streamlabs Desktop on the same Windows PC. Pulse automatically
+checks its local TCP interface on 127.0.0.1 port 28194 and reconnects
+if the app restarts. No stream key, QR code, or Remote Control token
+is needed. Leave remote access disabled. Do not open firewall ports.
+Idle means connected. Bitrate and dropped frames appear while live.
+Output FPS is Streamlabs video FPS, separate from the game FPS.
+Skipped frames use the reported encoder counter when available.
+Dashes mean no reading. If Offline or Retrying persists, restart
+Streamlabs Desktop and wait for it to finish loading.
 
 PRIVACY AND BUILD
 Pulse serves its embedded interface on a random IPv4 loopback port
@@ -111,5 +112,5 @@ source repository and run
   go build -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o Pulse.exe .
 
 The supplied binary was cross-compiled on Linux. Parser and UI logic
-tests passed with fixture data. Live Windows sensors, OBS, and ETW
+tests passed with fixture data. Live Windows sensors, Streamlabs, and ETW
 capture still need verification on a Windows system.

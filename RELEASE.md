@@ -1,3 +1,3 @@
-Read CPU temperature and package power from LibreHardwareMonitor without enabling its web server. Choose Options → Logging Interval → 2s, then Options → Log Sensors. Keep LibreHardwareMonitor running and check Pulse Settings for Local CSV. Logs stay on your PC and grow while enabled.
+The streaming widget now connects automatically to Streamlabs Desktop on the same PC. Open Streamlabs and look for Idle, Live or Recording. The panel shows output FPS, stream bitrate, and skipped and dropped frames where available. No token or Remote Control setup is required.
 
-Pulse prioritizes the Ryzen package reading over individual CCD readings. The existing local HTTP feed remains a fallback. This update leaves PresentMon and saved preferences in place.
+Pulse reads status only. The integration was tested with simulated Streamlabs API responses and still needs live Windows verification.
