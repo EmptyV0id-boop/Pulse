@@ -205,6 +205,7 @@ func monitor() {
 	user := syscall.NewLazyDLL(filepath.Join(system, "user32.dll"))
 	window := user.NewProc("GetForegroundWindow")
 	owner := user.NewProc("GetWindowThreadProcessId")
+	titles := newTitleLookup()
 	lastGame := ""
 	read := counters()
 	prev := network()
@@ -218,6 +219,7 @@ func monitor() {
 		}
 		updateForeground(pid)
 		m := frames(now)
+		titles.apply(m["games"].(M))
 		if g := focusedGame(pid, now); g != "" {
 			lastGame = g
 		}

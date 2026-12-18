@@ -13,7 +13,7 @@ import (
 )
 
 type summary struct {
-	Game                         string
+	Game, Title                  string
 	Date                         time.Time
 	Seconds, Target, Count, Long int
 	Avg, Worst, Coverage, Budget float64
@@ -77,6 +77,7 @@ func (b *benchmark) status(now time.Time) M {
 	if r := b.running; r != nil {
 		view["active"] = true
 		view["game"] = r.Game
+		view["title"] = r.Title
 		view["duration"] = r.Seconds
 		view["elapsed"] = int(math.Floor(now.Sub(r.Date).Seconds()))
 		view["count"] = len(r.intervals)
@@ -141,6 +142,15 @@ func (b *benchmark) tick(now time.Time, m M) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	r := b.running
+	if r != nil {
+		if games, ok := m["games"].(M); ok {
+			if game, ok := games[r.Game].(M); ok {
+				if title, ok := game["title"].(string); ok {
+					r.Title = title
+				}
+			}
+		}
+	}
 	if r == nil || now.Before(r.Date) {
 		return
 	}

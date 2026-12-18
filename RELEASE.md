@@ -1,1 +1,1 @@
-Pulse now has a purple heartbeat icon, Windows app details and a personal Start menu shortcut. Launch once, then search Windows for Pulse. Use Settings to restore a deleted shortcut.
+Auto shows game titles using local Steam records and Windows product information, with cleaned-up names as a fallback. The game list is gone. Click Auto to lock onto the current game and Locked to resume detection. Benchmark automatically targets the current game. New results and CSV exports use friendly names.

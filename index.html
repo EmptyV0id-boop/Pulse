@@ -1,7 +1,7 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pulse | Gaming monitor</title><link rel="icon" href="brand.png" type="image/png">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#07080c;color:#f6f6fc;font:16px Arial,sans-serif;font-variant-numeric:tabular-nums;--a:#ad91ff;--line:#272932;--mut:#a5a7ba;color-scheme:dark}main{max-width:1450px;margin:auto;padding:0 4% 26px}header,.row,.group,button,label,.pick{display:flex;align-items:center;gap:12px}header,.row,label{justify-content:space-between}header{height:80px;border-bottom:1px solid var(--line)}strong{font-size:26px;letter-spacing:-1px}svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}#logo{width:38px;height:38px;color:var(--a);stroke-width:2.7}button,.pick,select{cursor:pointer;border:1px solid #30313b;background:#171820;border-radius:10px;color:inherit;font:inherit}button,.pick{justify-content:center;height:40px;padding:0 10px}button:hover,.pick:hover{background:#272733}button svg{width:18px}small,.mut{color:var(--mut);font-size:14px}#status{color:var(--a);margin-right:9px;font-size:14px}#status:before{content:'';display:inline-block;background:currentColor;border-radius:50%;width:7px;height:7px;margin-right:8px;box-shadow:0 0 11px currentColor}
-.pick{position:relative;padding:0 13px;gap:10px;font-weight:600}.pick select{position:absolute;inset:0;width:100%;opacity:0}.pick:focus-within{outline:2px solid var(--a)}.pick svg:last-child{width:16px}.tools{margin:26px 0 20px}h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-1px}h2{font-size:17px;letter-spacing:-.3px}section,dialog{background:linear-gradient(120deg,#15161e,#101117 70%);border:1px solid var(--line);border-radius:19px;padding:24px;min-width:0;color:inherit}.hero{background:radial-gradient(ellipse at 18% 0%,color-mix(in srgb,var(--a) 11%,transparent),transparent 62%),#111119;border-color:#343143}.tabs{display:flex;background:#0c0c12;border:1px solid var(--line);padding:3px;border-radius:10px}.tabs button{font-size:14px;background:none;border:none;height:29px;color:var(--mut);border-radius:7px;padding:0 13px}.tabs .on{color:#fff;background:#2d2c3c}.accent{color:var(--a)}.heroBody{display:grid;grid-template-columns:26% 1fr;margin-top:18px;align-items:center}.big{font-size:clamp(78px,7.7vw,112px);letter-spacing:-.065em;line-height:1.05;font-weight:600}.unit{font-size:20px;margin-left:10px;color:var(--a);font-weight:bold}.low{display:flex;gap:26px;margin-top:22px}.low b{font-size:24px;display:block;margin-top:6px}.plot{height:205px;position:relative}canvas{display:block;width:100%;height:100%}.foot{border-top:1px solid var(--line);margin-top:19px;padding-top:17px;font-size:14px;color:var(--mut)}.foot b{color:white}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:18px}.sensor{--c:#54e3d2}.sensor:nth-child(2){--c:#ffaf73}.sensor svg,.usage{color:var(--c)}.usage{font-size:44px;letter-spacing:-2px}.usage span{font-size:23px}.spark{width:65%;height:72px}.reading{margin-top:19px}.stats{display:flex;justify-content:space-between;gap:8px}.stats b{display:block;font-size:20px;margin-top:6px}.stats div{flex:1}.stats div+div{border-left:1px solid var(--line);padding-left:6%}.bar{height:9px;background:#2a2c37;border-radius:6px;overflow:hidden;margin:11px 0 20px}.bar i{display:block;height:100%;background:var(--a);border-radius:inherit;transition:width .6s}.bar:last-child{margin-bottom:0}p{font-size:14px;color:var(--mut);margin-top:6px}.line{margin-top:20px;font-size:15px}.line span{color:var(--mut)}.line b{font-size:16px}.green{color:#65dfb4}dialog{width:min(92%,420px);padding:24px}dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}label{margin:24px 0;font-size:15px}input{accent-color:var(--a);width:21px;height:21px}select{padding:8px}input[type=color]{width:50px;height:32px;background:none;border:none}#warning{background:#36271d;color:#ffc48f;padding:14px;border-radius:10px;margin-bottom:15px}footer{margin-top:20px;color:var(--mut);font-size:14px}#tip{position:absolute;background:#29283a;padding:7px;border-radius:6px;font-size:13px;pointer-events:none;top:0}
+.pick{position:relative;padding:0 13px;gap:10px;font-weight:600}.pick[aria-pressed=true]{background:#272138;color:var(--a);border-color:var(--a)}.pick:disabled,#startRun:disabled{cursor:default}#benchGame,#runGame{overflow-wrap:anywhere;text-align:right;min-width:0}.pick:focus-within{outline:2px solid var(--a)}.pick svg:last-child{width:16px}.tools{margin:26px 0 20px}h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-1px}h2{font-size:17px;letter-spacing:-.3px}section,dialog{background:linear-gradient(120deg,#15161e,#101117 70%);border:1px solid var(--line);border-radius:19px;padding:24px;min-width:0;color:inherit}.hero{background:radial-gradient(ellipse at 18% 0%,color-mix(in srgb,var(--a) 11%,transparent),transparent 62%),#111119;border-color:#343143}.tabs{display:flex;background:#0c0c12;border:1px solid var(--line);padding:3px;border-radius:10px}.tabs button{font-size:14px;background:none;border:none;height:29px;color:var(--mut);border-radius:7px;padding:0 13px}.tabs .on{color:#fff;background:#2d2c3c}.accent{color:var(--a)}.heroBody{display:grid;grid-template-columns:26% 1fr;margin-top:18px;align-items:center}.big{font-size:clamp(78px,7.7vw,112px);letter-spacing:-.065em;line-height:1.05;font-weight:600}.unit{font-size:20px;margin-left:10px;color:var(--a);font-weight:bold}.low{display:flex;gap:26px;margin-top:22px}.low b{font-size:24px;display:block;margin-top:6px}.plot{height:205px;position:relative}canvas{display:block;width:100%;height:100%}.foot{border-top:1px solid var(--line);margin-top:19px;padding-top:17px;font-size:14px;color:var(--mut)}.foot b{color:white}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:18px}.sensor{--c:#54e3d2}.sensor:nth-child(2){--c:#ffaf73}.sensor svg,.usage{color:var(--c)}.usage{font-size:44px;letter-spacing:-2px}.usage span{font-size:23px}.spark{width:65%;height:72px}.reading{margin-top:19px}.stats{display:flex;justify-content:space-between;gap:8px}.stats b{display:block;font-size:20px;margin-top:6px}.stats div{flex:1}.stats div+div{border-left:1px solid var(--line);padding-left:6%}.bar{height:9px;background:#2a2c37;border-radius:6px;overflow:hidden;margin:11px 0 20px}.bar i{display:block;height:100%;background:var(--a);border-radius:inherit;transition:width .6s}.bar:last-child{margin-bottom:0}p{font-size:14px;color:var(--mut);margin-top:6px}.line{margin-top:20px;font-size:15px}.line span{color:var(--mut)}.line b{font-size:16px}.green{color:#65dfb4}dialog{width:min(92%,420px);padding:24px}dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}label{margin:24px 0;font-size:15px}input{accent-color:var(--a);width:21px;height:21px}select{padding:8px}input[type=color]{width:50px;height:32px;background:none;border:none}#warning{background:#36271d;color:#ffc48f;padding:14px;border-radius:10px;margin-bottom:15px}footer{margin-top:20px;color:var(--mut);font-size:14px}#tip{position:absolute;background:#29283a;padding:7px;border-radius:6px;font-size:13px;pointer-events:none;top:0}
 @media(min-width:701px) and (orientation:portrait){main{padding:0 4vw}header{height:10vw}.tools{margin:3vw 0}section{padding:3vw}.heroBody{display:block}.summary{display:flex;align-items:center;justify-content:space-between}.big{font-size:12vw}.low{gap:6vw}.low b,.usage{font-size:4.6vw}.plot{height:30vw;margin-top:3vw}.spark{height:12vw}.stats b,.line b,h2{font-size:2.2vw}small,.line,.foot,p,footer{font-size:1.8vw}.line{margin-top:3.2vw}.bar{height:1.5vw}.grid{gap:2.2vw;margin-top:2.2vw}}
 @media(max-width:940px){.heroBody{grid-template-columns:32% 1fr}.stats div+div{padding-left:4%}.stats b{font-size:17px}}
 @media(max-width:700px){main{padding:0 14px 20px}header{height:66px}.group,.pick{gap:7px}strong{font-size:22px}#logo{width:30px;height:30px}button{height:35px;padding:0 8px}#status{font-size:12px;margin:0 3px}#expand{display:none}h1{font-size:21px}.tools{margin:19px 0 14px}.pick{font-size:14px;padding:0 9px;height:36px}section{padding:16px;border-radius:15px}.heroBody{display:block}.summary{display:flex;align-items:center;justify-content:space-between}.big{font-size:17vw}.unit{font-size:15px;margin-left:6px}.low{gap:14px;margin:0}.low b{font-size:20px}small,.foot,.tabs button{font-size:12px}.tabs button{padding:0 9px}.plot{margin-top:14px;height:165px}.grid{grid-template-columns:1fr;gap:13px;margin-top:13px}.foot{gap:4px;margin-top:13px;padding-top:13px}.foot svg{display:none}footer{font-size:12px}.spark{height:55px}.reading{margin-top:12px}.hero h2{font-size:15px}}
@@ -19,7 +19,7 @@
 </style>
 <main>
 <header><div class=group><img id=logo src="brand.png" alt=""><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" data-i=settings></button></div></header>
-<div class="row tools"><div class=group><h1>Overview</h1><button id=benchButton><i data-i=pulse></i><span id=benchLabel>Benchmark</span></button></div><div class=pick><i data-i=game></i><span id=gameName>Auto</span><select id=game aria-label="Game profile"><option>Auto<option>Bodycam<option>Roblox<option>Geometry Dash<option>Fortnite<option>Minecraft (Java)<option>Minecraft (Bedrock)</select><i data-i=down></i></div></div>
+<div class="row tools"><div class=group><h1>Overview</h1><button id=benchButton><i data-i=pulse></i><span id=benchLabel>Benchmark</span></button></div><button id=game class=pick aria-pressed="false"><span id=lockIcon></span><span id=gameName>Auto</span></button></div>
 <button id=notice hidden></button><div id=warning hidden role=status></div>
 <section class=hero><div class=row><div class="group accent"><i data-i=pulse></i><h2 style="color:white" id=title>Performance</h2></div><div class=tabs><button class=on>FPS</button><button>Frametime</button></div></div>
 <div class=heroBody><div class=summary><div><span class=big id=fps></span><span class=unit id=unit>FPS</span></div><div class=low><div><small id=l1>1% low</small><b id=low></b></div><div><small id=l2>0.1% low</small><b id=rare></b></div></div></div><div class=plot><div id=empty></div><canvas id=chart></canvas><div id=tip hidden></div></div></div>
@@ -35,7 +35,7 @@
 <dialog id=bench aria-labelledby=benchTitle>
 <div class=row><h2 id=benchTitle>Game benchmark</h2><button id=benchClose aria-label="Close benchmark" data-i=x></button></div>
 <div id=setupRun>
-<label>Game<select id=benchGame aria-label="Benchmark game"></select></label>
+<div class="row line"><span>Game</span><b id=benchGame></b></div>
 <label>Duration<select id=duration><option value=30>30 seconds<option value=60 selected>1 minute<option value=180>3 minutes</select></label>
 <p id=benchIntro></p>
 <button id=startRun>Start benchmark</button></div>
@@ -57,9 +57,9 @@
 <label>Graph history<select id=range><option value=60>60 seconds</option><option value=30>30 seconds</option><option value=120>2 minutes</option></select></label>
 <label>Accent color<input type=color id=color value="#ad91ff"></label>
 <label>Temperature alert<select id=temp><option value=85>85 °C</option><option value=75>75 °C</option><option value=65>65 °C</option><option value=55>55 °C</option></select></label>
-<h2>Sensor setup</h2><p id=help></p><p>If you see Access denied, check Windows trace permissions for your account (Performance Log Users). Exit Pulse and sign out and back in after a group change. No firewall changes are needed.</p><p>Place the PresentMon 2.x console executable beside Pulse as PresentMon.exe and restart for FPS. With Auto selected, play in the foreground for a few seconds. To pin a game, choose its name or detected .exe in the game menu. Java detection includes other javaw.exe apps.</p><p id=cpuInfo>Starting built-in CPU sensors…</p><p>Pulse includes LibreHardwareMonitorLib 0.9.6. Ryzen readings require the PawnIO driver. No separate monitor window or logging is needed when Built-in is connected.</p><div id=cpuActions><button id=cpuRetry>Retry CPU sensors</button><button id=cpuAdmin>Request Windows approval</button><p>Only the bundled PulseSensors.exe requests administrator access for this session. Pulse stays at its current permissions.</p></div><p>Frame lows average the slowest 1% and 0.1% of frame times over up to 60 seconds, then convert to FPS. Target percentage uses the visible graph samples.</p><br><button id=quit>Quit Pulse</button></dialog>
+<h2>Sensor setup</h2><p id=help></p><p>If you see Access denied, check Windows trace permissions for your account (Performance Log Users). Exit Pulse and sign out and back in after a group change. No firewall changes are needed.</p><p>Place the PresentMon 2.x console executable beside Pulse as PresentMon.exe and restart for FPS. With Auto selected, play in the foreground for a few seconds. Click Auto to lock onto the current game. Click Locked to resume automatic detection. Java detection includes other javaw.exe apps.</p><p id=cpuInfo>Starting built-in CPU sensors…</p><p>Pulse includes LibreHardwareMonitorLib 0.9.6. Ryzen readings require the PawnIO driver. No separate monitor window or logging is needed when Built-in is connected.</p><div id=cpuActions><button id=cpuRetry>Retry CPU sensors</button><button id=cpuAdmin>Request Windows approval</button><p>Only the bundled PulseSensors.exe requests administrator access for this session. Pulse stays at its current permissions.</p></div><p>Frame lows average the slowest 1% and 0.1% of frame times over up to 60 seconds, then convert to FPS. Target percentage uses the visible graph samples.</p><br><button id=quit>Quit Pulse</button></dialog>
 <script>
-const $=id=>document.getElementById(id),icons={game:'M7 6h10q3 0 4 5l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-5 4-5M6 11h4m-2-2v4m7-2h.1m2-2h.1',down:'M6 9l6 6 6-6',pause:'M8 5v14M16 5v14',play:'M6 4l13 8-13 8Z',expand:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5',settings:'M4 7h7m4 0h5M4 17h3m4 0h9M11 5h4v4h-4zM7 15h4v4H7z',pulse:'M2 12h5l3-9 4 18 3-9h5',screen:'M2 4h20v13H2zM12 17v4m-4 0h8',gpu:'M2 5h20v13H2zM5 18v2h10v-2M11 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M19 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0',cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',ram:'M2 6h20v11H2zM6 10v3m4-3v3m4-3v3m4-3v3M5 17v2m4-2v2m6-2v2m4-2v2',sl:'M4 4h16v13h-5l-5 4v-4H4zM9 9v3m6-3v3',wifi:'M2 8Q12 0 22 8M5 12q7-6 14 0M8 16q4-4 8 0M12 20h.1',disk:'M2 14l4-9h12l4 9v6H2zM2 14h20M6 17h1',x:'M6 6l12 12M18 6L6 18'}
+const $=id=>document.getElementById(id),icons={lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2',unlock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0M12 15v2',game:'M7 6h10q3 0 4 5l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-5 4-5M6 11h4m-2-2v4m7-2h.1m2-2h.1',down:'M6 9l6 6 6-6',pause:'M8 5v14M16 5v14',play:'M6 4l13 8-13 8Z',expand:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5',settings:'M4 7h7m4 0h5M4 17h3m4 0h9M11 5h4v4h-4zM7 15h4v4H7z',pulse:'M2 12h5l3-9 4 18 3-9h5',screen:'M2 4h20v13H2zM12 17v4m-4 0h8',gpu:'M2 5h20v13H2zM5 18v2h10v-2M11 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M19 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0',cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',ram:'M2 6h20v11H2zM6 10v3m4-3v3m4-3v3m4-3v3M5 17v2m4-2v2m6-2v2m4-2v2',sl:'M4 4h16v13h-5l-5 4v-4H4zM9 9v3m6-3v3',wifi:'M2 8Q12 0 22 8M5 12q7-6 14 0M8 16q4-4 8 0M12 20h.1',disk:'M2 14l4-9h12l4 9v6H2zM2 14h20M6 17h1',x:'M6 6l12 12M18 6L6 18'}
 const icon=k=>'<svg style="display:block" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
 $('hardware').innerHTML=['NVIDIA GPU','Processor'].map((n,i)=>'<section class=sensor><div class=group>'+icon(i?'cpu':'gpu')+'<h2>'+n+'</h2></div><div class="row reading"><b class=usage id=u'+i+'></b><div class=spark><canvas id=s'+i+'></canvas></div></div><div class="stats foot" id=d'+i+'></div></section>').join('')
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i))
@@ -89,18 +89,32 @@ if(full&&Number.isFinite(arr.at(-1))){ctx.beginPath();ctx.arc(right,y(arr.at(-1)
 function stats(id,names,values){$(id).innerHTML=names.map((n,i)=>'<div>'+n+'<b>'+values[i]+'</b></div>').join('')}
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),round=Math.round,ok=Number.isFinite,fmt=(n,u='',d=0)=>ok(n)?n.toFixed(d)+u:'—',put=(id,v)=>$(id).textContent=v
 let paused=false,ms=false,historyData=[],current={},alive=false,busy=false,selection='Auto',sampleTime=''
-const detected=new Set()
-function addDetected(name){
- if(!/[.]exe$/i.test(name)||detected.has(name))return
- detected.add(name)
- $('game').add(new Option(name,name))
+const titles=new Map()
+let activeGame='',lastSeen='',lastSeenAt=0
+function gameTitle(key,saved){
+ if(!key)return ''
+ if(saved||titles.has(key))return saved||titles.get(key)
+ if(!/[.]exe$/i.test(key))return key
+ const base=key.slice(0,-4).replace(/(?:[-_ ](?:win32|win64|windows|x64|x86|shipping|release|development|dx11|dx12))+$/i,'').replace(/_+/g,' ').trim()
+ return /^baldi$/i.test(base)?'Baldi':base||'Game'
 }
 function render(){
 let a=historyData.slice(-Number($('range').value)-1),h=current,tar=Number($('target').value),games=h.games||{}
-Object.keys(games).forEach(addDetected)
-let chosen=selection==='Auto'?(games[h.focused]?h.focused:Object.keys(games).sort((x,y)=>games[y].fps-games[x].fps)[0]):selection
+for(const [key,g] of Object.entries(games))if(g.title)titles.set(key,g.title)
+const locked=selection!=='Auto'
+const detected=games[h.focused]?h.focused:Object.keys(games).sort((x,y)=>games[y].fps-games[x].fps)[0]
+if(detected){lastSeen=detected;lastSeenAt=Date.now()}
+let chosen=locked?selection:detected
+activeGame=chosen||(Date.now()-lastSeenAt<30000?lastSeen:'')
+const modeButton=$('game')
+modeButton.disabled=!activeGame
+modeButton.ariaPressed=String(locked)
+modeButton.ariaLabel=modeButton.title=locked?'Resume automatic detection':activeGame?'Lock onto '+gameTitle(activeGame):'Waiting for a game'
+put('gameName',locked?'Locked':'Auto')
+$('lockIcon').innerHTML=icon(locked?'lock':'unlock')
+if($('bench').open)showBenchmarkTarget()
 let f=games[chosen]||{},values=a.map(s=>s.games?.[chosen]?.fps),valid=values.filter(ok)
-put('status',paused?'Paused':alive?'Live':'Waiting');put('title',chosen||'Performance')
+put('status',paused?'Paused':alive?'Live':'Waiting');put('title',gameTitle(chosen)||'Performance')
 put('fps',ms?fmt(f.ms,'',2):fmt(f.fps));put('unit',ms?'ms':'FPS')
 put('low',ms?fmt(1000/f[100],'',2):fmt(f[100]));put('rare',ms?fmt(1000/f[1000],'',2):fmt(f[1000]))
 put('l1',ms?'1% slow':'1% low');put('l2',ms?'0.1% slow':'0.1% low')
@@ -129,7 +143,7 @@ $('pause').innerHTML=icon('pause');$('pause').onclick=()=>{paused=!paused;$('pau
 $('settings').onclick=()=>$('modal').showModal();$('closeBtn').onclick=()=>$('modal').close()
 if(!document.fullscreenEnabled)$('expand').style.display='none'
 $('expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
-$('game').onchange=()=>{selection=$('game').value;put('gameName',selection);render();savePrefs()}
+$('game').onclick=()=>{if(!activeGame)return;selection=selection==='Auto'?activeGame:'Auto';render();savePrefs()}
 $('modal').oninput=()=>{document.body.style.setProperty('--a',$('color').value);render()}
 document.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>{ms=!!i;document.querySelector('.on').classList.remove('on');b.classList.add('on');render();savePrefs()})
 function streamlabs(s={}){
@@ -193,9 +207,8 @@ $('apply').onclick=async()=>{
 async function initPrefs(){
  try{let p=await (await fetch('prefs')).json()
  if(p.Game){
- addDetected(p.Game)
- for(let k of ['Game','Target','Temp','Color','Range'])$(k.toLowerCase()).value=p[k]
- $('autoCheck').checked=!p.Offline;selection=p.Game;put('gameName',selection)
+ for(let k of ['Target','Temp','Color','Range'])$(k.toLowerCase()).value=p[k]
+ $('autoCheck').checked=!p.Offline;selection=p.Game
  document.body.style.setProperty('--a',p.Color)
  if(p.FrameTime)document.querySelectorAll('.tabs button')[1].click()
  render()
@@ -233,11 +246,11 @@ function drawBench(d){
  $('clearRuns').disabled=active;$('benchButton').classList.toggle('busy',active)
  let left=waiting?-d.elapsed:Math.max(0,d.duration-d.elapsed)
  put('benchLabel',active?(waiting?'Starts in ':'Running · ')+left+'s':was&&changed?'View results':'Benchmark')
- if(active){put('runGame',d.game);put('remain',waiting?'Starts in '+left+'s':left+'s left');$('runBar').value=Math.max(0,d.elapsed/d.duration);put('runCount',waiting?'Switch back to the game now.':d.count.toLocaleString()+' frames captured · You can close this panel.')}
+ if(active){put('runGame',gameTitle(d.game,d.title));put('remain',waiting?'Starts in '+left+'s':left+'s left');$('runBar').value=Math.max(0,d.elapsed/d.duration);put('runCount',waiting?'Switch back to the game now.':d.count.toLocaleString()+' frames captured · You can close this panel.')}
  put('runMsg',d.message||'')
  if(changed&&rows.length){
  review=0;$('runList').replaceChildren()
- rows.forEach((r,i)=>$('runList').add(new Option(r.Game+' · '+r.Seconds+'s · '+new Date(r.Date).toLocaleString(),i)))
+ rows.forEach((r,i)=>$('runList').add(new Option(gameTitle(r.Game,r.Title)+' · '+r.Seconds+'s · '+new Date(r.Date).toLocaleString(),i)))
  resultView()
  }
 }
@@ -245,17 +258,19 @@ async function runAction(action){
  if(benchBusy)return
  benchBusy=true
  try{
- const response=await fetch('benchmark',{method:'POST',headers:{'X-Pulse':'1','Content-Type':'application/json'},body:JSON.stringify({Action:action,Game:$('benchGame').value,Seconds:+$('duration').value,Target:+$('target').value})})
+ const response=await fetch('benchmark',{method:'POST',headers:{'X-Pulse':'1','Content-Type':'application/json'},body:JSON.stringify({Action:action,Game:activeGame,Seconds:+$('duration').value,Target:+$('target').value})})
  if(!response.ok)throw Error()
  drawBench(await response.json())
  }catch{put('runMsg','Unable to read benchmark status. Reopen the panel to retry.')}
  finally{benchBusy=false}
 }
+function showBenchmarkTarget(){
+ put('benchGame',gameTitle(activeGame)||'Waiting for a game')
+ $('startRun').disabled=!activeGame
+ put('benchIntro',activeGame?'Target '+$('target').value+' Hz · You’ll have 5 seconds to return to the game. Capture stays on this game until the run ends.':'Play in the foreground for a few seconds, then return here to start a benchmark.')
+}
 $('benchButton').onclick=()=>{
- const h=current.games||{}
- const game=selection!=='Auto'?selection:current.focused||Object.keys(h).sort((a,b)=>h[b].fps-h[a].fps)[0]||'Geometry Dash'
- $('benchGame').innerHTML=$('game').innerHTML;$('benchGame').remove(0);$('benchGame').value=game
- put('benchIntro','Target '+$('target').value+' Hz · You’ll have 5 seconds to return to the game. Capture stays on that game while this panel is closed or the display is paused.')
+ showBenchmarkTarget()
  $('bench').showModal();$('bench').scrollTop=0;runAction('status')
 }
 $('benchClose').onclick=()=>$('bench').close()
@@ -269,7 +284,7 @@ $('exportRun').onclick=()=>{
  for(const r of benchData.history){
  lines.push(columns.map(k=>{let v=metricValue(r,k)
  if(k==='Date')return new Date(v).toISOString()
- if(k==='Game')return '"'+String(v).replace(/^([\s]*[=+@-])/,"'$1").replace(/"/g,'""')+'"'
+ if(k==='Game')return '"'+gameTitle(v,r.Title).replace(/^([\s]*[=+@-])/,"'$1").replace(/"/g,'""')+'"'
  return typeof v==='boolean'?String(v):ok(v)?Number(v.toFixed(4)):''}).join(','))}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));a.download='Pulse-benchmarks.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }

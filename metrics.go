@@ -161,7 +161,7 @@ func frames(now time.Time) M {
 			continue
 		}
 		counts[s.name] = n
-		result := M{"fps": 1000 * float64(n) / sum, "ms": sum / float64(n)}
+		result := M{"pid": s.pid, "fps": 1000 * float64(n) / sum, "ms": sum / float64(n)}
 		times := make([]float64, len(a))
 		for i, f := range a {
 			times[i] = f.ms
