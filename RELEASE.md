@@ -1,1 +1,1 @@
-Auto now detects games beyond the built-in profiles. Focus your game for a few seconds. Newly detected games appear by executable name in the game and benchmark menus. Select one to pin it across restarts. Keep your existing PresentMon.exe. Detection depends on visible PresentMon frame data and may also pick up animated apps.
+Pulse now has a purple heartbeat icon, Windows app details and a personal Start menu shortcut. Launch once, then search Windows for Pulse. Use Settings to restore a deleted shortcut.

@@ -1,3 +1,5 @@
+*.syso
+brand.png
 *.exe
 *.previous
 *.zip

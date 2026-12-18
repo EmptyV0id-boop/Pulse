@@ -23,6 +23,9 @@ import (
 
 //go:embed index.html
 var page []byte
+
+//go:embed brand.png
+var logo []byte
 var system = filepath.Join(os.Getenv("SystemRoot"), "System32")
 var kernel = syscall.NewLazyDLL("kernel32.dll")
 var pdh = syscall.NewLazyDLL(filepath.Join(system, "pdh.dll"))
@@ -293,13 +296,26 @@ func main() {
 		}
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Referrer-Policy", "no-referrer")
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
 		op := r.URL.Path[len(base):]
 		if r.Method != "GET" && (r.Method != "POST" || r.Header.Get("Origin") != "http://"+host) {
 			http.Error(w, "Forbidden", 403)
 			return
 		}
 		switch op {
+		case "brand.png":
+			w.Header().Set("Content-Type", "image/png")
+			w.Write(logo)
+		case "shortcut":
+			if r.Method != "POST" || r.Header.Get("X-Pulse") != "1" {
+				http.Error(w, "Forbidden", 403)
+				return
+			}
+			if startMenu(true) != nil {
+				http.Error(w, "Shortcut unavailable", 500)
+				return
+			}
+			w.WriteHeader(204)
 		case "sensor-retry", "sensor-approve":
 			if r.Method != "POST" || r.Header.Get("X-Pulse") != "1" {
 				http.Error(w, "Forbidden", 403)
@@ -352,6 +368,7 @@ func main() {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	path, _ := os.Executable()
+	go startMenu(false)
 	pm := filepath.Join(filepath.Dir(path), "PresentMon.exe")
 	session := fmt.Sprintf("Pulse-%x", b[:6])
 	done := make(chan struct{})

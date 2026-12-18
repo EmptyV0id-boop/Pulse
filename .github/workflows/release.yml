@@ -26,6 +26,7 @@ jobs:
         shell: bash
         run: |
           set -eu
+          go run ./internal/branding
           go test ./...
           go vet ./...
           CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-H windowsgui -s -w" -o Pulse.exe .

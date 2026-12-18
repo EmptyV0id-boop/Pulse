@@ -8,6 +8,8 @@ A portable Windows x64 gaming dashboard with live frame graphs, hardware reading
 
 Extract the ZIP to a writable folder and open Pulse.exe. Pulse launches a local dashboard in Edge or your default browser. The app is unsigned. Review the source or build locally if you prefer. Keep Windows security features enabled.
 
+On first launch Pulse uses Windows PowerShell and the Windows shell to create a **Pulse** shortcut in your personal Start menu. Search for **Pulse** to launch it. The shortcut points to the portable executable and survives in-place updates. If you delete it, use **Settings → Restore Start menu shortcut** to bring it back. Opening Pulse from a new folder updates its shortcut. Existing unrelated shortcuts are left alone.
+
 Already using an earlier version? Quit through Settings, extract the new version into a fresh folder, and copy your trusted PresentMon.exe into it.
 
 - Windows counters provide CPU, RAM, disk and network readings.
@@ -36,6 +38,7 @@ Pulse keeps the last executable as Pulse.exe.previous. If launching the replacem
 Use Go 1.24.4 or newer. On x64 Windows with .NET Framework 4.8, first run `./sensor/build.ps1` in PowerShell to build and test the helper from the pinned upstream archive. Then run these commands from the repository root in Git Bash.
 
 ```sh
+go run ./internal/branding
 go test ./...
 GOOS=windows GOARCH=amd64 go vet ./...
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-H windowsgui -s -w" -o Pulse.exe .

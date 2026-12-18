@@ -10,6 +10,9 @@ moving the failed version aside. Settings are in %APPDATA%\Pulse.
 
 1. Extract the entire ZIP into a folder you control on your PC.
 2. Open Pulse.exe. Allow a few seconds for the first samples.
+   Search for Pulse in the Windows Start menu after first launch.
+   Keep the app folder in place. To recreate a deleted shortcut,
+   open Settings > Restore Start menu shortcut.
    The app opens in an Edge window, falling back to your browser.
    It requires no Go installation. Use the expand icon on your
    portrait monitor. The default target is 480 Hz.
