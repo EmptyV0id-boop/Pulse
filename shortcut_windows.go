@@ -2,7 +2,9 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -32,7 +34,9 @@ $link.Description = $description
 $link.IconLocation = $target + ',0'
 $link.Save()
 $saved = $shell.CreateShortcut($path)
-if ($saved.TargetPath -ne $target -or $saved.Description -ne $description -or $saved.Arguments) { throw 'Shortcut verification failed' }
+if (!$saved.TargetPath -or $saved.Description -ne $description -or $saved.Arguments) { throw 'Shortcut verification failed' }
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+[Console]::Write($saved.TargetPath)
 `
 
 func writeShortcut(exe, folder string) error {
@@ -40,7 +44,26 @@ func writeShortcut(exe, folder string) error {
 	defer cancel()
 	cmd := hidden(ctx, filepath.Join(system, "WindowsPowerShell", "v1.0", "powershell.exe"), "-NoProfile", "-NonInteractive", "-Command", shortcutScript)
 	cmd.Env = append(os.Environ(), "PULSE_LINK_EXE="+exe, "PULSE_LINK_DIR="+folder)
-	return cmd.Run()
+	out, err := cmd.Output()
+	if err != nil {
+		if e, ok := err.(*exec.ExitError); ok {
+			return fmt.Errorf("%w: %s", err, e.Stderr)
+		}
+		return err
+	}
+	// The shell can expand short folder names. Compare file identities.
+	original, err := os.Stat(exe)
+	if err != nil {
+		return err
+	}
+	saved, err := os.Stat(string(out))
+	if err != nil {
+		return err
+	}
+	if !os.SameFile(original, saved) {
+		return fmt.Errorf("shortcut points to %q instead of %q", out, exe)
+	}
+	return nil
 }
 
 func startMenu(force bool) error {
