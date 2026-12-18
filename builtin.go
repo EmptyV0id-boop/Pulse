@@ -28,6 +28,7 @@ type cpuValue struct {
 	value float64
 }
 type cpuSamples struct {
+	service     bool
 	temp, power cpuValue
 	empty       int
 }

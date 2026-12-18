@@ -129,7 +129,7 @@ func freshCPU() M {
 }
 
 func manageSensors(ctx context.Context) {
-	superviseCPU(ctx, restartSensor, []time.Duration{2 * time.Second, 10 * time.Second, 30 * time.Second}, helperSession, func(delay time.Duration, ask bool) {
+	superviseCPU(ctx, restartSensor, []time.Duration{2 * time.Second, 10 * time.Second, 30 * time.Second}, cpuSession, func(delay time.Duration, ask bool) {
 		msg, _ := helperInfo.Load().(string)
 		switch {
 		case delay > 0:

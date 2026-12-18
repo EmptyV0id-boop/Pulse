@@ -12,6 +12,12 @@ try {
   Get-ChildItem -Path $work -Filter '*.dll' | Where-Object { $_.Name -notmatch '^(Aga\.|OxyPlot|Microsoft.Win32.TaskScheduler)' } | ForEach-Object {
     $flags += "/resource:$($_.FullName),$($_.Name)"
   }
+  $service = Join-Path $work 'PulseCpuSensors.exe'
+  $serviceFlags = @($flags | Where-Object { $_ -notlike '/out:*' })
+  & $compiler @serviceFlags /define:SERVICE /reference:System.ServiceProcess.dll "/out:$service" "$PSScriptRoot\Reader.cs" "$PSScriptRoot\Service.cs"
+  if ($LASTEXITCODE -ne 0) { throw 'Service compile failed' }
+  & $compiler /nologo /target:winexe /platform:x64 /optimize+ /reference:System.ServiceProcess.dll "/out:$PSScriptRoot\PulseSensorSetup.exe" "/resource:$service,PulseCpuSensors.exe" "$PSScriptRoot\Setup.cs"
+  if ($LASTEXITCODE -ne 0) { throw 'Service setup compile failed' }
   & $compiler @flags "$PSScriptRoot\Reader.cs"
   if ($LASTEXITCODE -ne 0) { throw 'Sensor compile failed' }
   $p = Start-Process -FilePath $out -ArgumentList 'test' -PassThru

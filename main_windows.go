@@ -205,6 +205,8 @@ func monitor() {
 	user := syscall.NewLazyDLL(filepath.Join(system, "user32.dll"))
 	window := user.NewProc("GetForegroundWindow")
 	owner := user.NewProc("GetWindowThreadProcessId")
+	var service, driver string
+	var nextStatus time.Time
 	titles := newTitleLookup()
 	lastGame := ""
 	read := counters()
@@ -248,11 +250,20 @@ func monitor() {
 				}
 			}
 		}
-		if b := freshCPU(); len(b) > 0 {
+		if now.After(nextStatus) {
+			service = serviceState(cpuService)
+			driver = serviceState("PawnIO")
+			nextStatus = now.Add(3 * time.Second)
+		}
+		m["service"], m["driver"] = service, driver
+		sample, _ := builtin.Load().(cpuSamples)
+		if b := sample.fresh(time.Now()); len(b) > 0 {
 			for k, x := range b {
 				m[k] = x
 			}
-			if len(b) == 2 || m["sensorSource"] == nil {
+			if sample.service {
+				m["sensorSource"] = "CPU service"
+			} else if len(b) == 2 || m["sensorSource"] == nil {
 				m["sensorSource"] = "Built-in"
 			} else {
 				m["sensorSource"] = "Built-in + fallback"
@@ -318,6 +329,8 @@ func main() {
 				return
 			}
 			w.WriteHeader(204)
+		case "service-install", "service-remove":
+			serviceAPI(w, r, strings.TrimPrefix(op, "service-"))
 		case "sensor-retry", "sensor-approve":
 			if r.Method != "POST" || r.Header.Get("X-Pulse") != "1" {
 				http.Error(w, "Forbidden", 403)

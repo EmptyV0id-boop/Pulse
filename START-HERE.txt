@@ -105,7 +105,18 @@ elsewhere or Clear history to remove them. Raw frame samples are
 not saved.
 
 CPU TEMPERATURE AND PACKAGE POWER
-Pulse starts its bundled LibreHardwareMonitorLib helper, PulseSensors.exe,
+For automatic readings after restarting Windows, open Settings >
+CPU sensor service > Install sensor service. Review the confirmation.
+Approve the unsigned PulseSensorSetup.exe only if you trust this build.
+The Pulse CPU Sensors service runs as LocalSystem at startup. It keeps
+reading when Pulse closes. Signed-in users can read temperature and
+power locally. Look for Running and Reading from CPU service in Settings.
+No drivers are installed. PawnIO is still needed on Ryzen.
+Before removing Pulse, choose Uninstall sensor service in the same
+panel and approve removal. This affects all users. In-app updates leave
+the installed service in place. To replace it, uninstall and reinstall.
+
+Without the service, Pulse starts the bundled PulseSensors.exe reader
 with normal permissions. The helper needs .NET Framework 4.8 on Windows.
 Check Settings > Sensor setup for Built-in. No web server or log files
 are required. If you previously enabled Log Sensors, turn it off and

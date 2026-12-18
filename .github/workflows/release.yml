@@ -29,6 +29,7 @@ jobs:
           go run ./internal/branding
           go test ./...
           go vet ./...
+          PULSE_TEST_SERVICE=1 go test -v -count=1 -run ^TestServiceCycle$ .
           CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-H windowsgui -s -w" -o Pulse.exe .
           sha256sum Pulse.exe > SHA256.txt
       - name: Package Windows build

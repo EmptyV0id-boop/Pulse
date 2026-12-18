@@ -25,6 +25,12 @@ internal static class Reader {
         }
     }
 
+#if SERVICE
+    static void Main() {
+        AppDomain.CurrentDomain.AssemblyResolve += Resolve;
+        System.ServiceProcess.ServiceBase.Run(new PulseService());
+    }
+#else
     static int Main(string[] args) {
         AppDomain.CurrentDomain.AssemblyResolve += Resolve;
         try {
@@ -69,6 +75,7 @@ internal static class Reader {
         } finally { c.Close(); }
     }
 
+#endif
     static int Rank(string name) {
         string n = name.ToLowerInvariant();
         if (n.Contains("ccd")) return 0;
@@ -78,32 +85,38 @@ internal static class Reader {
         return n.Contains("tctl") ? 1 : 0;
     }
 
+    internal static string Sample(Computer c) {
+        string temp = "", power = "";
+        int best = 0;
+        foreach (IHardware h in c.Hardware) {
+            if (h.HardwareType != HardwareType.Cpu) continue;
+            h.Update();
+            foreach (ISensor s in h.Sensors) {
+                float? value = s.Value;
+                if (!value.HasValue) continue;
+                float v = value.Value;
+                if (s.SensorType == SensorType.Temperature && v > 0 && v < 150 && Rank(s.Name) > best) {
+                    best = Rank(s.Name);
+                    temp = v.ToString("R", CultureInfo.InvariantCulture);
+                }
+                if (s.SensorType == SensorType.Power && v > 0 && v < 2000 &&
+                    s.Name.IndexOf("package", StringComparison.OrdinalIgnoreCase) >= 0)
+                    power = v.ToString("R", CultureInfo.InvariantCulture);
+            }
+        }
+        return "cpu|"+temp+"|"+power;
+    }
+
+#if !SERVICE
     static void Measure(NetworkStream pipe, StreamWriter writer) {
         Computer c = new Computer { IsCpuEnabled = true };
         try {
             c.Open();
             do {
-                string temp = "", power = "";
-                int best = 0;
-                foreach (IHardware h in c.Hardware) {
-                    if (h.HardwareType != HardwareType.Cpu) continue;
-                    h.Update();
-                    foreach (ISensor s in h.Sensors) {
-                        float? value = s.Value;
-                        if (!value.HasValue) continue;
-                        float v = value.Value;
-                        if (s.SensorType == SensorType.Temperature && v > 0 && v < 150 && Rank(s.Name) > best) {
-                            best = Rank(s.Name);
-                            temp = v.ToString("R", CultureInfo.InvariantCulture);
-                        }
-                        if (s.SensorType == SensorType.Power && v > 0 && v < 2000 &&
-                            s.Name.IndexOf("package", StringComparison.OrdinalIgnoreCase) >= 0)
-                            power = v.ToString("R", CultureInfo.InvariantCulture);
-                    }
-                }
-                writer.WriteLine("cpu|"+temp+"|"+power);
+                writer.WriteLine(Sample(c));
                 Thread.Sleep(1500);
             } while (pipe.ReadByte() == 1);
         } finally { c.Close(); }
     }
+#endif
 }
