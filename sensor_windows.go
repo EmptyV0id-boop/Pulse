@@ -94,7 +94,7 @@ func helperSession(ctx context.Context, ask bool) {
 		helperInfo.Store("CPU reader handshake failed.")
 		return
 	}
-	count := 0
+	var samples cpuSamples
 	for ctx.Err() == nil {
 		conn.SetDeadline(time.Now().Add(20 * time.Second))
 		if _, e = conn.Write([]byte{1}); e != nil || !scanner.Scan() {
@@ -104,17 +104,18 @@ func helperSession(ctx context.Context, ask bool) {
 		if m == nil {
 			break
 		}
-		count++
-		if len(m) > 0 {
-			builtin.Store(reading{time.Now(), m})
-			if len(m) == 2 {
-				helperInfo.Store("Built-in CPU sensors connected.")
-			} else {
-				helperInfo.Store("Partial readings. Check PawnIO access.")
-			}
-		} else if count >= 4 {
+		if !samples.add(time.Now(), m) {
 			helperInfo.Store("No CPU readings. Check PawnIO installation and permissions.")
 			return
+		}
+		builtin.Store(samples)
+		switch len(m) {
+		case 2:
+			helperInfo.Store("Built-in CPU sensors connected.")
+		case 1:
+			helperInfo.Store("Partial readings. Check PawnIO access.")
+		case 0:
+			helperInfo.Store("Waiting for fresh CPU readings…")
 		}
 	}
 	if ctx.Err() == nil {
@@ -122,21 +123,22 @@ func helperSession(ctx context.Context, ask bool) {
 	}
 }
 
+func freshCPU() M {
+	samples, _ := builtin.Load().(cpuSamples)
+	return samples.fresh(time.Now())
+}
+
 func manageSensors(ctx context.Context) {
-	elevated := false
-	for ctx.Err() == nil {
-		child, cancel := context.WithCancel(ctx)
-		done := make(chan struct{})
-		go func(ask bool) { defer close(done); helperSession(child, ask) }(elevated)
-		select {
-		case <-ctx.Done():
-			cancel()
-			<-done
-			return
-		case elevated = <-restartSensor:
-			cancel()
-			<-done
-			builtin.Store(reading{})
+	superviseCPU(ctx, restartSensor, []time.Duration{2 * time.Second, 10 * time.Second, 30 * time.Second}, helperSession, func(delay time.Duration, ask bool) {
+		msg, _ := helperInfo.Load().(string)
+		switch {
+		case delay > 0:
+			msg += fmt.Sprintf(" Retrying in %d seconds.", int(delay.Seconds()))
+		case ask:
+			msg += " To try again, select Request Windows approval."
+		default:
+			msg += " Select Retry CPU sensors to try again."
 		}
-	}
+		helperInfo.Store(msg)
+	})
 }

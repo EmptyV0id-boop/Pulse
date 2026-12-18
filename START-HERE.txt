@@ -115,6 +115,11 @@ installed driver if readings are missing. Pulse installs no drivers.
 If the driver is present and access is denied, Settings offers an
 optional Windows approval prompt for the unsigned reader only. Only
 approve if you trust the release. It lasts for this session.
+A brief gap does not stop the CPU reader. Temperature and power each
+expire after six seconds. After four consecutive empty samples or a
+disconnect, the normal reader retries after 2, 10 and 30 seconds.
+Settings > Sensor setup shows the reader status. Retry CPU sensors
+starts a fresh normal session. Windows approval requires a new click.
 The former local CSV and HTTP methods remain available as fallbacks.
 Choose Settings > Quit Pulse for immediate shutdown.
 Library source and notices are listed in NOTICES.md.

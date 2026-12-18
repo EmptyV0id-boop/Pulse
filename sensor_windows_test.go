@@ -28,7 +28,7 @@ func TestBundledReader(t *testing.T) {
 		case <-ctx.Done():
 			t.Fatal("reader timed out")
 		case <-time.After(200 * time.Millisecond):
-			if v, ok := builtin.Load().(reading); ok && len(v.data) > 0 {
+			if len(freshCPU()) > 0 {
 				cancel()
 				<-done
 				return

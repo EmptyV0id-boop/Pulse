@@ -1,1 +1,1 @@
-Removed the brief filename flash when launching or switching games. Pulse keeps the Performance heading until a title is available. FPS and frame times continue updating even if no title can be found.
+Fixed a CPU sensor dropout that could stop temperature and package power after a single missed sample. Pulse now tolerates brief gaps and automatically retries the normal reader up to three times. Windows approval remains manual. See Settings → Sensor setup for status.

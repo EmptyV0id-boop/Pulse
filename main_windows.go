@@ -143,7 +143,7 @@ func lhm() {
 	var refresh time.Time
 	client := http.Client{Timeout: 1200 * time.Millisecond, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	for {
-		if b, ok := builtin.Load().(reading); ok && time.Since(b.when) < 6*time.Second && len(b.data) == 2 {
+		if len(freshCPU()) == 2 {
 			time.Sleep(2 * time.Second)
 			continue
 		}
@@ -248,11 +248,11 @@ func monitor() {
 				}
 			}
 		}
-		if b, ok := builtin.Load().(reading); ok && time.Since(b.when) < 6*time.Second {
-			for k, x := range b.data {
+		if b := freshCPU(); len(b) > 0 {
+			for k, x := range b {
 				m[k] = x
 			}
-			if len(b.data) == 2 || m["sensorSource"] == nil {
+			if len(b) == 2 || m["sensorSource"] == nil {
 				m["sensorSource"] = "Built-in"
 			} else {
 				m["sensorSource"] = "Built-in + fallback"
