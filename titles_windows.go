@@ -42,7 +42,7 @@ func productTitle(path string) string {
 			p, n := query(`\StringFileInfo\` + code + `\` + field)
 			if n > 0 && n < 512 {
 				title := cleanTitle(syscall.UTF16ToString(unsafe.Slice(p, n)))
-				if title != "" && !strings.EqualFold(title, fallbackTitle(filepath.Base(path))) {
+				if title != "" && !buildSuffix.MatchString(title) {
 					return title
 				}
 			}
@@ -94,9 +94,6 @@ func newTitleLookup() *titleLookup {
 	go func() {
 		for q := range l.jobs {
 			title := lookupTitle(q.key, q.id)
-			if title == "" {
-				title = fallbackTitle(q.key)
-			}
 			l.results <- titleResult{q, title}
 		}
 	}()
@@ -126,9 +123,9 @@ func (l *titleLookup) apply(g M) {
 			default:
 			}
 		}
-		if title == "" {
-			title = fallbackTitle(key)
+		// Never send a guessed label while pending or when metadata is unavailable.
+		if title != "" {
+			v["title"] = title
 		}
-		v["title"] = title
 	}
 }

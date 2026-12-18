@@ -93,14 +93,16 @@ const titles=new Map()
 let activeGame='',lastSeen='',lastSeenAt=0
 function gameTitle(key,saved){
  if(!key)return ''
- if(saved||titles.has(key))return saved||titles.get(key)
  if(!/[.]exe$/i.test(key))return key
- const base=key.slice(0,-4).replace(/(?:[-_ ](?:win32|win64|windows|x64|x86|shipping|release|development|dx11|dx12))+$/i,'').replace(/_+/g,' ').trim()
- return /^baldi$/i.test(base)?'Baldi':base||'Game'
+ const title=saved||titles.get(key)||''
+ return /[.]exe$/i.test(title)?'':title
 }
 function render(){
 let a=historyData.slice(-Number($('range').value)-1),h=current,tar=Number($('target').value),games=h.games||{}
-for(const [key,g] of Object.entries(games))if(g.title)titles.set(key,g.title)
+for(const [key,g] of Object.entries(games)){
+ if(g.title)titles.set(key,g.title)
+ else titles.delete(key)
+}
 const locked=selection!=='Auto'
 const detected=games[h.focused]?h.focused:Object.keys(games).sort((x,y)=>games[y].fps-games[x].fps)[0]
 if(detected){lastSeen=detected;lastSeenAt=Date.now()}
@@ -109,7 +111,7 @@ activeGame=chosen||(Date.now()-lastSeenAt<30000?lastSeen:'')
 const modeButton=$('game')
 modeButton.disabled=!activeGame
 modeButton.ariaPressed=String(locked)
-modeButton.ariaLabel=modeButton.title=locked?'Resume automatic detection':activeGame?'Lock onto '+gameTitle(activeGame):'Waiting for a game'
+modeButton.ariaLabel=modeButton.title=locked?'Resume automatic detection':activeGame?'Lock onto '+(gameTitle(activeGame)||'current game'):'Waiting for a game'
 put('gameName',locked?'Locked':'Auto')
 $('lockIcon').innerHTML=icon(locked?'lock':'unlock')
 if($('bench').open)showBenchmarkTarget()
@@ -246,11 +248,11 @@ function drawBench(d){
  $('clearRuns').disabled=active;$('benchButton').classList.toggle('busy',active)
  let left=waiting?-d.elapsed:Math.max(0,d.duration-d.elapsed)
  put('benchLabel',active?(waiting?'Starts in ':'Running · ')+left+'s':was&&changed?'View results':'Benchmark')
- if(active){put('runGame',gameTitle(d.game,d.title));put('remain',waiting?'Starts in '+left+'s':left+'s left');$('runBar').value=Math.max(0,d.elapsed/d.duration);put('runCount',waiting?'Switch back to the game now.':d.count.toLocaleString()+' frames captured · You can close this panel.')}
+ if(active){put('runGame',gameTitle(d.game,d.title)||'Current game');put('remain',waiting?'Starts in '+left+'s':left+'s left');$('runBar').value=Math.max(0,d.elapsed/d.duration);put('runCount',waiting?'Switch back to the game now.':d.count.toLocaleString()+' frames captured · You can close this panel.')}
  put('runMsg',d.message||'')
  if(changed&&rows.length){
  review=0;$('runList').replaceChildren()
- rows.forEach((r,i)=>$('runList').add(new Option(gameTitle(r.Game,r.Title)+' · '+r.Seconds+'s · '+new Date(r.Date).toLocaleString(),i)))
+ rows.forEach((r,i)=>$('runList').add(new Option((gameTitle(r.Game,r.Title)||'Game')+' · '+r.Seconds+'s · '+new Date(r.Date).toLocaleString(),i)))
  resultView()
  }
 }
@@ -265,7 +267,7 @@ async function runAction(action){
  finally{benchBusy=false}
 }
 function showBenchmarkTarget(){
- put('benchGame',gameTitle(activeGame)||'Waiting for a game')
+ put('benchGame',gameTitle(activeGame)||(activeGame?'Current game':'Waiting for a game'))
  $('startRun').disabled=!activeGame
  put('benchIntro',activeGame?'Target '+$('target').value+' Hz · You’ll have 5 seconds to return to the game. Capture stays on this game until the run ends.':'Play in the foreground for a few seconds, then return here to start a benchmark.')
 }
@@ -284,7 +286,7 @@ $('exportRun').onclick=()=>{
  for(const r of benchData.history){
  lines.push(columns.map(k=>{let v=metricValue(r,k)
  if(k==='Date')return new Date(v).toISOString()
- if(k==='Game')return '"'+gameTitle(v,r.Title).replace(/^([\s]*[=+@-])/,"'$1").replace(/"/g,'""')+'"'
+ if(k==='Game')return '"'+(gameTitle(v,r.Title)||'Game').replace(/^([\s]*[=+@-])/,"'$1").replace(/"/g,'""')+'"'
  return typeof v==='boolean'?String(v):ok(v)?Number(v.toFixed(4)):''}).join(','))}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));a.download='Pulse-benchmarks.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }

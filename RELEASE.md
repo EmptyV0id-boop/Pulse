@@ -1,1 +1,1 @@
-Auto shows game titles using local Steam records and Windows product information, with cleaned-up names as a fallback. The game list is gone. Click Auto to lock onto the current game and Locked to resume detection. Benchmark automatically targets the current game. New results and CSV exports use friendly names.
+Removed the brief filename flash when launching or switching games. Pulse keeps the Performance heading until a title is available. FPS and frame times continue updating even if no title can be found.

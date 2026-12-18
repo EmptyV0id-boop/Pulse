@@ -57,8 +57,9 @@ Consult the PresentMon permissions documentation if access is denied.
 Do not bypass anti-cheat or device policies.
 
 Pulse uses built-in names, local Steam installation records and Windows
-product details to identify games. If no title is available, Pulse
-cleans up the executable name. Other Java apps can match Minecraft.
+product details to identify games. The Performance heading stays in
+place until a title is available. FPS capture continues throughout.
+Other Java apps can match Minecraft.
 
 In Auto mode, play in the foreground for a few seconds. Pulse
 matches the foreground process ID to frame activity from PresentMon

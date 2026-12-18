@@ -78,19 +78,3 @@ func steamTitle(path string) string {
 	}
 	return ""
 }
-
-func fallbackTitle(key string) string {
-	if !strings.HasSuffix(strings.ToLower(key), ".exe") {
-		return key
-	}
-	base := key[:len(key)-4]
-	name := buildSuffix.ReplaceAllString(base, "")
-	name = strings.Join(strings.Fields(strings.ReplaceAll(name, "_", " ")), " ")
-	if strings.EqualFold(name, "baldi") {
-		return "Baldi"
-	}
-	if name == "" {
-		return "Game"
-	}
-	return name
-}

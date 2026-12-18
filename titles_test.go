@@ -32,11 +32,6 @@ func TestSteamGameTitle(t *testing.T) {
 	}
 }
 func TestCleanNames(t *testing.T) {
-	for key, want := range map[string]string{"BALDI.exe": "Baldi", "One_Game-Win64-Shipping.EXE": "One Game", "Geometry Dash": "Geometry Dash", "Portal 2.exe": "Portal 2"} {
-		if got := fallbackTitle(key); got != want {
-			t.Fatal(got)
-		}
-	}
 	for _, bad := range []string{"Unity Player", "C:\\private\\game.exe", "Test.EXE", "Unreal Engine"} {
 		if cleanTitle(bad) != "" {
 			t.Fatal(bad)
