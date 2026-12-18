@@ -15,6 +15,7 @@
 #bench th,#bench td:first-child,#bench td:last-child{color:var(--mut);font-weight:normal}#bench th:first-child,#bench td:first-child{text-align:left}#bench td:nth-child(2){font-weight:bold}
 #bench summary{cursor:pointer;margin:12px 0;color:var(--a);font-size:14px}#clearRuns,#exportRun{font-size:14px;height:34px}
 @media(max-width:700px){.tools h1{display:none}#benchButton{padding:0 9px;height:36px;font-size:13px}#benchButton svg{display:none}#bench table{font-size:13px}.tools{gap:5px}}
+.pick{min-width:0}#gameName{max-width:min(36vw,300px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#title{overflow-wrap:anywhere;min-width:0}
 </style>
 <main>
 <header><div class=group><svg id=logo viewBox="0 0 36 36"><path d="M2 19h7L15 5l6 26 6-18 3 6h4"/></svg><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" data-i=settings></button></div></header>
@@ -55,7 +56,7 @@
 <label>Graph history<select id=range><option value=60>60 seconds</option><option value=30>30 seconds</option><option value=120>2 minutes</option></select></label>
 <label>Accent color<input type=color id=color value="#ad91ff"></label>
 <label>Temperature alert<select id=temp><option value=85>85 °C</option><option value=75>75 °C</option><option value=65>65 °C</option><option value=55>55 °C</option></select></label>
-<h2>Sensor setup</h2><p id=help></p><p>If you see Access denied, check Windows trace permissions for your account (Performance Log Users). Exit Pulse and sign out and back in after a group change. No firewall changes are needed.</p><p>Place the PresentMon 2.x console executable beside Pulse as PresentMon.exe and restart for FPS. Java detection includes other javaw.exe apps.</p><p id=cpuInfo>Starting built-in CPU sensors…</p><p>Pulse includes LibreHardwareMonitorLib 0.9.6. Ryzen readings require the PawnIO driver. No separate monitor window or logging is needed when Built-in is connected.</p><div id=cpuActions><button id=cpuRetry>Retry CPU sensors</button><button id=cpuAdmin>Request Windows approval</button><p>Only the bundled PulseSensors.exe requests administrator access for this session. Pulse stays at its current permissions.</p></div><p>Frame lows average the slowest 1% and 0.1% of frame times over up to 60 seconds, then convert to FPS. Target percentage uses the visible graph samples.</p><br><button id=quit>Quit Pulse</button></dialog>
+<h2>Sensor setup</h2><p id=help></p><p>If you see Access denied, check Windows trace permissions for your account (Performance Log Users). Exit Pulse and sign out and back in after a group change. No firewall changes are needed.</p><p>Place the PresentMon 2.x console executable beside Pulse as PresentMon.exe and restart for FPS. With Auto selected, play in the foreground for a few seconds. To pin a game, choose its name or detected .exe in the game menu. Java detection includes other javaw.exe apps.</p><p id=cpuInfo>Starting built-in CPU sensors…</p><p>Pulse includes LibreHardwareMonitorLib 0.9.6. Ryzen readings require the PawnIO driver. No separate monitor window or logging is needed when Built-in is connected.</p><div id=cpuActions><button id=cpuRetry>Retry CPU sensors</button><button id=cpuAdmin>Request Windows approval</button><p>Only the bundled PulseSensors.exe requests administrator access for this session. Pulse stays at its current permissions.</p></div><p>Frame lows average the slowest 1% and 0.1% of frame times over up to 60 seconds, then convert to FPS. Target percentage uses the visible graph samples.</p><br><button id=quit>Quit Pulse</button></dialog>
 <script>
 const $=id=>document.getElementById(id),icons={game:'M7 6h10q3 0 4 5l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-5 4-5M6 11h4m-2-2v4m7-2h.1m2-2h.1',down:'M6 9l6 6 6-6',pause:'M8 5v14M16 5v14',play:'M6 4l13 8-13 8Z',expand:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5',settings:'M4 7h7m4 0h5M4 17h3m4 0h9M11 5h4v4h-4zM7 15h4v4H7z',pulse:'M2 12h5l3-9 4 18 3-9h5',screen:'M2 4h20v13H2zM12 17v4m-4 0h8',gpu:'M2 5h20v13H2zM5 18v2h10v-2M11 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M19 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0',cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',ram:'M2 6h20v11H2zM6 10v3m4-3v3m4-3v3m4-3v3M5 17v2m4-2v2m6-2v2m4-2v2',sl:'M4 4h16v13h-5l-5 4v-4H4zM9 9v3m6-3v3',wifi:'M2 8Q12 0 22 8M5 12q7-6 14 0M8 16q4-4 8 0M12 20h.1',disk:'M2 14l4-9h12l4 9v6H2zM2 14h20M6 17h1',x:'M6 6l12 12M18 6L6 18'}
 const icon=k=>'<svg style="display:block" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
@@ -87,8 +88,15 @@ if(full&&Number.isFinite(arr.at(-1))){ctx.beginPath();ctx.arc(right,y(arr.at(-1)
 function stats(id,names,values){$(id).innerHTML=names.map((n,i)=>'<div>'+n+'<b>'+values[i]+'</b></div>').join('')}
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),round=Math.round,ok=Number.isFinite,fmt=(n,u='',d=0)=>ok(n)?n.toFixed(d)+u:'—',put=(id,v)=>$(id).textContent=v
 let paused=false,ms=false,historyData=[],current={},alive=false,busy=false,selection='Auto',sampleTime=''
+const detected=new Set()
+function addDetected(name){
+ if(!/[.]exe$/i.test(name)||detected.has(name))return
+ detected.add(name)
+ $('game').add(new Option(name,name))
+}
 function render(){
 let a=historyData.slice(-Number($('range').value)-1),h=current,tar=Number($('target').value),games=h.games||{}
+Object.keys(games).forEach(addDetected)
 let chosen=selection==='Auto'?(games[h.focused]?h.focused:Object.keys(games).sort((x,y)=>games[y].fps-games[x].fps)[0]):selection
 let f=games[chosen]||{},values=a.map(s=>s.games?.[chosen]?.fps),valid=values.filter(ok)
 put('status',paused?'Paused':alive?'Live':'Waiting');put('title',chosen||'Performance')
@@ -174,6 +182,7 @@ $('apply').onclick=async()=>{
 async function initPrefs(){
  try{let p=await (await fetch('prefs')).json()
  if(p.Game){
+ addDetected(p.Game)
  for(let k of ['Game','Target','Temp','Color','Range'])$(k.toLowerCase()).value=p[k]
  $('autoCheck').checked=!p.Offline;selection=p.Game;put('gameName',selection)
  document.body.style.setProperty('--a',p.Color)
@@ -249,7 +258,7 @@ $('exportRun').onclick=()=>{
  for(const r of benchData.history){
  lines.push(columns.map(k=>{let v=metricValue(r,k)
  if(k==='Date')return new Date(v).toISOString()
- if(k==='Game')return '"'+String(v).replace(/[^A-Za-z0-9 ()]/g,'')+'"'
+ if(k==='Game')return '"'+String(v).replace(/^([\s]*[=+@-])/,"'$1").replace(/"/g,'""')+'"'
  return typeof v==='boolean'?String(v):ok(v)?Number(v.toFixed(4)):''}).join(','))}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));a.download='Pulse-benchmarks.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }

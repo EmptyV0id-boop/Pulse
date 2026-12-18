@@ -32,9 +32,10 @@ type frame struct {
 	ms float64
 }
 type stream struct {
-	pid    string
-	name   string
-	frames []frame
+	discovered bool
+	pid        string
+	name       string
+	frames     []frame
 }
 
 var streams = map[string]*stream{}
@@ -86,16 +87,22 @@ func capture(r io.Reader) {
 			}
 			return strings.TrimSpace(row[i])
 		}
-		name := games[strings.ToLower(filepath.Base(strings.ReplaceAll(get(app), "\\", "/")))]
+		exe := filepath.Base(strings.ReplaceAll(get(app), "\\", "/"))
 		ms, _ := strconv.ParseFloat(get(interval), 64)
-		if name == "" || !(ms > 0 && ms < 60000) {
+		if !(ms > 0 && ms < 60000) {
 			continue
 		}
-		key := name + get(pid) + ":" + get(chain)
+		process := get(pid)
+		key := process + ":" + get(chain) + ":" + exe
 		lock.Lock()
 		s := streams[key]
 		if s == nil {
-			s = &stream{name: name, pid: get(pid)}
+			name := admit(exe, process)
+			if name == "" || len(streams) >= 256 {
+				lock.Unlock()
+				continue
+			}
+			s = &stream{name: name, pid: process, discovered: games[strings.ToLower(exe)] == ""}
 			streams[key] = s
 		}
 		s.frames = append(s.frames, frame{time.Now(), ms})
@@ -150,7 +157,7 @@ func frames(now time.Time) M {
 			sum += a[i].ms
 			n++
 		}
-		if n <= counts[s.name] {
+		if n <= counts[s.name] || !s.ready() {
 			continue
 		}
 		counts[s.name] = n
@@ -226,7 +233,7 @@ func focusedGame(pid uint32, now time.Time) string {
 	defer lock.Unlock()
 	id := strconv.FormatUint(uint64(pid), 10)
 	for _, s := range streams {
-		if s.pid == id && len(s.frames) > 0 && now.Sub(s.frames[len(s.frames)-1].t) <= 1500*time.Millisecond {
+		if s.pid == id && len(s.frames) > 0 && s.ready() && now.Sub(s.frames[len(s.frames)-1].t) <= 1500*time.Millisecond {
 			return s.name
 		}
 	}

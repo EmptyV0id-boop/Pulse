@@ -270,12 +270,7 @@ type prefs struct {
 }
 
 func (p prefs) valid() bool {
-	game := p.Game == "Auto"
-	for _, v := range games {
-		if v == p.Game {
-			game = true
-		}
-	}
+	game := p.Game == "Auto" || validProfile(p.Game)
 	return game && regexp.MustCompile(`^#[0-9a-fA-F]{6}$`).MatchString(p.Color) && regexp.MustCompile(`^(480|280|240|144|120|60)$`).MatchString(p.Target) && regexp.MustCompile(`^(30|60|120)$`).MatchString(p.Range) && regexp.MustCompile(`^(85|75|65|55)$`).MatchString(p.Temp)
 }
 func settings(w http.ResponseWriter, r *http.Request) {
@@ -290,6 +285,7 @@ func settings(w http.ResponseWriter, r *http.Request) {
 	var p prefs
 	if r.Method == "GET" {
 		if b, e := os.ReadFile(path); e == nil && json.Unmarshal(b, &p) == nil && p.valid() {
+			setPinned(p.Game)
 			json.NewEncoder(w).Encode(p)
 		} else {
 			fmt.Fprint(w, "{}")
@@ -321,5 +317,6 @@ func settings(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Could not save settings", 500)
 		return
 	}
+	setPinned(p.Game)
 	w.WriteHeader(204)
 }

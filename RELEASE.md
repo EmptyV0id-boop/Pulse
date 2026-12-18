@@ -1,1 +1,1 @@
-Added Bodycam on Steam to Auto detection, the game selector and benchmarks. Pulse recognizes both Bodycam-Win64-Shipping.exe and Bodycam.exe. Keep your current PresentMon.exe and focus the game during play.
+Auto now detects games beyond the built-in profiles. Focus your game for a few seconds. Newly detected games appear by executable name in the game and benchmark menus. Select one to pin it across restarts. Keep your existing PresentMon.exe. Detection depends on visible PresentMon frame data and may also pick up animated apps.

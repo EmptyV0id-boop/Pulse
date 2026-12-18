@@ -177,9 +177,8 @@ func present(ctx context.Context, pm, session string, done chan struct{}) {
 	}
 	set := func(s string) { lock.Lock(); state = s; lock.Unlock() }
 	args := []string{"--output_stdout", "--v1_metrics", "--no_track_gpu", "--no_track_input", "--session_name", session}
-	for name := range games {
-		args = append(args, "--process_name", name)
-	}
+	// PresentMon supplies all presenting processes. Only known, foreground or pinned
+	// executables are admitted to the local frame history.
 	c := hidden(ctx, pm, args...)
 	var diagnostic diagnosticTail
 	c.Stderr = &diagnostic
@@ -209,12 +208,13 @@ func monitor() {
 	last := time.Now()
 	tick := time.NewTicker(time.Second)
 	for now := range tick.C {
-		m := frames(now)
 		var pid uint32
 		hwnd, _, _ := window.Call()
 		if hwnd != 0 {
 			owner.Call(hwnd, uintptr(unsafe.Pointer(&pid)))
 		}
+		updateForeground(pid)
+		m := frames(now)
 		if g := focusedGame(pid, now); g != "" {
 			lastGame = g
 		}

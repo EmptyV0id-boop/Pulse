@@ -102,12 +102,7 @@ func (b *benchmark) serve(w http.ResponseWriter, req *http.Request) {
 			http.Error(w, "Already running", 409)
 			return
 		}
-		valid := false
-		for _, g := range games {
-			if g == q.Game {
-				valid = true
-			}
-		}
+		valid := validProfile(q.Game)
 		if !valid || (q.Seconds != 30 && q.Seconds != 60 && q.Seconds != 180) || q.Target < 30 || q.Target > 1000 {
 			http.Error(w, "Choose a supported game first", 400)
 			return
