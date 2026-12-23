@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Pulse</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090a0f;color:#f7f7ff;font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums;--a:#b29aff;--m:#58dcc9;--mut:#a4a5b9;--line:#282935;color-scheme:dark}
+main{max-width:1210px;margin:auto;padding:24px 28px}header,.row,button{display:flex;align-items:center;gap:10px}header{margin-bottom:24px}header svg{width:37px}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-1px}h2{font-size:16px;letter-spacing:-.2px}small,p,.mut{color:var(--mut);font-size:13px}p{line-height:1.5}button{background:#1b1c27;border:1px solid #333442;border-radius:9px;color:var(--a);font:inherit;font-size:13px;padding:7px 12px;cursor:pointer;transition:background .2s}button:hover{background:#282936}button:active{scale:.98}
+.push{margin-left:auto}#live{color:var(--m);font-size:13px}.row{min-height:32px}.info{margin-bottom:12px}.info b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}section,dialog{background:linear-gradient(130deg,#171820,#101117);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0;color:inherit}section svg{width:21px;height:21px;stroke:var(--c,var(--a));fill:none;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+.usage{font-weight:700;letter-spacing:-2px;font-size:38px;color:var(--c);min-width:103px}.plot{width:100%;min-width:0;height:76px}.chart{margin:10px 0}.chart svg{width:100%;height:100%;stroke-width:1.8}
+.wide{grid-column:1/-1}.meter{height:8px;border-radius:5px;background:#2b2c37;overflow:hidden;margin:8px 0}.meter i{display:block;height:100%;width:0;background:var(--a);transition:width .45s;border-radius:inherit}#ram{font-size:21px}#panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}#panel>div{overflow:hidden}#panel.open{grid-template-rows:1fr}#apps{margin-top:14px}#apps .row{margin:9px 0}#apps b{font-size:13px}#apps button{padding:4px 10px}#apps span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#apps .meter{height:4px}#apps .meter i{background:#88baff}
+.rates{display:grid;grid-template-columns:1fr 1fr;margin-top:13px}.rates div+div{border-left:1px solid var(--line);padding-left:16px}.rates b{display:block;margin-top:6px;font-size:19px}footer{margin-top:16px;font-size:12px;color:var(--mut)}
+dialog{width:min(760px,95vw);max-height:92vh}dialog::backdrop{background:#000a}dialog[open]{animation:enter .2s}#map{height:225px;position:relative;margin:16px 0;overflow:hidden;border-radius:12px}#map button{position:absolute;overflow:hidden;border:2px solid #15161d;border-radius:10px;color:#101222;padding:0;align-items:flex-start;flex-direction:column;justify-content:center;gap:4px;white-space:nowrap;transition:left .45s,top .45s,width .45s,height .45s;animation:enter .35s}
+#map button>*{margin-left:12px}#map b{font-size:16px}#map button:hover,#map button.active{box-shadow:inset 0 0 0 2px white}#legend{display:flex;flex-wrap:wrap;gap:6px}#legend button{color:inherit;padding:5px 8px}#legend button.active{border-color:var(--a)}#legend i{height:9px;width:9px;border-radius:3px}#places{max-height:202px;overflow:auto}#places span{overflow-wrap:anywhere;font-size:13px;user-select:text}#places b{white-space:nowrap}#places .meter{height:3px;margin-top:2px}#where{overflow-wrap:anywhere}summary{cursor:pointer}button[hidden],[hidden]{display:none!important}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}}@media(max-width:680px){.grid{grid-template-columns:1fr}main{padding:15px}.info small,header small{display:none}}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<main>
+<header><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#b878ff"/><stop offset="1" stop-color="#3918cb"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="23" fill="url(#g)"/><path d="M14 53H30L41 23L56 78L68 39L75 53H86" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg><h1>Pulse</h1><small id="chip">Apple silicon</small><span class="push" id="live">Connecting…</span><button id="pause">Pause</button></header>
+<div class="row info"><small>In focus</small><b id="focus">—</b><small class="push">Thermal state</small><b id="thermal">—</b></div>
+<div class="grid" id="grid">
+<section class="wide"><div class="row"><svg viewBox="0 0 24 24"><path d="M2 6h20v11H2zM6 10v3m4-3v3m4-3v3m4-3v3M5 17v3m5-3v3m5-3v3m4-3v3"/></svg><h2>Unified memory</h2><button class="push" id="topApps" aria-expanded="false">Top apps ⌄</button></div>
+<div class="row" style="margin-top:12px"><b id="ram">—</b><small id="compressed" class="push"></small></div><div class="meter"><i id="bar"></i></div>
+<div id="panel" inert><div><div id="apps"></div><p>Main app processes only. Helper memory is excluded.</p></div></div></section>
+<section style="--c:var(--m)"><div class="row"><svg viewBox="0 0 24 24"><path d="M2 8Q12 0 22 8M5 12Q12 6 19 12M8 16Q12 12 16 16M12 19v1"/></svg><h2>Network</h2></div><div class="rates"><div><small>Download</small><b id="down">—</b></div><div><small>Upload</small><b id="up">—</b></div></div></section>
+<section><div class="row"><svg viewBox="0 0 24 24"><path d="M2 13l4-8h12l4 8v6H2zM2 13h20M6 16h1m3 0h1"/></svg><h2>Disk activity</h2><button class="push" id="storage">Storage map</button></div><div class="rates"><div><small>Read</small><b id="read">—</b></div><div><small>Write</small><b id="write">—</b></div></div></section>
+</div><footer>Memory use is estimated. A dash means a reading isn’t available.</footer>
+</main>
+<dialog id="sheet"><div class="row"><h2>Storage map</h2><button class="push" id="choose">Choose folder…</button><button id="stop" hidden>Stop</button><button id="done">Done</button></div><p id="where" style="margin:12px 0">Choose a folder to see how its space is divided.</p><p id="state"></p><div id="results" hidden><div id="map"></div><div id="legend"></div><div class="row" style="margin-top:20px"><h2 id="largest">Largest folders</h2><button class="push" id="all">All categories</button></div><div id="places"></div></div><p style="margin-top:13px">Read-only scan of logical sizes. Folder totals exclude subfolders. Links and inaccessible paths are skipped.</p></dialog>
+<script>
+const $=id=>document.getElementById(id),post=s=>window.webkit.messageHandlers.pulse.postMessage(s)
+const put=(id,s)=>$(id).textContent=s
+function node(tag,label){const n=document.createElement(tag);if(label!=null)n.textContent=label;return n}
+function bytes(n){if(n==null)return '—';let i=0;while(n>=1000&&i<4){n/=1000;i++}return Number(n.toFixed(n<10?2:1))+' '+['B','KB','MB','GB','TB'][i]}
+const series={cpu:[],gpu:[]}
+for(const [id,color,path] of [['cpu','#ffaf73','M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3'],['gpu','#58dcc9','M2 5h20v14H2zM5 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0M13 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0']]){
+const box=node('section');box.style.setProperty('--c',color)
+box.innerHTML='<div class="row"><svg viewBox="0 0 24 24"><path d="'+path+'"/></svg><h2>'+id.toUpperCase()+'</h2></div><div class="row chart"><b class="usage" id="'+id+'">—</b><div class="plot"><svg viewBox="0 0 260 76" preserveAspectRatio="none"><polyline id="'+id+'Line" vector-effect="non-scaling-stroke"/></svg></div></div><small>60 samples · 0–100%</small>'
+$('grid').prepend(box)}
+let paused=false,expanded=false,report,selected='',last=0
+function update(s){
+ if(paused)return
+ put('live','●  Live');put('chip','Apple silicon  ·  '+s.cores+' CPU cores');put('focus',s.focus||'—');put('thermal',['Nominal','Fair','Serious','Critical'][s.thermal]||'—')
+ for(const id of Object.keys(series)){
+ const v=s[id],a=series[id];put(id,v==null?'—':Math.round(v)+'%')
+ if(v==null)a.length=0;else a.push(v)
+ if(a.length>60)a.shift()
+ $(id+'Line').setAttribute('points',a.map((n,i)=>((60-a.length+i)*260/59)+','+(74-.72*n)).join(' '))
+ }
+ put('ram',bytes(s.memory)+' / '+bytes(s.total));put('compressed',bytes(s.compressed)+' compressed')
+ $('bar').style.width=Math.min(100,100*(s.memory||0)/s.total)+'%'
+ for(const k of ['down','up','read','write'])put(k,s[k]==null?'—':bytes(s[k])+'/s')
+}
+function line(n){const m=node('div'),i=node('i');m.className='meter';i.style.width=n+'%';m.append(i);return m}
+function item(label,value){const d=node('div'),b=node('b',bytes(value));d.className='row';b.className='push';d.append(node('span',label),b);return d}
+function updateApps(rows){
+ if(!expanded||paused)return
+ const root=$('apps');root.replaceChildren()
+ if(!rows.length)put('apps','No accessible app readings.')
+ for(const r of rows){const d=item(r.Name,r.Bytes);if(r.PID){const b=node('button','Quit');b.onclick=()=>post('quit:'+r.PID);d.append(b)}root.append(d,line(100*r.Bytes/rows[0].Bytes))}
+}
+$('topApps').onclick=()=>{expanded=!expanded;$('panel').inert=!expanded;$('panel').classList.toggle('open',expanded);$('topApps').setAttribute('aria-expanded',expanded);put('topApps',expanded?'Top apps ⌃':'Top apps ⌄');if(expanded){put('apps',paused?'Resume to refresh':'Reading…');post('apps')}}
+$('pause').onclick=()=>{paused=!paused;put('pause',paused?'Resume':'Pause');put('live',paused?'Paused':'Connecting…');$('apps').inert=paused;last=0;poll()}
+$('storage').onclick=()=>{$('sheet').showModal();if(report)paint()}
+$('done').onclick=()=>$('sheet').close()
+$('choose').onclick=()=>{selected='';post('choose')}
+$('stop').onclick=()=>post('stop')
+$('all').onclick=()=>{selected='';paint()}
+function storage(s){
+ report=s;put('where',s.Drive);$('choose').hidden=s.Running;$('stop').hidden=!s.Running
+ put('state',(s.Running?'Scanning…':s.Canceled?'Stopped':'Scan complete')+' · '+s.Count.toLocaleString()+' files · '+bytes(s.Bytes)+' · '+s.Skipped+' skipped')
+ $('results').hidden=!s.Bytes;if($('sheet').open)paint()
+}
+const palette={Video:'#5bdac8',Games:'#af98ff',Apps:'#ffb479',Audio:'#73baff',Images:'#f395c0',Documents:'#efd978',Archives:'#86daa4','Cache & temp':'#e7987d'}
+function paint(){
+ const list=Object.entries(report.Categories).filter(r=>r[1]).sort((a,b)=>b[1]-a[1]),tiles=$('map')
+ const old=new Map([...tiles.children].map(b=>[b.dataset.name,b]))
+ $('legend').replaceChildren()
+ function split(a,x,y,w,h){
+ if(!a.length)return
+ if(a.length===1){
+ const [k,n]=a[0],color=palette[k]||'#a7adbe',toggle=()=>{selected=k===selected?'':k;paint()}
+ const key=node('button'),chip=node('i');chip.style.background=color;key.append(chip,k+' · '+bytes(n));key.onclick=toggle;key.classList.toggle('active',selected===k);$('legend').append(key)
+ if(w<5||h<5)return
+ const b=old.get(k)||node('button');old.delete(k);b.dataset.name=k;b.title=k+' · '+bytes(n);b.onclick=toggle;b.classList.toggle('active',selected===k)
+ Object.assign(b.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',background:color})
+ b.replaceChildren();if(w>k.length*9+28&&h>34)b.append(node('b',k));if(w>106&&h>64)b.append(node('span',bytes(n)))
+ if(!b.parentNode)tiles.append(b);return
+ }
+ const total=a.reduce((n,r)=>n+r[1],0);let i=1,sum=a[0][1]
+ while(i<a.length-1&&sum+a[i][1]/2<total/2)sum+=a[i++][1]
+ const t=sum/total
+ if(w>=h){split(a.slice(0,i),x,y,w*t,h);split(a.slice(i),x+w*t,y,w*(1-t),h)}
+ else{split(a.slice(0,i),x,y,w,h*t);split(a.slice(i),x,y+h*t,w,h*(1-t))}
+ }
+ split(list,0,0,tiles.clientWidth,tiles.clientHeight);old.forEach(b=>b.remove())
+ put('largest',selected||'Largest folders');const rows=report.Folders[selected||'All']||[];$('places').replaceChildren()
+ for(const r of rows)$('places').append(item(r.Path,r.Size),line(100*r.Size/rows[0].Size))
+}
+window.onresize=()=>{if(report&&$('sheet').open)paint()}
+function poll(){post(paused?'storage':'tick');if(!paused&&expanded&&Date.now()-last>=2900){last=Date.now();post('apps')}}
+setInterval(poll,1000);poll()
+</script></html>
