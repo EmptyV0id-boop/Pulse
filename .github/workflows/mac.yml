@@ -5,7 +5,7 @@ on:
     paths: ['mac/**', '.github/workflows/mac.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: macos-latest
@@ -25,3 +25,13 @@ jobs:
           clang -fobjc-arc -c Reader.m -o Reader.o
           swiftc -swift-version 5 -import-objc-header Reader.h Monitor.swift Storage.swift Tests.swift Reader.o -framework IOKit -o checks
           ./checks
+      - name: Build, verify and launch Pulse
+        run: bash mac/build.sh
+      - name: Publish Mac beta separately from Windows
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view mac-v1.0.0-beta.1 >/dev/null 2>&1; then
+            gh release create mac-v1.0.0-beta.1 mac/Pulse-Mac-arm64.zip mac/SHA256.txt --target "$GITHUB_SHA" --prerelease --title "Pulse for Mac 1.0 beta 1" --notes-file mac/README.md
+          fi
