@@ -85,6 +85,43 @@
 @media(max-width:370px){#legend{grid-template-columns:1fr}}
 
 #folderHint{overflow-wrap:anywhere}
+/* Use the browser's select and keyboard controls, even with styled popups. */
+@supports (appearance:base-select){
+ select,select::picker(select){appearance:base-select}
+ select{align-items:center;gap:10px;min-width:0}
+ select::picker-icon{color:var(--a)}
+ select:open::picker-icon{rotate:180deg}
+ select::picker(select){background:#181923;color:#eeeef6;border:1px solid #383946;border-radius:12px;padding:4px;margin-block:4px;box-shadow:0 12px 30px #0006;max-height:45vh}
+ option{padding:9px 12px;border-radius:8px}
+ option:checked{color:var(--a);background:#29283b}
+ option:hover,option:focus-visible{background:#353547}
+}
+#tiles{overflow:clip}
+#tiles button{container-type:size}
+@container (max-height:32px){#tiles button>*{visibility:hidden}}
+@container (max-height:65px) or (max-width:102px){#tiles button span{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ button,select{transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s}
+ button:active:not(:disabled){scale:.98}
+ select::picker-icon{transition:rotate .18s}
+ dialog{opacity:0;translate:0 9px;transition:opacity .18s,translate .2s,display .2s allow-discrete,overlay .2s allow-discrete}
+ dialog[open]{opacity:1;translate:0 0}
+ dialog::backdrop{opacity:0;transition:opacity .18s,display .2s allow-discrete,overlay .2s allow-discrete}
+ dialog[open]::backdrop{opacity:1}
+ select::picker(select){opacity:0;translate:0 -5px;transition:opacity .14s,translate .16s,display .16s allow-discrete,overlay .16s allow-discrete}
+ select:open::picker(select){opacity:1;translate:0 0}
+ @starting-style{
+  dialog[open]{opacity:0;translate:0 9px}
+  dialog[open]::backdrop{opacity:0}
+  select:open::picker(select){opacity:0;translate:0 -5px}
+ }
+ #tiles button{transition:left .46s ease,top .46s ease,width .46s ease,height .46s ease,box-shadow .15s,opacity .32s,scale .38s}
+ @starting-style{#tiles button{opacity:0;scale:.88}}
+ #tiles button>*{animation:softIn .2s ease-out}
+ @keyframes softIn{from{opacity:0;transform:translateY(4px)}}
+ #bench details[open] p{animation:softIn .18s ease-out}
+}
+@media(prefers-reduced-motion:reduce){#appToggle svg,.bar i{transition:none}}
 </style>
 <main>
 <header><div class=group><img id=logo src="brand.png" alt=""><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" data-i=settings></button></div></header>
@@ -505,6 +542,54 @@ $('copySession').onclick=async()=>{
 setInterval(()=>{if($('sessions').open)loadSessions()},2000)
 let appMetric='ram',usageSnapshot=null,appsRequest=null
 function appBytes(n){return n>=2**30?fmt(n/2**30,' GiB',2):n<2**20?'<1 MiB':fmt(n/2**20,' MiB')}
+const motionOK=()=>window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches && !document.hidden
+const glide={duration:260,easing:'cubic-bezier(.22,.75,.25,1)'}
+// Measure the visible height first so a quick reversal or a delayed RAM
+// response continues from the frame already on screen.
+let panelMotion
+function resizePanel(change,closing=false){
+ const panel=$('appPanel')
+ const before=panel.getBoundingClientRect().height,alpha=panel.hidden?0:getComputedStyle(panel).opacity
+ panelMotion?.cancel()
+ change()
+ panel.inert=closing
+ const after=closing?0:panel.offsetHeight
+ const finish=()=>{
+ panelMotion=null
+ if(closing){
+ panel.hidden=true
+ $('memoryCard').classList.remove('expanded')
+ $('appList').replaceChildren()
+ }
+ }
+ if(!motionOK()||Math.abs(before-after)<1){finish();return}
+ const frame=(h,a)=>({height:h+'px',opacity:a,overflow:'clip',marginTop:Math.min(22,h)+'px',paddingTop:Math.min(16,h)+'px'})
+ panelMotion=panel.animate([frame(before,alpha),frame(after,closing?0:1)],glide)
+ panelMotion.onfinish=finish
+}
+function switchMetric(metric){
+ if(metric===appMetric)return
+ appMetric=metric
+ put('closeNote','')
+ resizePanel(drawApps)
+ if(motionOK())$('appList').animate([{opacity:.3,transform:'translateY(5px)'},{opacity:1,transform:'none'}],glide)
+}
+// Preserve category identity across polls. Only animate legend rows that moved.
+function legendPositions(legend){
+ const positions=new Map()
+ for(const b of legend.children)positions.set(b.dataset.category,[b.offsetLeft,b.offsetTop])
+ return positions
+}
+function moveLegend(legend,positions){
+ if(!motionOK())return
+ const dest=legendPositions(legend)
+ for(const b of legend.children){
+ const key=b.dataset.category,old=positions.get(key),[x,y]=dest.get(key)
+ if(old&&old[0]===x&&old[1]===y)continue
+ const start=old?{transform:'translate('+(old[0]-x)+'px,'+(old[1]-y)+'px)'}:{opacity:0,transform:'translateY(6px)'}
+ b.animate([start,{opacity:1,transform:'none'}],glide)
+ }
+}
 function drawApps(){
  const gpu=appMetric==='vram',rows=usageSnapshot?.[appMetric]||[]
  $('appPanel').className=gpu?'vram':''
@@ -553,7 +638,7 @@ async function closeApp(name,action){
  refreshApps()
 }
 async function refreshApps(){
- if($('appPanel').hidden||paused||appsRequest||document.hidden)return
+ if($('appPanel').inert||$('appPanel').hidden||paused||appsRequest||document.hidden)return
  const req=new AbortController()
  appsRequest=req
  const timer=setTimeout(()=>req.abort(),8000)
@@ -565,21 +650,28 @@ async function refreshApps(){
  }catch{if(appsRequest===req&&!paused)usageSnapshot={error:true}}
  finally{
  clearTimeout(timer)
- if(appsRequest===req){appsRequest=null;drawApps()}
+ if(appsRequest===req){appsRequest=null;resizePanel(drawApps)}
  }
 }
 $('appToggle').onclick=()=>{
- const open=$('appPanel').hidden
+ const open=$('appToggle').ariaExpanded!=='true'
  $('appToggle').ariaExpanded=String(open)
- $('appPanel').hidden=!open
- $('memoryCard').classList.toggle('expanded',open)
+ if(!open){
+ appsRequest?.abort();appsRequest=null
+ resizePanel(()=>{},true)
+ return
+ }
  usageSnapshot=null
- if(!open){appsRequest?.abort();appsRequest=null;$('appList').replaceChildren();return}
- drawApps();refreshApps()
+ resizePanel(()=>{
+ $('appPanel').hidden=false
+ $('memoryCard').classList.add('expanded')
+ drawApps()
+ })
+ refreshApps()
 }
-$('appRAM').onclick=()=>{appMetric='ram';drawApps()}
-$('appVRAM').onclick=()=>{put('closeNote','');appMetric='vram';drawApps()}
-$('pause').addEventListener('click',()=>{if(!$('appPanel').hidden){drawApps();refreshApps()}})
+$('appRAM').onclick=()=>switchMetric('ram')
+$('appVRAM').onclick=()=>switchMetric('vram')
+$('pause').addEventListener('click',()=>{if($('appToggle').ariaExpanded==='true'){drawApps();refreshApps()}})
 setInterval(refreshApps,3000)
 const categoryColors={'Games':'#aa92ff','Video':'#59dac3','Windows':'#80afff','Apps':'#ffad76','Archives':'#ef91c3','Images':'#e6d57e','Documents':'#9ae2a5','Audio':'#85d9ff','Cache & temp':'#ef8888','Other':'#9ca4ba'}
 let volumes=[],space=null,category='',scanning=false,scanBusy=false
@@ -615,6 +707,15 @@ function paintFolders(){
  if(!rows.length)put('locations','Calculating folder sizes…')
 }
 function paintSpace(){
+ const view=$('storageView')
+ const before=view.offsetHeight
+ renderSpace()
+ // A centered dialog would otherwise jump when another legend row appears.
+ if(view.open&&motionOK()&&before&&before!==view.offsetHeight){
+ view.animate([{height:before+'px'},{height:view.offsetHeight+'px'}],glide)
+ }
+}
+function renderSpace(){
  const show=space&&space.Drive===$('volumes').value
  $('spaceReport').hidden=!show||!space.Bytes
  if(!show){put('scanState','Choose a drive and scan to see what takes up space.');return}
@@ -622,31 +723,46 @@ function paintSpace(){
  if(!space.Bytes)return
  const items=Object.entries(space.Categories).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1])
  const tiles=$('tiles'),legend=$('legend')
- tiles.replaceChildren();legend.replaceChildren()
- function categoryButton(name,bytes){
- const btn=sessionNode('button')
+ const positions=legendPositions(legend)
+ const existing=parent=>new Map([...parent.children].filter(b=>!b.dataset.leaving).map(b=>[b.dataset.category,b]))
+ const blocks=existing(tiles),keys=existing(legend)
+ function categoryButton(name,bytes,pool){
+ const btn=pool.get(name)||sessionNode('button')
+ pool.delete(name)
+ btn.dataset.category=name
  btn.ariaPressed=String(category===name)
  btn.title=btn.ariaLabel=name+' · '+storageSize(bytes)+' · '+fmt(100*bytes/space.Bytes,'%',1)
  btn.onclick=()=>{category=category===name?'':name;paintSpace()}
  return btn
  }
- for(const [name,bytes] of items){
- const b=categoryButton(name,bytes),chip=sessionNode('i')
+ items.forEach(([name,bytes],i)=>{
+ const b=categoryButton(name,bytes,keys)
+ if(!b.firstChild){
+ const chip=sessionNode('i')
  chip.style.background=categoryColors[name]
- b.append(chip,document.createTextNode(name),sessionNode('span',storageSize(bytes)))
- legend.append(b)
+ b.append(chip,document.createTextNode(name),sessionNode('span'))
  }
+ b.lastChild.textContent=storageSize(bytes)
+ if(legend.children[i]!==b)legend.insertBefore(b,legend.children[i]||null)
+ })
+ for(const b of keys.values())b.remove()
+ moveLegend(legend,positions)
  // Split the longer edge near half the remaining weight.
  function tile(list,x,y,w,h){
  if(!list.length)return
  if(list.length===1){
- const [name,bytes]=list[0],b=categoryButton(name,bytes)
  if(w<5||h<5)return
+ const [name,bytes]=list[0],b=categoryButton(name,bytes,blocks)
  Object.assign(b.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})
+ if(!b.firstChild){
  b.style.setProperty('--tile',categoryColors[name])
- if(w>name.length*9+30&&h>32)b.append(sessionNode('b',name))
- if(w>102&&h>65)b.append(sessionNode('span',storageSize(bytes)))
- tiles.append(b);return
+ b.append(sessionNode('b',name),sessionNode('span'))
+ tiles.append(b)
+ }
+ b.firstChild.hidden=w<=name.length*9+30||h<=32
+ b.lastChild.hidden=w<=102||h<=65
+ b.lastChild.textContent=storageSize(bytes)
+ return
  }
  const total=list.reduce((n,t)=>n+t[1],0)
  let i=1,sum=list[0][1]
@@ -656,6 +772,14 @@ function paintSpace(){
  else{tile(list.slice(0,i),x,y,w,h*ratio);tile(list.slice(i),x,y+h*ratio,w,h*(1-ratio))}
  }
  tile(items,0,0,tiles.clientWidth,tiles.clientHeight)
+ for(const b of blocks.values()){
+ b.removeAttribute('data-category')
+ b.inert=true
+ if(motionOK()){
+ b.dataset.leaving='true'
+ b.animate([{opacity:1},{opacity:0,scale:.8}],{duration:150}).onfinish=()=>b.remove()
+ }else b.remove()
+ }
  paintFolders()
 }
 function scanUI(busy){

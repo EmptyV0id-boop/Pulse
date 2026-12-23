@@ -1,1 +1,1 @@
-Pulse now checks the NVIDIA PCI address directly against Windows graphics devices before trying DXGI. This gives per-app VRAM an independent way to find the right GPU on multi-adapter PCs. Existing memory checks stay in place. No sensor reinstall required.
+Smoother storage scans, expanding Top apps, animated dialogs and dropdowns on supported browsers. Pulse respects reduced motion preferences.
