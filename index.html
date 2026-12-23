@@ -17,10 +17,25 @@
 @media(max-width:700px){.tools h1{display:none}#benchButton{padding:0 9px;height:36px;font-size:13px}#benchButton svg{display:none}#bench table{font-size:13px}.tools{gap:5px}}
 .pick{min-width:0}#gameName{max-width:min(36vw,300px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#title{overflow-wrap:anywhere;min-width:0}
 #servicePanel{border:1px solid var(--line);border-radius:12px;padding:16px;margin:18px 0}#servicePanel h2{margin:0 0 12px}#servicePanel button{width:100%;margin-top:12px}#servicePanel .row{font-size:14px;margin:7px 0}#servicePanel p{font-size:14px;margin:12px 0 0}#servicePanel #serviceMsg{color:var(--a)}#servicePanel #serviceMsg:empty{display:none}#serviceBtn.install{background:var(--a);color:#0d0d15;font-weight:bold}
+#sessions{width:min(94vw,620px);max-height:90vh}
+#sessionButton{font-size:14px;gap:7px}#sessionButton svg{width:18px}
+#sessionList{margin:17px 0 8px;width:100%;max-width:100%}
+#sessions p,#sessions small{font-size:13px;color:var(--mut)}
+#sessions h3{font-size:15px;margin:20px 0 12px}
+#sessionNums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px;border-block:1px solid var(--line);padding:17px 0;margin:14px 0}
+#sessionNums b{font-size:20px;display:block;margin-top:5px;white-space:nowrap}
+#sessionNums div:first-child b{color:var(--a)}
+.paceRow{display:grid;grid-template-columns:62px 1fr 62px;align-items:center;gap:9px;font-size:13px;margin:9px 0;color:#c8c9d6}
+.paceRow b{text-align:right}.paceRow div{height:7px;background:#2a2a37;border-radius:8px;overflow:hidden}.paceRow i{height:100%;display:block;background:#58daca;border-radius:8px}
+.paceRow.selected{color:var(--a);font-weight:bold}.paceRow.selected i{background:var(--a)}
+.spike{padding:10px 0;border-top:1px solid var(--line);font-size:14px}.spike b{color:#ffaf73}.spike small{display:block;margin-top:5px;line-height:1.5}
+#sessions .actions{margin-top:16px}#sessions .actions button{font-size:14px}#copySession{color:var(--a)}
+@media(max-width:700px){#sessionButton svg{display:none}#sessionButton{font-size:13px;padding:0 8px;height:36px}.tools .group{gap:5px}#sessions{padding:16px}#sessionNums b{font-size:16px}#sessionNums small{font-size:12px}}
+@media(max-width:420px){.tools{flex-wrap:wrap}.tools .group{flex-wrap:wrap}#sessionNums{grid-template-columns:1fr 1fr}}
 </style>
 <main>
 <header><div class=group><img id=logo src="brand.png" alt=""><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" data-i=settings></button></div></header>
-<div class="row tools"><div class=group><h1>Overview</h1><button id=benchButton><i data-i=pulse></i><span id=benchLabel>Benchmark</span></button></div><button id=game class=pick aria-pressed="false"><span id=lockIcon></span><span id=gameName>Auto</span></button></div>
+<div class="row tools"><div class=group><h1>Overview</h1><button id=sessionButton><i data-i=screen></i>Sessions</button><button id=benchButton><i data-i=pulse></i><span id=benchLabel>Benchmark</span></button></div><button id=game class=pick aria-pressed="false"><span id=lockIcon></span><span id=gameName>Auto</span></button></div>
 <button id=notice hidden></button><div id=warning hidden role=status></div>
 <section class=hero><div class=row><div class="group accent"><i data-i=pulse></i><h2 style="color:white" id=title>Performance</h2></div><div class=tabs><button class=on>FPS</button><button>Frametime</button></div></div>
 <div class=heroBody><div class=summary><div><span class=big id=fps></span><span class=unit id=unit>FPS</span></div><div class=low><div><small id=l1>1% low</small><b id=low></b></div><div><small id=l2>0.1% low</small><b id=rare></b></div></div></div><div class=plot><div id=empty></div><canvas id=chart></canvas><div id=tip hidden></div></div></div>
@@ -33,6 +48,23 @@
 <section><div class=group><i class=accent data-i=disk></i><h2>Disk activity</h2></div><div class="stats foot" id=disk></div></section>
 </div><footer class=row><span>Local readings · 1 second</span><span id=clock></span></footer>
 </main>
+<dialog id=sessions aria-labelledby=sessionHead>
+<div class=row><h2 id=sessionHead>Game sessions</h2><button id=sessionClose aria-label="Close sessions" data-i=x></button></div>
+<p id=sessionNotice role=status></p>
+<div id=sessionReport hidden>
+<select id=sessionList aria-label="Session"></select>
+<small id=sessionMeta></small>
+<div id=sessionNums></div>
+<h3>Frames within budget</h3>
+<div id=paceBars></div>
+<p id=paceHint></p>
+<div class=row><h3>Longest frames</h3><small id=longCount></small></div>
+<div id=spikes></div>
+<p>Spikes over 16.67 ms show a nearby one-second hardware sample. Loading screens and frame caps can also produce long frames.</p>
+<div class="row actions"><button id=clearSessions>Clear sessions</button><button id=copySession>Copy summary</button></div>
+</div>
+<p>Tracks foreground games while Pulse runs, even when the dashboard is paused. The last five stay in memory until you quit Pulse.</p>
+</dialog>
 <dialog id=bench aria-labelledby=benchTitle>
 <div class=row><h2 id=benchTitle>Game benchmark</h2><button id=benchClose aria-label="Close benchmark" data-i=x></button></div>
 <div id=setupRun>
@@ -326,4 +358,76 @@ $('exportRun').onclick=()=>{
 }
 runAction('status')
 setInterval(()=>{if(benchData.active||$('bench').open)runAction('status')},1000)
+let reportBusy=false,reportKey='',reportText=''
+function sessionTime(t){return new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function sessionNode(tag,text,cls){
+ const node=document.createElement(tag)
+ if(cls)node.className=cls
+ if(text!==undefined)node.textContent=text
+ return node
+}
+function renderSessions(data){
+ const rows=data.reports||[],list=$('sessionList')
+ $('sessionReport').hidden=!rows.length
+ if(!rows.length){reportKey='';list.replaceChildren();put('sessionNotice','Play a game in the foreground for a few seconds to start your first report.');return}
+ const key=JSON.stringify(rows.map(r=>[r.ID,r.Title]))
+ if(key!==reportKey){
+ const keep=+list.value
+ list.replaceChildren(...rows.map(r=>new Option((r.Title||'Game')+' · '+sessionTime(r.Start),r.ID)))
+ if(rows.some(r=>r.ID===keep))list.value=keep
+ reportKey=key
+ }
+ const r=rows.find(r=>r.ID===+list.value)||rows[0]
+ const secs=Math.floor(r.TotalMS/1000),duration=Math.floor(secs/60)+'m '+String(secs%60).padStart(2,'0')+'s'
+ const meta=(data.active===r.ID?'Tracking':'Last seen '+sessionTime(r.Last))+' · '+duration+' sampled · '+r.Count.toLocaleString()+' frames'+(r.Live?' · Streamed':'')+(r.Recording?' · Recorded':'')
+ put('sessionMeta',meta)
+ const metrics=[['Average FPS',fmt(1000*r.Count/r.TotalMS,'',1)],['Worst frame',fmt(r.Worst,' ms',2)],['Long frames',r.Long.toLocaleString()],['CPU peak',fmt(r.CPU,' °C')],['GPU peak',fmt(r.GPU,' °C')],['VRAM peak',fmt(ok(r.VRAM)?r.VRAM/1024:null,' GiB',2)]]
+ const lines=[r.Title||'Game',meta]
+ $('sessionNums').replaceChildren(...metrics.map(([k,v])=>{
+ const n=sessionNode('div');n.append(sessionNode('small',k),sessionNode('b',v));lines.push(k+' '+v);return n
+ }))
+ const target=+$('target').value
+ $('paceBars').replaceChildren(...Object.keys(r.Within).map(Number).sort((a,b)=>b-a).map(hz=>{
+ const pct=100*r.Within[hz]/r.Count,score=pct>=99.95&&pct<100?'>99.9%':pct>0&&pct<.05?'<0.1%':fmt(pct,'%',1)
+ const n=sessionNode('div',undefined,'paceRow'+(hz===target?' selected':''))
+ const bar=sessionNode('div'),fill=sessionNode('i')
+ fill.style.width=pct+'%';bar.append(fill)
+ n.append(sessionNode('span',hz+' Hz'),bar,sessionNode('b',score))
+ lines.push(hz+' Hz within budget '+score)
+ return n
+ }))
+ put('paceHint',target+' Hz allows '+fmt(1000/target,' ms',2)+' per frame. Each bar measures individual frame intervals.')
+ put('longCount',r.Long?'Top '+r.Spikes.length+' of '+r.Long.toLocaleString():'')
+ $('spikes').replaceChildren(...(r.Spikes||[]).map(s=>{
+ const n=sessionNode('div',undefined,'spike'),head=sessionNode('div',undefined,'row')
+ const label=sessionTime(s.At)+(s.Live?' · Live':'')+(s.Recording?' · REC':'')
+ const stats='GPU '+fmt(s.GPU,'%')+' · CPU '+fmt(s.CPU,'%')+' · VRAM '+fmt(ok(s.VRAM)?s.VRAM/1024:null,' GiB',2)
+ head.append(sessionNode('span',label),sessionNode('b',fmt(s.MS,' ms',2)))
+ n.append(head,sessionNode('small',stats));lines.push(label+' · '+fmt(s.MS,' ms',2)+' · '+stats);return n
+ }))
+ if(!r.Long)put('spikes','No frames over 16.67 ms.')
+ reportText=lines.join('\n')
+}
+async function loadSessions(clear=false){
+ if(reportBusy)return
+ reportBusy=true
+ $('clearSessions').disabled=true
+ try{
+ const resp=await fetch('sessions',{method:clear?'POST':'GET',headers:{'X-Pulse':'1'},signal:AbortSignal.timeout(4000)})
+ if(!resp.ok)throw Error()
+ put('sessionNotice','')
+ renderSessions(await resp.json())
+ }catch{put('sessionNotice','Could not refresh sessions. Retrying…')}
+ finally{reportBusy=false;$('clearSessions').disabled=false}
+}
+$('sessionButton').onclick=()=>{$('sessions').showModal();$('sessions').scrollTop=0;reportKey='';$('sessionList').replaceChildren();$('sessionReport').hidden=true;put('sessionNotice','Reading sessions…');loadSessions()}
+$('sessionClose').onclick=()=>$('sessions').close()
+$('sessionList').onchange=()=>loadSessions()
+$('clearSessions').onclick=()=>{if(!reportBusy&&confirm('Clear all session reports? Benchmark results will stay saved.'))loadSessions(true)}
+$('copySession').onclick=async()=>{
+ try{await navigator.clipboard.writeText(reportText);put('copySession','Copied')}
+ catch{put('copySession','Copy unavailable')}
+ setTimeout(()=>put('copySession','Copy summary'),1800)
+}
+setInterval(()=>{if($('sessions').open)loadSessions()},2000)
 </script></html>

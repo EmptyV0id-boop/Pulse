@@ -222,7 +222,8 @@ func monitor() {
 		updateForeground(pid)
 		m := frames(now)
 		titles.apply(m["games"].(M))
-		if g := focusedGame(pid, now); g != "" {
+		foregroundName := focusedGame(pid, now)
+		if g := foregroundName; g != "" {
 			lastGame = g
 		}
 		if m["games"].(M)[lastGame] == nil {
@@ -271,6 +272,7 @@ func monitor() {
 		}
 		m["cpuInfo"], _ = helperInfo.Load().(string)
 		m["streamlabs"], _ = slLatest.Load().(slSample)
+		sessions.tick(now, pid, foregroundName, m)
 		bench.tick(time.Now(), m)
 		latest.Store(m)
 	}
@@ -342,6 +344,8 @@ func main() {
 			default:
 				http.Error(w, "Busy", 409)
 			}
+		case "sessions":
+			sessions.serve(w, r)
 		case "benchmark":
 			if r.Method != "POST" || r.Header.Get("X-Pulse") != "1" {
 				http.Error(w, "Forbidden", 403)

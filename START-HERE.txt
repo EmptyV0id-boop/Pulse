@@ -79,6 +79,16 @@ at least 100 and 1,000 frames respectively. The graph samples once
 a second. On target is the share of valid visible samples meeting
 the selected target. The target does not change your monitor.
 
+GAME SESSIONS
+Open Sessions to review up to five recent foreground game processes.
+Switching away pauses sampling for that game. Display pause and lock
+do not change session tracking. Reports stay in memory until Pulse
+quits or you clear them. Use Copy summary to keep a report.
+The refresh bars count individual frame intervals within each budget.
+The five longest frames over 16.67 ms show nearby hardware readings
+and Streamlabs activity. Loading screens and menus can cause spikes.
+Clearing sessions leaves your saved benchmarks alone.
+
 BENCHMARKS
 Open a game and confirm the FPS display is working.
 Choose Benchmark, check the game, select a duration and start. Return to

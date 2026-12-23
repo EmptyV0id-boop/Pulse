@@ -25,6 +25,12 @@ The service runs as LocalSystem for hardware access and keeps sampling when Puls
 
 Use **Uninstall sensor service** in the same panel to stop and remove it for all users before deleting Pulse. Removal requires Windows approval and leaves PawnIO alone. In-app updates replace only the dashboard and its bundled setup. To replace an installed reader, uninstall and reinstall it from Settings. To keep using session mode, skip installation.
 
+## Game sessions
+
+Open **Sessions** while playing or after closing a game. Pulse retains up to five recent foreground game processes in memory until you clear sessions or quit Pulse. Switching back to the same process resumes its report. Tracking uses the foreground process sampled each second, independently of the dashboard lock and pause controls. Like Auto, it may pick up other animated windows. No session log is written to disk.
+
+The report shows average FPS, total sampled frame time, worst frame, peak CPU and GPU temperatures and peak VRAM. Each refresh-rate bar shows the fraction of individual PresentMon intervals at or below 1,000 ms divided by that rate. This differs from the dashboard's on-target percentage of one-second FPS samples. The five longest intervals over 16.67 ms include approximate capture times and nearby system readings, including Streamlabs live and recording status. Menus, loading and focus changes can affect results. **Copy summary** puts the selected report on the clipboard. **Clear sessions** leaves saved benchmarks intact.
+
 ## Benchmarks
 
 Open a game and confirm the FPS display is working. Choose Benchmark, check the displayed game, select a duration and start. Return to gameplay during the five-second countdown. Capture continues with the panel closed or the display paused. Keep Pulse running until the timer ends. Repeat the same scene with different settings to compare.
