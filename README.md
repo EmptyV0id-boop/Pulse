@@ -29,7 +29,15 @@ Use **Uninstall sensor service** in the same panel to stop and remove it for all
 
 Expand **Memory → Top apps** for up to eight apps ranked by private resident RAM or dedicated GPU memory. The list refreshes every three seconds while expanded and visible. Pause freezes the list. A badge such as ×4 means four processes are grouped. The longest bar is the largest app in the list. Pulse uses game labels when available, familiar app names and cleaned process names. Grouping is approximate, especially for shared launchers and Java.
 
-The RAM ranking excludes shared pages and system caches. VRAM covers all adapters Windows reports and can include the same shared allocation for more than one app. The totals above the list can therefore differ. Some drivers lack per-process readings. Pulse shows Unavailable when there are no usable readings. No extra permissions are requested. The list stays local and is excluded from reports and exports.
+**RAM → Close** asks the selected app's eligible visible windows to close after confirmation. Save work and stop any recording first. There is no force kill. Apps can show save dialogs, minimize to the tray or ignore the request. Pulse checks the window owner, executable and process creation time again before posting WM_CLOSE. The close control checks short window captions locally to avoid closing the dashboard. Captions stay out of the API, reports and logs.
+
+RAM excludes shared pages and system caches. VRAM uses a Windows local memory query for the matching NVIDIA adapter. The old dedicated usage counters are no longer used. Pulse omits groups above the GPU capacity or sampled usage. Protected processes and unsupported drivers can leave gaps, and shared allocations may overlap. No extra permissions are requested.
+
+## Storage map
+
+Open **Disk activity → Storage map**, select a local drive and choose **Scan drive**. The scan reads directory metadata. Select a category tile or legend item to filter the largest locations. **Direct files** counts files immediately inside a folder. **Top-level folders** includes descendants. Select a path to copy it. Cancel to keep partial results. Closing the panel lets the scan continue. The scan can generate disk activity, so avoid running it during benchmarks.
+
+Category sizes use logical file lengths. Common install paths identify games, Windows and apps, then extensions classify other files. Compression, hard links, inaccessible paths and skipped reparse points or offline files can cause totals to differ from actual disk usage. The scan stores summary counts and a bounded list of largest folder paths in memory until another scan or exit. It does not delete files, upload paths or save a scan history.
 
 ## Game sessions
 

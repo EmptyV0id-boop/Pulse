@@ -1,0 +1,114 @@
+package main
+
+import (
+	"runtime"
+	"strconv"
+	"strings"
+	"syscall"
+	"time"
+	"unsafe"
+
+	"golang.org/x/sys/windows"
+)
+
+// The DXGI adapter description is used solely to match the GPU in the header.
+// If two adapters have the same name there is no reliable match.
+type adapterDesc struct {
+	Name                                [128]uint16
+	Vendor, Device, Subsystem, Revision uint32
+	Dedicated, System, Shared           uintptr
+	Luid                                uint64
+}
+type dxgiObject struct{ methods *[16]uintptr }
+
+func (o *dxgiObject) release() { syscall.SyscallN(o.methods[2], uintptr(unsafe.Pointer(o))) }
+func matchGPU(model string) (adapterDesc, bool) {
+	var match adapterDesc
+	var factory *dxgiObject
+	iid := windows.GUID{Data1: 0x7b7166ec, Data2: 0x21c7, Data3: 0x44ae, Data4: [8]byte{0xb2, 0x1a, 0xc9, 0xae, 0x32, 0x1a, 0xe3, 0x69}}
+	create := windows.NewLazySystemDLL("dxgi.dll").NewProc("CreateDXGIFactory")
+	if create.Find() != nil {
+		return match, false
+	}
+	hr, _, _ := create.Call(uintptr(unsafe.Pointer(&iid)), uintptr(unsafe.Pointer(&factory)))
+	if hr != 0 || factory == nil {
+		return match, false
+	}
+	defer factory.release()
+	for i := uintptr(0); i < 64; i++ {
+		var adapter *dxgiObject
+		hr, _, _ = syscall.SyscallN(factory.methods[7], uintptr(unsafe.Pointer(factory)), i, uintptr(unsafe.Pointer(&adapter)))
+		if hr != 0 || adapter == nil {
+			break
+		}
+		var d adapterDesc
+		hr, _, _ = syscall.SyscallN(adapter.methods[8], uintptr(unsafe.Pointer(adapter)), uintptr(unsafe.Pointer(&d)))
+		adapter.release()
+		if hr == 0 && d.Vendor == 0x10de && strings.EqualFold(strings.TrimSpace(windows.UTF16ToString(d.Name[:])), strings.TrimSpace(model)) {
+			if match.Luid != 0 {
+				return adapterDesc{}, false
+			}
+			match = d
+		}
+	}
+	return match, match.Luid != 0
+}
+
+type videoInfo struct {
+	Process                               windows.Handle
+	Adapter, Group                        uint32
+	Budget, Usage, Reservation, Available uint64
+	Index                                 uint32
+}
+
+var graphics = windows.NewLazySystemDLL("gdi32.dll")
+var openGPU = graphics.NewProc("D3DKMTOpenAdapterFromLuid")
+var closeGPU = graphics.NewProc("D3DKMTCloseAdapter")
+var queryGPU = graphics.NewProc("D3DKMTQueryVideoMemoryInfo")
+
+// Ask WDDM for current local usage once per process. Do not use the
+// accumulating GPU Process Memory / Dedicated Usage performance counter.
+func gpuApps(pids map[uint32]string, titles map[string]string) ([]appMemory, bool) {
+	reading, ok := lastGPU.Load().(reading)
+	if !ok || time.Since(reading.when) > 6*time.Second || openGPU.Find() != nil || closeGPU.Find() != nil || queryGPU.Find() != nil {
+		return nil, false
+	}
+	model, _ := reading.data["gpu"].(string)
+	total, _ := reading.data["total"].(float64)
+	used, _ := reading.data["vram"].(float64)
+	if model == "" || total <= 0 || used <= 0 || used > total {
+		return nil, false
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	desc, matched := matchGPU(model)
+	if !matched {
+		return nil, false
+	}
+	open := struct {
+		Luid   uint64
+		Handle uint32
+	}{Luid: desc.Luid}
+	status, _, _ := openGPU.Call(uintptr(unsafe.Pointer(&open)))
+	if status != 0 || open.Handle == 0 {
+		return nil, false
+	}
+	defer closeGPU.Call(uintptr(unsafe.Pointer(&open.Handle)))
+	var values []memoryCounter
+	for pid := range pids {
+		if pid == 0 {
+			continue
+		}
+		h, err := windows.OpenProcess(windows.PROCESS_QUERY_INFORMATION, false, pid)
+		if err != nil {
+			continue
+		}
+		info := videoInfo{Adapter: open.Handle, Process: h}
+		status, _, _ = queryGPU.Call(uintptr(unsafe.Pointer(&info)))
+		windows.CloseHandle(h)
+		if status == 0 && info.Usage > 0 && info.Usage < 1<<60 {
+			values = append(values, memoryCounter{"pid_" + strconv.Itoa(int(pid)) + "_", int64(info.Usage)})
+		}
+	}
+	return plausibleVRAM(values, pids, titles, int64(total*1048576), int64(used*1048576))
+}

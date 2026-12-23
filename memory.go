@@ -65,7 +65,7 @@ type memoryCounter struct {
 	value int64
 }
 
-func rankMemory(items []memoryCounter, pids map[uint32]string, labels map[string]string) []appMemory {
+func allMemory(items []memoryCounter, pids map[uint32]string, labels map[string]string) []appMemory {
 	groups := map[string]*appMemory{}
 	seen := map[uint32]bool{}
 	for _, item := range items {
@@ -113,8 +113,33 @@ func rankMemory(items []memoryCounter, pids map[uint32]string, labels map[string
 		}
 		return rows[i].Bytes > rows[j].Bytes
 	})
+	return rows
+}
+func rankMemory(items []memoryCounter, pids map[uint32]string, labels map[string]string) []appMemory {
+	rows := allMemory(items, pids, labels)
 	if len(rows) > 8 {
 		rows = rows[:8]
 	}
 	return rows
+}
+
+// Remove impossible groups before taking the top eight. Never rescale
+// or clamp a bad value to look like an actual reading.
+func plausibleVRAM(items []memoryCounter, pids map[uint32]string, titles map[string]string, capacity, used int64) ([]appMemory, bool) {
+	if capacity <= 0 || used <= 0 || used > capacity {
+		return nil, true
+	}
+	rows := allMemory(items, pids, titles)
+	clean := rows[:0]
+	hidden := false
+	for _, r := range rows {
+		if r.Bytes > used || r.Bytes > capacity || r.Bytes <= 0 {
+			hidden = true
+			continue
+		}
+		if len(clean) < 8 {
+			clean = append(clean, r)
+		}
+	}
+	return clean, hidden
 }

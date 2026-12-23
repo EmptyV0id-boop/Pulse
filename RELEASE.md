@@ -1,1 +1,1 @@
-Memory → Top apps shows the eight largest apps by RAM or dedicated GPU memory. Related processes are grouped under readable names, with process counts and relative usage bars. The dropdown refreshes every three seconds while visible. No sensor service changes or extra permissions required.
+Memory → Top apps → RAM can ask eligible apps to close after confirmation. VRAM now queries the dashboard GPU directly and hides inconsistent readings. Disk activity → Storage map adds a read-only drive scan, category tiles, ranked folders and copyable paths. No sensor service changes.

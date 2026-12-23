@@ -63,7 +63,7 @@ Other Java apps can match Minecraft.
 
 In Auto mode, play in the foreground for a few seconds. Pulse
 matches the foreground process ID to frame activity from PresentMon
-locally. It does not collect window titles. Auto keeps the last game
+locally. Auto does not read window titles. Auto keeps the last game
 while it reports frames when you click away, then falls back to the
 highest reporting FPS. Click Auto to lock onto the detected game across
 restarts. Click Locked to resume automatic detection.
@@ -83,10 +83,19 @@ MEMORY BY APP
 Choose Top apps on the Memory card, then RAM or VRAM. The list refreshes
 every three seconds while open and visible. The badge counts processes
 grouped under one name. Bars compare apps to the largest entry.
-RAM uses private working sets. Dedicated GPU memory covers all adapters
-Windows reports and may count shared allocations more than once.
-The rankings may differ from overall totals. Missing counters show
-Unavailable. Closing the dropdown stops the extra readings.
+RAM uses private working sets. Close appears for eligible windows only.
+Save work before confirming. Pulse asks the app to close normally and
+checks captions locally to protect the dashboard. Some apps stay in the tray.
+VRAM estimates come from the matching GPU. Inconsistent readings are
+hidden. Shared allocations can overlap and some drivers lack readings.
+
+STORAGE MAP
+Open Disk activity > Storage map, select a drive and click Scan drive.
+Select a category to filter locations. Direct files excludes subfolders.
+Top-level folders includes their contents. Click a path to copy it.
+File size totals are estimates. The scan skips links and inaccessible
+locations. Cancel stops early. Closing the panel leaves the scan running.
+Scanning is read-only and results stay in memory until rescan or exit.
 
 GAME SESSIONS
 Open Sessions to review up to five recent foreground game processes.

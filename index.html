@@ -53,6 +53,38 @@
 #appList .meter{grid-column:span 2;background:#252631;border-radius:5px;height:4px}
 #appList .meter i{display:block;background:var(--usage);height:100%;border-radius:inherit}
 @media(min-width:701px){#memoryCard.expanded{grid-row:span 3}}
+#storageButton,#allSpace,#placeMode{height:32px;font-size:13px;color:var(--a)}
+#storageView{width:min(94vw,780px);max-height:91vh}
+#storageView h3{font-size:16px;margin:0}
+#storageView p{font-size:13px;margin:14px 0;color:var(--mut)}
+#storageView .driveControls{margin:18px 0 14px;flex-wrap:wrap}
+#storageView #scanState{color:var(--a)}
+#driveLabel{color:var(--mut);font-size:13px}
+#driveFill{background:#729fff}
+#scanStart{background:var(--a);color:#101117;font-weight:bold}
+#tiles{height:224px;position:relative;margin:12px -2px}
+#tiles button{position:absolute;display:flex;flex-direction:column;align-items:start;justify-content:center;gap:4px;overflow:hidden;text-align:left;background:var(--tile);color:#0b1020;font-size:13px;border:2px solid #15161e;border-radius:10px;padding:0;min-width:0;white-space:nowrap}
+#tiles button>*{margin-left:12px}#tiles button b{font-size:16px}
+#tiles button:hover,#tiles button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff}
+#legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#legend button{height:auto;min-height:34px;background:none;gap:6px;padding:7px;border-color:transparent;justify-content:start;font-size:12px;text-align:left}
+#legend button span{margin-left:auto;color:var(--mut);white-space:nowrap}
+#legend button[aria-pressed=true],#legend button:hover{background:#242534;border-color:#474757}
+#legend i{height:9px;width:9px;flex:none;border-radius:3px}
+#locations{max-height:265px;overflow:auto}
+#locations button{width:100%;height:auto;display:grid;text-align:left;grid-template-columns:minmax(0,1fr) auto;gap:9px;justify-content:stretch;padding:10px 6px;font-size:13px;background:none;border:0;border-radius:6px}
+#locations button:hover{background:#22232e}
+#locations span{overflow-wrap:anywhere;color:#d6d8e6}
+#locations i{grid-column:1/-1;background:var(--a);height:3px;border-radius:5px}
+#appList .appValue{display:flex;align-items:center;gap:10px}
+#appList .closeApp{font-size:12px;height:26px;padding:0 8px;color:#cccddd}
+#appList .closeApp:hover{background:#43212e;color:#ffb7bb;border-color:#774455}
+#closeNote{color:var(--a);font-size:13px;margin-top:8px}
+#closeNote:empty{display:none}
+@media(max-width:720px){#storageView{padding:15px}#legend{grid-template-columns:repeat(2,minmax(0,1fr))}#tiles{height:185px}#legend button{font-size:11px;padding:5px}#appList .appValue{gap:5px}#appList li{font-size:13px;column-gap:6px}}
+@media(max-width:370px){#legend{grid-template-columns:1fr}}
+
+#folderHint{overflow-wrap:anywhere}
 </style>
 <main>
 <header><div class=group><img id=logo src="brand.png" alt=""><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" data-i=settings></button></div></header>
@@ -66,14 +98,29 @@
 <section id=memoryCard><div class=row><div class=group><i class=accent data-i=ram></i><h2>Memory</h2></div><button id=appToggle aria-expanded=false aria-controls=appPanel>Top apps<i data-i=down></i></button></div><div class="row line"><span>VRAM</span><b id=v></b></div><div class=bar><i id=vb></i></div><div class="row line"><span>System RAM</span><b id=m></b></div><div class=bar><i id=mb style="background:#67aaff"></i></div><div id=appPanel hidden>
 <div class=row><div id=appMode role=group aria-label="Rank apps by"><button id=appRAM aria-pressed=true>RAM</button><button id=appVRAM aria-pressed=false>VRAM</button></div><span id=appState role=status></span></div>
 <ol id=appList aria-label="Top apps"></ol>
-<p id=appHelp></p>
+<p id=appHelp></p><p id=closeNote role=status></p>
 </div>
 </section>
 <section><div class=row><div class=group><i style="color:#72e7cb" data-i=sl></i><h2>Streamlabs Desktop</h2></div><small id=slStatus>Offline</small></div><div class="row line"><span>Output FPS</span><b id=slFps>—</b></div><div class="row line"><span>Stream bitrate</span><b id=rate>—</b></div><div class="row line"><span>Skipped / dropped frames</span><b id=drop>—</b></div><p id=slHint></p></section>
 <section><div class=group><i class=accent data-i=wifi></i><h2>Network</h2></div><div class="stats foot" id=net></div></section>
-<section><div class=group><i class=accent data-i=disk></i><h2>Disk activity</h2></div><div class="stats foot" id=disk></div></section>
+<section><div class=row><div class=group><i class=accent data-i=disk></i><h2>Disk activity</h2></div><button id=storageButton>Storage map</button></div><div class="stats foot" id=disk></div></section>
 </div><footer class=row><span>Local readings · 1 second</span><span id=clock></span></footer>
 </main>
+<dialog id=storageView aria-labelledby=storageTitle>
+<div class=row><h2 id=storageTitle>Storage map</h2><button id=storageClose aria-label="Close storage map" data-i=x></button></div>
+<div class="row driveControls"><select id=volumes aria-label="Local drive"></select><button id=scanStart>Scan drive</button><button id=scanCancel hidden>Cancel scan</button></div>
+<div class=row id=driveLabel><span id=driveUsed></span><span id=driveFree></span></div><div class=bar><i id=driveFill></i></div>
+<p id=scanState role=status></p>
+<div id=spaceReport hidden>
+<div class=row><h3>File categories</h3><button id=allSpace>All categories</button></div>
+<div id=tiles></div><div id=legend></div>
+<div class="row driveControls"><h3 id=placeTitle>Largest locations</h3><select id=placeMode aria-label="Folder grouping"><option value="All">Direct files</option><option value="Root">Top-level folders</option></select></div>
+<div id=locations></div>
+<p id=folderHint></p>
+</div>
+<p>Read-only scan of local file sizes. Skips inaccessible paths, links and offline placeholders. Compression, hard links and skipped files can make totals differ from disk usage. Results stay in memory until the next scan or exit.</p>
+</dialog>
+
 <dialog id=sessions aria-labelledby=sessionHead>
 <div class=row><h2 id=sessionHead>Game sessions</h2><button id=sessionClose aria-label="Close sessions" data-i=x></button></div>
 <p id=sessionNotice role=status></p>
@@ -477,12 +524,32 @@ function drawApps(){
  const meter=sessionNode('div',undefined,'meter'),fill=sessionNode('i')
  fill.style.width=100*Bytes/rows[0].Bytes+'%'
  meter.append(fill)
- li.append(label,sessionNode('b',appBytes(Bytes)),meter)
+ const value=sessionNode('div',undefined,'appValue')
+ value.append(sessionNode('b',appBytes(Bytes)))
+ const action=usageSnapshot.closable?.[Name]
+ if(!gpu&&action?.token&&!paused){
+ const btn=sessionNode('button','Close','closeApp')
+ btn.ariaLabel='Close '+Name
+ btn.onclick=()=>closeApp(Name,action)
+ value.append(btn)
+ }
+ li.append(label,value,meter)
  return li
  }))
- let note=gpu?'Dedicated GPU memory across adapters. Shared allocations may count more than once.':'Private RAM in use. Shared memory and system caches are excluded.'
- if(!rows.length)note=paused?'Resume the dashboard to refresh this list.':!usageSnapshot?'':usageSnapshot.error?'Could not reach Pulse. Retrying automatically.':gpu?'Windows has no per-app VRAM readings available. Try opening a game.':'Windows has no per-app RAM readings available.'
+ let note=gpu?'Estimated local memory on the dashboard GPU. Shared allocations can overlap.':'Private RAM in use. Shared memory and system caches are excluded.'
+ if(!rows.length)note=paused?'Resume the dashboard to refresh this list.':!usageSnapshot?'':usageSnapshot.error?'Could not reach Pulse. Retrying automatically.':gpu?'No reliable per-app readings for this GPU. Check the total above.':'Windows has no per-app RAM readings available.'
+ if(gpu&&usageSnapshot?.filtered)note+=' Inconsistent readings hidden.'
  put('appHelp',note)
+}
+async function closeApp(name,action){
+ if(!confirm('Ask '+name+' to close '+action.count+' window'+(action.count===1?'':'s')+'? Save your work first. Recording or streaming could stop.'))return
+ try{
+ const res=await fetch('close-app',{method:'POST',headers:{'X-Pulse':'1'},body:JSON.stringify({token:action.token})})
+ if(!res.ok)throw Error()
+ const {sent,count}=await res.json()
+ put('closeNote',sent?name+' · Close requested for '+sent+' of '+count+' windows. Check for save prompts. Some apps stay in the tray.':'No eligible window. Refresh and try again.')
+ }catch{put('closeNote','Could not close this app. Refresh and try again.')}
+ refreshApps()
 }
 async function refreshApps(){
  if($('appPanel').hidden||paused||appsRequest||document.hidden)return
@@ -510,7 +577,124 @@ $('appToggle').onclick=()=>{
  drawApps();refreshApps()
 }
 $('appRAM').onclick=()=>{appMetric='ram';drawApps()}
-$('appVRAM').onclick=()=>{appMetric='vram';drawApps()}
+$('appVRAM').onclick=()=>{put('closeNote','');appMetric='vram';drawApps()}
 $('pause').addEventListener('click',()=>{if(!$('appPanel').hidden){drawApps();refreshApps()}})
 setInterval(refreshApps,3000)
+const categoryColors={'Games':'#aa92ff','Video':'#59dac3','Windows':'#80afff','Apps':'#ffad76','Archives':'#ef91c3','Images':'#e6d57e','Documents':'#9ae2a5','Audio':'#85d9ff','Cache & temp':'#ef8888','Other':'#9ca4ba'}
+let volumes=[],space=null,category='',scanning=false,scanBusy=false
+const storageSize=n=>n>=2**40?fmt(n/2**40,' TiB',2):n===0?'0 B':appBytes(n)
+async function diskCall(op,body){
+ const res=await fetch(op,{method:body?'POST':'GET',headers:{'X-Pulse':'1'},body:body?JSON.stringify(body):undefined})
+ if(!res.ok)throw Error()
+ if(res.status===200)return await res.json()
+}
+function driveSummary(){
+ const drive=volumes.find(d=>d.Root===$('volumes').value)
+ $('scanStart').disabled=!drive||scanning
+ put('driveUsed',drive?storageSize(drive.Total-drive.Free)+' used':'No available local drive')
+ put('driveFree',drive?storageSize(drive.Free)+' free':'')
+ $('driveFill').style.width=(drive?100*(1-drive.Free/drive.Total):0)+'%'
+}
+function paintFolders(){
+ const mode=category||$('placeMode').value
+ const rows=space.Folders[mode]||[]
+ $('placeMode').hidden=!!category
+ put('placeTitle',category?category+' · largest folders':'Largest locations')
+ put('folderHint',(mode==='Root'?'Includes subfolders.':'Sizes count files directly in each folder.')+' Click a path to copy it.')
+ $('locations').replaceChildren(...rows.map(r=>{
+ const btn=sessionNode('button'),line=sessionNode('i')
+ line.style.width=(100*r.Size/rows[0].Size)+'%'
+ if(category)line.style.background=categoryColors[category]
+ const path=r.Path.replace(/ \(loose files\)$/,'')
+ btn.title='Copy '+path
+ btn.append(sessionNode('span',r.Path),sessionNode('b',storageSize(r.Size)),line)
+ btn.onclick=async()=>{try{await navigator.clipboard.writeText(path);put('folderHint','Copied '+path)}catch{put('folderHint','Could not copy the path.')}}
+ return btn
+ }))
+ if(!rows.length)put('locations','Calculating folder sizes…')
+}
+function paintSpace(){
+ const show=space&&space.Drive===$('volumes').value
+ $('spaceReport').hidden=!show||!space.Bytes
+ if(!show){put('scanState','Choose a drive and scan to see what takes up space.');return}
+ put('scanState',(space.Running?'Scanning…':space.Canceled?'Stopped · partial results':'Scan complete')+' · '+space.Count.toLocaleString()+' files · '+storageSize(space.Bytes)+' indexed · '+space.Skipped.toLocaleString()+' skipped')
+ if(!space.Bytes)return
+ const items=Object.entries(space.Categories).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1])
+ const tiles=$('tiles'),legend=$('legend')
+ tiles.replaceChildren();legend.replaceChildren()
+ function categoryButton(name,bytes){
+ const btn=sessionNode('button')
+ btn.ariaPressed=String(category===name)
+ btn.title=btn.ariaLabel=name+' · '+storageSize(bytes)+' · '+fmt(100*bytes/space.Bytes,'%',1)
+ btn.onclick=()=>{category=category===name?'':name;paintSpace()}
+ return btn
+ }
+ for(const [name,bytes] of items){
+ const b=categoryButton(name,bytes),chip=sessionNode('i')
+ chip.style.background=categoryColors[name]
+ b.append(chip,document.createTextNode(name),sessionNode('span',storageSize(bytes)))
+ legend.append(b)
+ }
+ // Split the longer edge near half the remaining weight.
+ function tile(list,x,y,w,h){
+ if(!list.length)return
+ if(list.length===1){
+ const [name,bytes]=list[0],b=categoryButton(name,bytes)
+ if(w<5||h<5)return
+ Object.assign(b.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})
+ b.style.setProperty('--tile',categoryColors[name])
+ if(w>name.length*9+30&&h>32)b.append(sessionNode('b',name))
+ if(w>102&&h>65)b.append(sessionNode('span',storageSize(bytes)))
+ tiles.append(b);return
+ }
+ const total=list.reduce((n,t)=>n+t[1],0)
+ let i=1,sum=list[0][1]
+ while(i<list.length-1&&sum+list[i][1]/2<total/2)sum+=list[i++][1]
+ const ratio=sum/total
+ if(w>=h){tile(list.slice(0,i),x,y,w*ratio,h);tile(list.slice(i),x+w*ratio,y,w*(1-ratio),h)}
+ else{tile(list.slice(0,i),x,y,w,h*ratio);tile(list.slice(i),x,y+h*ratio,w,h*(1-ratio))}
+ }
+ tile(items,0,0,tiles.clientWidth,tiles.clientHeight)
+ paintFolders()
+}
+function scanUI(busy){
+ scanning=busy
+ $('scanStart').hidden=busy;$('scanCancel').hidden=!busy;$('volumes').disabled=busy
+ put('storageButton',busy?'Scanning…':'Storage map')
+ driveSummary()
+}
+async function checkScan(){
+ if(scanBusy)return
+ scanBusy=true
+ try{
+ space=await diskCall('storage')
+ if(space?.Running)$('volumes').value=space.Drive
+ scanUI(!!space?.Running)
+ if($('storageView').open)paintSpace()
+ }catch{put('scanState','Could not read scan status. Reopen Storage map.')}
+ finally{scanBusy=false}
+}
+$('storageButton').onclick=async()=>{
+ $('storageView').showModal()
+ $('scanStart').disabled=true
+ try{
+ const prev=$('volumes').value
+ volumes=await diskCall('drives')
+ $('volumes').replaceChildren(...volumes.map(d=>new Option(d.Root+' · '+storageSize(d.Total),d.Root)))
+ if(volumes.some(d=>d.Root===prev))$('volumes').value=prev
+ await checkScan()
+ }catch{put('scanState','Could not read local drives.')}
+}
+$('volumes').onchange=()=>{category='';driveSummary();paintSpace()}
+$('scanStart').onclick=async()=>{
+ $('scanStart').disabled=true;category=''
+ try{await diskCall('scan',{Drive:$('volumes').value});scanUI(true);await checkScan()}
+ catch{put('scanState','Unable to start. Reopen the map to refresh drives.');driveSummary()}
+}
+$('scanCancel').onclick=async()=>{try{await diskCall('cancel',{});await checkScan()}catch{put('scanState','Unable to cancel. Check scan status.')}}
+$('storageClose').onclick=()=>$('storageView').close()
+$('placeMode').onchange=paintFolders
+$('allSpace').onclick=()=>{category='';paintSpace()}
+window.addEventListener?.('resize',()=>{if($('storageView').open)paintSpace()})
+setInterval(()=>{if(scanning)checkScan()},1200)
 </script></html>

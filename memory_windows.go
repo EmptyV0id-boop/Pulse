@@ -79,7 +79,7 @@ func appUsage() M {
 		return h
 	}
 	ram := add(`\Process(*)\Working Set - Private`)
-	gpu := add(`\GPU Process Memory(*)\Dedicated Usage`)
+
 	if rc, _, _ := pdh.NewProc("PdhCollectQueryData").Call(q); rc != 0 {
 		return out
 	}
@@ -98,10 +98,11 @@ func appUsage() M {
 			}
 		}
 	}
-	out["ram"] = rankMemory(memoryArray(ram), nil, titles)
-	if counters := memoryArray(gpu); len(counters) > 0 {
-		out["vram"] = rankMemory(counters, processNames(), titles)
-	}
+	rows := rankMemory(memoryArray(ram), nil, titles)
+	out["ram"] = rows
+	pids := processNames()
+	out["vram"], out["filtered"] = gpuApps(pids, titles)
+	out["closable"] = windowActions(rows, pids, titles)
 	return out
 }
 

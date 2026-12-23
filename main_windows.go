@@ -344,6 +344,10 @@ func main() {
 			default:
 				http.Error(w, "Busy", 409)
 			}
+		case "storage", "drives", "scan", "cancel":
+			storageAPI(w, r, op)
+		case "close-app":
+			requestClose(w, r)
 		case "memory-apps":
 			memoryHandler(w, r)
 		case "sessions":
