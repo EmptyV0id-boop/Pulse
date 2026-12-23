@@ -63,27 +63,11 @@ func processNames() map[uint32]string {
 	return out
 }
 func appUsage() M {
-	var q uintptr
-	out := M{}
-	rc, _, _ := pdh.NewProc("PdhOpenQueryW").Call(0, 0, uintptr(unsafe.Pointer(&q)))
-	if rc != 0 {
-		return out
-	}
-	defer pdh.NewProc("PdhCloseQuery").Call(q)
-	add := func(path string) uintptr {
-		var h uintptr
-		rc, _, _ := pdh.NewProc("PdhAddEnglishCounterW").Call(q, uintptr(unsafe.Pointer(wide(path))), 0, uintptr(unsafe.Pointer(&h)))
-		if rc != 0 {
-			return 0
-		}
-		return h
-	}
-	ram := add(`\Process(*)\Working Set - Private`)
-
-	if rc, _, _ := pdh.NewProc("PdhCollectQueryData").Call(q); rc != 0 {
-		return out
-	}
 	titles := map[string]string{}
+	pids := processNames()
+	out := M{}
+
+	ram, local, dedicated := appCounters()
 	if snapshot, ok := latest.Load().(M); ok {
 		if active, ok := snapshot["games"].(M); ok {
 			for key, value := range active {
@@ -98,10 +82,11 @@ func appUsage() M {
 			}
 		}
 	}
-	rows := rankMemory(memoryArray(ram), nil, titles)
+	rows := rankMemory(ram, nil, titles)
 	out["ram"] = rows
-	pids := processNames()
-	out["vram"], out["filtered"] = gpuApps(pids, titles)
+	result := gpuApps(pids, titles, local, dedicated)
+	out["vram"], out["filtered"] = result.rows, result.filtered
+	out["vramSource"], out["vramReason"] = result.source, result.reason
 	out["closable"] = windowActions(rows, pids, titles)
 	return out
 }
@@ -120,4 +105,30 @@ func memoryHandler(w http.ResponseWriter, r *http.Request) {
 	defer memoryLock.Unlock()
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(appUsage())
+}
+
+func appCounters() ([]memoryCounter, []memoryCounter, []memoryCounter) {
+	var q uintptr
+
+	rc, _, _ := pdh.NewProc("PdhOpenQueryW").Call(0, 0, uintptr(unsafe.Pointer(&q)))
+	if rc != 0 {
+		return nil, nil, nil
+	}
+	defer pdh.NewProc("PdhCloseQuery").Call(q)
+	add := func(path string) uintptr {
+		var h uintptr
+		rc, _, _ := pdh.NewProc("PdhAddEnglishCounterW").Call(q, uintptr(unsafe.Pointer(wide(path))), 0, uintptr(unsafe.Pointer(&h)))
+		if rc != 0 {
+			return 0
+		}
+		return h
+	}
+	ram := add(`\Process(*)\Working Set - Private`)
+
+	local := add(`\GPU Process Memory(*)\Local Usage`)
+	dedicated := add(`\GPU Process Memory(*)\Dedicated Usage`)
+	if rc, _, _ := pdh.NewProc("PdhCollectQueryData").Call(q); rc != 0 {
+		return nil, nil, nil
+	}
+	return memoryArray(ram), memoryArray(local), memoryArray(dedicated)
 }

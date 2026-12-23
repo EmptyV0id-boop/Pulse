@@ -86,7 +86,8 @@ grouped under one name. Bars compare apps to the largest entry.
 RAM uses private working sets. Close appears for eligible windows only.
 Save work before confirming. Pulse asks the app to close normally and
 checks captions locally to protect the dashboard. Some apps stay in the tray.
-VRAM estimates come from the matching GPU. Inconsistent readings are
+VRAM uses direct queries, then Windows local or dedicated estimates
+for the matching GPU. Estimates may overstate usage. Invalid readings are
 hidden. Shared allocations can overlap and some drivers lack readings.
 
 STORAGE MAP

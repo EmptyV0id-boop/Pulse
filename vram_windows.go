@@ -21,8 +21,11 @@ type adapterDesc struct {
 }
 type dxgiObject struct{ methods *[16]uintptr }
 
-func (o *dxgiObject) release() { syscall.SyscallN(o.methods[2], uintptr(unsafe.Pointer(o))) }
-func matchGPU(model string) (adapterDesc, bool) {
+func (o *dxgiObject) release()                  { syscall.SyscallN(o.methods[2], uintptr(unsafe.Pointer(o))) }
+func matchGPU(model string) (adapterDesc, bool) { return identifyGPU(model, 0) }
+func identifyGPU(model string, capacity int64) (adapterDesc, bool) {
+	var only adapterDesc
+	count := 0
 	var match adapterDesc
 	var factory *dxgiObject
 	iid := windows.GUID{Data1: 0x7b7166ec, Data2: 0x21c7, Data3: 0x44ae, Data4: [8]byte{0xb2, 0x1a, 0xc9, 0xae, 0x32, 0x1a, 0xe3, 0x69}}
@@ -44,12 +47,20 @@ func matchGPU(model string) (adapterDesc, bool) {
 		var d adapterDesc
 		hr, _, _ = syscall.SyscallN(adapter.methods[8], uintptr(unsafe.Pointer(adapter)), uintptr(unsafe.Pointer(&d)))
 		adapter.release()
+		if hr == 0 && d.Vendor == 0x10de {
+			count++
+			only = d
+		}
 		if hr == 0 && d.Vendor == 0x10de && strings.EqualFold(strings.TrimSpace(windows.UTF16ToString(d.Name[:])), strings.TrimSpace(model)) {
 			if match.Luid != 0 {
 				return adapterDesc{}, false
 			}
 			match = d
 		}
+	}
+	// Driver labels can differ. Require a unique NVIDIA adapter and matching memory.
+	if match.Luid == 0 && count == 1 && capacity > 0 && int64(only.Dedicated) >= capacity*95/100 && int64(only.Dedicated) <= capacity*105/100 {
+		match = only
 	}
 	return match, match.Luid != 0
 }
@@ -66,24 +77,29 @@ var openGPU = graphics.NewProc("D3DKMTOpenAdapterFromLuid")
 var closeGPU = graphics.NewProc("D3DKMTCloseAdapter")
 var queryGPU = graphics.NewProc("D3DKMTQueryVideoMemoryInfo")
 
-// Ask WDDM for current local usage once per process. Do not use the
-// accumulating GPU Process Memory / Dedicated Usage performance counter.
-func gpuApps(pids map[uint32]string, titles map[string]string) ([]appMemory, bool) {
-	reading, ok := lastGPU.Load().(reading)
-	if !ok || time.Since(reading.when) > 6*time.Second || openGPU.Find() != nil || closeGPU.Find() != nil || queryGPU.Find() != nil {
-		return nil, false
+func gpuApps(pids map[uint32]string, titles map[string]string, local, dedicated []memoryCounter) vramResult {
+	sample, ok := lastGPU.Load().(reading)
+	if !ok || time.Since(sample.when) > 6*time.Second {
+		return vramResult{reason: "Waiting for fresh NVIDIA memory totals."}
 	}
-	model, _ := reading.data["gpu"].(string)
-	total, _ := reading.data["total"].(float64)
-	used, _ := reading.data["vram"].(float64)
+	model, _ := sample.data["gpu"].(string)
+	total, _ := sample.data["total"].(float64)
+	used, _ := sample.data["vram"].(float64)
 	if model == "" || total <= 0 || used <= 0 || used > total {
-		return nil, false
+		return vramResult{reason: "NVIDIA has not reported usable VRAM totals yet."}
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	desc, matched := matchGPU(model)
+	desc, matched := identifyGPU(model, int64(total*1048576))
 	if !matched {
-		return nil, false
+		return vramResult{reason: "Pulse could not match the NVIDIA GPU to a Windows adapter."}
+	}
+	direct := directVRAM(desc, pids)
+	return selectVRAM(direct, local, dedicated, desc.Luid, pids, titles, int64(total*1048576), int64(used*1048576))
+}
+func directVRAM(desc adapterDesc, pids map[uint32]string) []memoryCounter {
+	if openGPU.Find() != nil || closeGPU.Find() != nil || queryGPU.Find() != nil {
+		return nil
 	}
 	open := struct {
 		Luid   uint64
@@ -91,7 +107,7 @@ func gpuApps(pids map[uint32]string, titles map[string]string) ([]appMemory, boo
 	}{Luid: desc.Luid}
 	status, _, _ := openGPU.Call(uintptr(unsafe.Pointer(&open)))
 	if status != 0 || open.Handle == 0 {
-		return nil, false
+		return nil
 	}
 	defer closeGPU.Call(uintptr(unsafe.Pointer(&open.Handle)))
 	var values []memoryCounter
@@ -110,5 +126,5 @@ func gpuApps(pids map[uint32]string, titles map[string]string) ([]appMemory, boo
 			values = append(values, memoryCounter{"pid_" + strconv.Itoa(int(pid)) + "_", int64(info.Usage)})
 		}
 	}
-	return plausibleVRAM(values, pids, titles, int64(total*1048576), int64(used*1048576))
+	return values
 }

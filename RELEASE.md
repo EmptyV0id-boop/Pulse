@@ -1,1 +1,1 @@
-Memory → Top apps → RAM can ask eligible apps to close after confirmation. VRAM now queries the dashboard GPU directly and hides inconsistent readings. Disk activity → Storage map adds a read-only drive scan, category tiles, ranked folders and copyable paths. No sensor service changes.
+VRAM now tries two adapter-specific Windows estimates when direct per-app readings are missing. Pulse labels the source, ignores duplicate process samples and hides groups above total GPU usage or capacity. If no rows qualify, the panel explains why. No sensor service changes.

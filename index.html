@@ -536,9 +536,10 @@ function drawApps(){
  li.append(label,value,meter)
  return li
  }))
- let note=gpu?'Estimated local memory on the dashboard GPU. Shared allocations can overlap.':'Private RAM in use. Shared memory and system caches are excluded.'
- if(!rows.length)note=paused?'Resume the dashboard to refresh this list.':!usageSnapshot?'':usageSnapshot.error?'Could not reach Pulse. Retrying automatically.':gpu?'No reliable per-app readings for this GPU. Check the total above.':'Windows has no per-app RAM readings available.'
- if(gpu&&usageSnapshot?.filtered)note+=' Inconsistent readings hidden.'
+ const source=usageSnapshot?.vramSource
+ let note=gpu?(source==='Direct'?'Direct GPU query.':source==='Local estimate'?'Windows local memory estimate.':'Windows dedicated memory estimate. Values can be overstated.')+' Shared allocations can overlap.':'Private RAM in use. Shared memory and system caches are excluded.'
+ if(!rows.length)note=paused?'Resume the dashboard to refresh this list.':!usageSnapshot?'':usageSnapshot.error?'Could not reach Pulse. Retrying automatically.':gpu?(usageSnapshot.vramReason||'Waiting for GPU process readings.'):'Windows has no per-app RAM readings available.'
+ if(gpu&&rows.length&&usageSnapshot?.filtered)note+=' Inconsistent readings hidden.'
  put('appHelp',note)
 }
 async function closeApp(name,action){
