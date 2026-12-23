@@ -79,6 +79,15 @@ at least 100 and 1,000 frames respectively. The graph samples once
 a second. On target is the share of valid visible samples meeting
 the selected target. The target does not change your monitor.
 
+MEMORY BY APP
+Choose Top apps on the Memory card, then RAM or VRAM. The list refreshes
+every three seconds while open and visible. The badge counts processes
+grouped under one name. Bars compare apps to the largest entry.
+RAM uses private working sets. Dedicated GPU memory covers all adapters
+Windows reports and may count shared allocations more than once.
+The rankings may differ from overall totals. Missing counters show
+Unavailable. Closing the dropdown stops the extra readings.
+
 GAME SESSIONS
 Open Sessions to review up to five recent foreground game processes.
 Switching away pauses sampling for that game. Display pause and lock

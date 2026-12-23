@@ -1,0 +1,16 @@
+package main
+
+import "testing"
+
+func TestLiveAppRAM(t *testing.T) {
+	data := appUsage()
+	rows, _ := data["ram"].([]appMemory)
+	if len(rows) == 0 || len(rows) > 8 {
+		t.Fatalf("Expected private working sets, got %d", len(rows))
+	}
+	for i, r := range rows {
+		if r.Bytes <= 0 || r.Name == "" || (i > 0 && r.Bytes > rows[i-1].Bytes) {
+			t.Fatal("invalid ranking")
+		}
+	}
+}

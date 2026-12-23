@@ -344,6 +344,8 @@ func main() {
 			default:
 				http.Error(w, "Busy", 409)
 			}
+		case "memory-apps":
+			memoryHandler(w, r)
 		case "sessions":
 			sessions.serve(w, r)
 		case "benchmark":

@@ -32,6 +32,27 @@
 #sessions .actions{margin-top:16px}#sessions .actions button{font-size:14px}#copySession{color:var(--a)}
 @media(max-width:700px){#sessionButton svg{display:none}#sessionButton{font-size:13px;padding:0 8px;height:36px}.tools .group{gap:5px}#sessions{padding:16px}#sessionNums b{font-size:16px}#sessionNums small{font-size:12px}}
 @media(max-width:420px){.tools{flex-wrap:wrap}.tools .group{flex-wrap:wrap}#sessionNums{grid-template-columns:1fr 1fr}}
+#memoryCard>.bar{margin-bottom:0}
+#appToggle{font-size:13px;height:32px;padding:0 11px;gap:7px;color:#cccddd}
+#appToggle[aria-expanded=true]{color:var(--a);border-color:color-mix(in srgb,var(--a) 40%,transparent)}
+#appToggle svg{width:15px;height:15px;transition:transform .15s}
+#appToggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#appPanel{border-top:1px solid var(--line);margin-top:22px;padding-top:16px;--usage:#73b4ff}
+#appPanel.vram{--usage:var(--a)}
+#appPanel .row{flex-wrap:wrap;gap:6px}
+#appMode{display:flex;gap:2px;padding:3px;background:#0c0d12;border:1px solid var(--line);border-radius:10px}
+#appMode button{font-size:13px;height:27px;border:0;background:none;color:var(--mut);border-radius:7px}
+#appMode button[aria-pressed=true]{background:#292b37;color:white}
+#appState,#appHelp{font-size:12px;color:var(--mut)}
+#appHelp{margin-top:12px}
+#appList{margin:8px 0 0;padding:0;list-style:none}
+#appList li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 14px;padding:8px 0;font-size:14px}
+#appList .appLabel{display:flex;align-items:center;gap:8px;min-width:0}
+#appList .appLabel span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#appList small{font-size:11px;color:var(--mut);background:#252632;padding:1px 6px;border-radius:5px}
+#appList .meter{grid-column:span 2;background:#252631;border-radius:5px;height:4px}
+#appList .meter i{display:block;background:var(--usage);height:100%;border-radius:inherit}
+@media(min-width:701px){#memoryCard.expanded{grid-row:span 3}}
 </style>
 <main>
 <header><div class=group><img id=logo src="brand.png" alt=""><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" data-i=settings></button></div></header>
@@ -42,7 +63,12 @@
 <div class="row foot"><span class=group><i data-i=screen></i>Target <b id=goal></b></span><span id=hit></span><span id=time></span></div></section>
 <div class=grid id=hardware></div>
 <div class=grid>
-<section><div class=group><i class=accent data-i=ram></i><h2>Memory</h2></div><div class="row line"><span>VRAM</span><b id=v></b></div><div class=bar><i id=vb></i></div><div class="row line"><span>System RAM</span><b id=m></b></div><div class=bar><i id=mb style="background:#67aaff"></i></div></section>
+<section id=memoryCard><div class=row><div class=group><i class=accent data-i=ram></i><h2>Memory</h2></div><button id=appToggle aria-expanded=false aria-controls=appPanel>Top apps<i data-i=down></i></button></div><div class="row line"><span>VRAM</span><b id=v></b></div><div class=bar><i id=vb></i></div><div class="row line"><span>System RAM</span><b id=m></b></div><div class=bar><i id=mb style="background:#67aaff"></i></div><div id=appPanel hidden>
+<div class=row><div id=appMode role=group aria-label="Rank apps by"><button id=appRAM aria-pressed=true>RAM</button><button id=appVRAM aria-pressed=false>VRAM</button></div><span id=appState role=status></span></div>
+<ol id=appList aria-label="Top apps"></ol>
+<p id=appHelp></p>
+</div>
+</section>
 <section><div class=row><div class=group><i style="color:#72e7cb" data-i=sl></i><h2>Streamlabs Desktop</h2></div><small id=slStatus>Offline</small></div><div class="row line"><span>Output FPS</span><b id=slFps>—</b></div><div class="row line"><span>Stream bitrate</span><b id=rate>—</b></div><div class="row line"><span>Skipped / dropped frames</span><b id=drop>—</b></div><p id=slHint></p></section>
 <section><div class=group><i class=accent data-i=wifi></i><h2>Network</h2></div><div class="stats foot" id=net></div></section>
 <section><div class=group><i class=accent data-i=disk></i><h2>Disk activity</h2></div><div class="stats foot" id=disk></div></section>
@@ -430,4 +456,61 @@ $('copySession').onclick=async()=>{
  setTimeout(()=>put('copySession','Copy summary'),1800)
 }
 setInterval(()=>{if($('sessions').open)loadSessions()},2000)
+let appMetric='ram',usageSnapshot=null,appsRequest=null
+function appBytes(n){return n>=2**30?fmt(n/2**30,' GiB',2):n<2**20?'<1 MiB':fmt(n/2**20,' MiB')}
+function drawApps(){
+ const gpu=appMetric==='vram',rows=usageSnapshot?.[appMetric]||[]
+ $('appPanel').className=gpu?'vram':''
+ $('appRAM').ariaPressed=String(!gpu)
+ $('appVRAM').ariaPressed=String(gpu)
+ put('appState',paused?'Paused':!usageSnapshot?'Reading…':usageSnapshot.error?'Retrying…':rows.length?'Top '+rows.length+' · 3s refresh':'Unavailable')
+ $('appList').replaceChildren(...rows.map(({Name,Bytes,Processes})=>{
+ const li=sessionNode('li'),label=sessionNode('div',undefined,'appLabel')
+ const name=sessionNode('span',Name)
+ name.title=Name
+ label.append(name)
+ if(Processes>1){
+ const count=sessionNode('small','×'+Processes)
+ count.title=Processes+' processes grouped'
+ label.append(count)
+ }
+ const meter=sessionNode('div',undefined,'meter'),fill=sessionNode('i')
+ fill.style.width=100*Bytes/rows[0].Bytes+'%'
+ meter.append(fill)
+ li.append(label,sessionNode('b',appBytes(Bytes)),meter)
+ return li
+ }))
+ let note=gpu?'Dedicated GPU memory across adapters. Shared allocations may count more than once.':'Private RAM in use. Shared memory and system caches are excluded.'
+ if(!rows.length)note=paused?'Resume the dashboard to refresh this list.':!usageSnapshot?'':usageSnapshot.error?'Could not reach Pulse. Retrying automatically.':gpu?'Windows has no per-app VRAM readings available. Try opening a game.':'Windows has no per-app RAM readings available.'
+ put('appHelp',note)
+}
+async function refreshApps(){
+ if($('appPanel').hidden||paused||appsRequest||document.hidden)return
+ const req=new AbortController()
+ appsRequest=req
+ const timer=setTimeout(()=>req.abort(),8000)
+ try{
+ const resp=await fetch('memory-apps',{headers:{'X-Pulse':'1'},signal:req.signal})
+ if(!resp.ok)throw Error()
+ const snapshot=await resp.json()
+ if(appsRequest===req&&!paused)usageSnapshot=snapshot
+ }catch{if(appsRequest===req&&!paused)usageSnapshot={error:true}}
+ finally{
+ clearTimeout(timer)
+ if(appsRequest===req){appsRequest=null;drawApps()}
+ }
+}
+$('appToggle').onclick=()=>{
+ const open=$('appPanel').hidden
+ $('appToggle').ariaExpanded=String(open)
+ $('appPanel').hidden=!open
+ $('memoryCard').classList.toggle('expanded',open)
+ usageSnapshot=null
+ if(!open){appsRequest?.abort();appsRequest=null;$('appList').replaceChildren();return}
+ drawApps();refreshApps()
+}
+$('appRAM').onclick=()=>{appMetric='ram';drawApps()}
+$('appVRAM').onclick=()=>{appMetric='vram';drawApps()}
+$('pause').addEventListener('click',()=>{if(!$('appPanel').hidden){drawApps();refreshApps()}})
+setInterval(refreshApps,3000)
 </script></html>

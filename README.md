@@ -25,6 +25,12 @@ The service runs as LocalSystem for hardware access and keeps sampling when Puls
 
 Use **Uninstall sensor service** in the same panel to stop and remove it for all users before deleting Pulse. Removal requires Windows approval and leaves PawnIO alone. In-app updates replace only the dashboard and its bundled setup. To replace an installed reader, uninstall and reinstall it from Settings. To keep using session mode, skip installation.
 
+## Memory by app
+
+Expand **Memory → Top apps** for up to eight apps ranked by private resident RAM or dedicated GPU memory. The list refreshes every three seconds while expanded and visible. Pause freezes the list. A badge such as ×4 means four processes are grouped. The longest bar is the largest app in the list. Pulse uses game labels when available, familiar app names and cleaned process names. Grouping is approximate, especially for shared launchers and Java.
+
+The RAM ranking excludes shared pages and system caches. VRAM covers all adapters Windows reports and can include the same shared allocation for more than one app. The totals above the list can therefore differ. Some drivers lack per-process readings. Pulse shows Unavailable when there are no usable readings. No extra permissions are requested. The list stays local and is excluded from reports and exports.
+
 ## Game sessions
 
 Open **Sessions** while playing or after closing a game. Pulse retains up to five recent foreground game processes in memory until you clear sessions or quit Pulse. Switching back to the same process resumes its report. Tracking uses the foreground process sampled each second, independently of the dashboard lock and pause controls. Like Auto, it may pick up other animated windows. No session log is written to disk.
