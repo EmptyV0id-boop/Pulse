@@ -143,6 +143,10 @@ func message(_ id, _ objc.SEL, _ id, msg id) {
 	}
 	req := text(send(msg, "body"))
 	switch req {
+	case "checkUpdate":
+		checkForUpdates()
+	case "installUpdate":
+		installUpdate()
 	case "choose":
 		choose()
 	case "stop":
@@ -153,6 +157,7 @@ func message(_ id, _ objc.SEL, _ id, msg id) {
 		b, _ := json.Marshal(apps())
 		evaluate("updateApps(" + string(b) + ")")
 	case "tick", "storage":
+		pollUpdates()
 		if req == "tick" && time.Since(lastTick) > 450*time.Millisecond {
 			lastTick = time.Now()
 			b, err := json.Marshal(sample())

@@ -11,18 +11,52 @@ main{max-width:1210px;margin:auto;padding:24px 28px}header,.row,button{display:f
 dialog{width:min(760px,95vw);max-height:92vh}dialog::backdrop{background:#000a}dialog[open]{animation:enter .2s}#map{height:225px;position:relative;margin:16px 0;overflow:hidden;border-radius:12px}#map button{position:absolute;overflow:hidden;border:2px solid #15161d;border-radius:10px;color:#101222;padding:0;align-items:flex-start;flex-direction:column;justify-content:center;gap:4px;white-space:nowrap;transition:left .45s,top .45s,width .45s,height .45s;animation:enter .35s}
 #map button>*{margin-left:12px}#map b{font-size:16px}#map button:hover,#map button.active{box-shadow:inset 0 0 0 2px white}#legend{display:flex;flex-wrap:wrap;gap:6px}#legend button{color:inherit;padding:5px 8px}#legend button.active{border-color:var(--a)}#legend i{height:9px;width:9px;border-radius:3px}#places{max-height:202px;overflow:auto}#places span{overflow-wrap:anywhere;font-size:13px;user-select:text}#places b{white-space:nowrap}#places .meter{height:3px;margin-top:2px}#where{overflow-wrap:anywhere}summary{cursor:pointer}button[hidden],[hidden]{display:none!important}
 @keyframes enter{from{opacity:0;transform:translateY(6px)}}@media(max-width:680px){.grid{grid-template-columns:1fr}main{padding:15px}.info small,header small{display:none}}@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.sensor{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;flex-wrap:wrap}
+.sensor b{font-size:15px;color:var(--c);margin-right:auto}
+#power .meter i{background:var(--m)}
+#power .rates,#fans .rates{margin-top:14px}
+#power .rates b,#fans .rates b{font-size:16px}
+#power small,#fans small{font-size:12px}
+#level{font-size:19px;color:var(--m)}
+#flow,#fanHint{display:block;margin-top:12px}
+#chargeState{color:var(--mut)}
+#fanRows{gap:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-top:12px}
+#fanRows b{display:block;margin-top:4px;font-size:19px}
+#fans h2,#power h2{white-space:nowrap}
+#lowPower{font-size:12px;color:var(--mut)}
+#updates{max-width:440px}
+#updates p{margin:14px 0}
+#updates button:disabled{opacity:.55}
+header button{white-space:nowrap}
+@media(max-width:465px){header{flex-wrap:wrap}main{padding:10px}section{padding:14px}}
 </style>
 <main>
-<header><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#b878ff"/><stop offset="1" stop-color="#3918cb"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="23" fill="url(#g)"/><path d="M14 53H30L41 23L56 78L68 39L75 53H86" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg><h1>Pulse</h1><small id="chip">Apple silicon</small><span class="push" id="live">Connecting…</span><button id="pause">Pause</button></header>
+<header><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#b878ff"/><stop offset="1" stop-color="#3918cb"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="23" fill="url(#g)"/><path d="M14 53H30L41 23L56 78L68 39L75 53H86" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg><h1>Pulse</h1><small id="chip">Apple silicon</small><span class="push" id="live">Connecting…</span><button id="version" title="Mac updates">Updates</button><button id="pause">Pause</button></header>
 <div class="row info"><small>In focus</small><b id="focus">—</b><small class="push">Thermal state</small><b id="thermal">—</b></div>
 <div class="grid" id="grid">
+<section id="power" style="--c:var(--m)">
+<div class="row"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="18" height="12" rx="3"/><path d="M23 10v4M6 10v4m4-4v4m4-4v4"/></svg><h2>Battery</h2><b class="push" id="level">—</b></div>
+<div class="meter"><i id="chargeBar"></i></div>
+<div class="row"><span id="chargeState">Reading battery…</span><b class="push" id="watts">—</b></div>
+<div class="rates"><div><small>Estimated health</small><b id="health">—</b></div><div><small>Cycles</small><b id="cycles">—</b></div></div>
+<small id="flow"></small></section>
+<section id="fans" style="--c:#79b6ff">
+<div class="row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M10 10Q3 0 13 2Q17 3 13 10M14 11Q26 8 20 17Q18 20 13 14M10 13Q7 25 3 16Q2 12 10 11"/></svg><h2>Cooling</h2><span class="push" id="lowPower"></span></div>
+<div id="fanRows"></div>
+<div class="rates"><div><small>Peak CPU</small><b id="cpuMax">—</b></div><div><small>Peak GPU</small><b id="gpuMax">—</b></div></div>
+<small id="fanHint">Checking fan sensors…</small></section>
 <section class="wide"><div class="row"><svg viewBox="0 0 24 24"><path d="M2 6h20v11H2zM6 10v3m4-3v3m4-3v3m4-3v3M5 17v3m5-3v3m5-3v3m4-3v3"/></svg><h2>Unified memory</h2><button class="push" id="topApps" aria-expanded="false">Top apps ⌄</button></div>
 <div class="row" style="margin-top:12px"><b id="ram">—</b><small id="compressed" class="push"></small></div><div class="meter"><i id="bar"></i></div>
 <div id="panel" inert><div><div id="apps"></div><p>Main app processes only. Helper memory is excluded.</p></div></div></section>
 <section style="--c:var(--m)"><div class="row"><svg viewBox="0 0 24 24"><path d="M2 8Q12 0 22 8M5 12Q12 6 19 12M8 16Q12 12 16 16M12 19v1"/></svg><h2>Network</h2></div><div class="rates"><div><small>Download</small><b id="down">—</b></div><div><small>Upload</small><b id="up">—</b></div></div></section>
 <section><div class="row"><svg viewBox="0 0 24 24"><path d="M2 13l4-8h12l4 8v6H2zM2 13h20M6 16h1m3 0h1"/></svg><h2>Disk activity</h2><button class="push" id="storage">Storage map</button></div><div class="rates"><div><small>Read</small><b id="read">—</b></div><div><small>Write</small><b id="write">—</b></div></div></section>
-</div><footer>Memory use is estimated. A dash means a reading isn’t available.</footer>
+</div><footer>Temperatures average available chip sensors. Battery power measures flow at the battery. Memory use is estimated. A dash means a reading isn’t available.</footer>
 </main>
+<dialog id="updates"><div class="row"><h2>Pulse for Mac</h2><button class="push" id="dismissUpdate">Done</button></div>
+<p>Apple silicon · 1.1.0 beta 1</p>
+<p id="notice" role="status">Check GitHub for a new Mac beta. You choose when to install.</p>
+<div class="row"><button id="checkUpdate">Check for updates</button><button id="installUpdate" hidden>Install and restart</button></div></dialog>
 <dialog id="sheet"><div class="row"><h2>Storage map</h2><button class="push" id="choose">Choose folder…</button><button id="stop" hidden>Stop</button><button id="done">Done</button></div><p id="where" style="margin:12px 0">Choose a folder to see how its space is divided.</p><p id="state"></p><div id="results" hidden><div id="map"></div><div id="legend"></div><div class="row" style="margin-top:20px"><h2 id="largest">Largest folders</h2><button class="push" id="all">All categories</button></div><div id="places"></div></div><p style="margin-top:13px">Read-only scan of logical sizes. Folder totals exclude subfolders. Links and inaccessible paths are skipped.</p></dialog>
 <script>
 const $=id=>document.getElementById(id),post=s=>window.webkit.messageHandlers.pulse.postMessage(s)
@@ -32,12 +66,45 @@ function bytes(n){if(n==null)return '—';let i=0;while(n>=1000&&i<4){n/=1000;i+
 const series={cpu:[],gpu:[]}
 for(const [id,color,path] of [['cpu','#ffaf73','M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3'],['gpu','#58dcc9','M2 5h20v14H2zM5 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0M13 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0']]){
 const box=node('section');box.style.setProperty('--c',color)
-box.innerHTML='<div class="row"><svg viewBox="0 0 24 24"><path d="'+path+'"/></svg><h2>'+id.toUpperCase()+'</h2></div><div class="row chart"><b class="usage" id="'+id+'">—</b><div class="plot"><svg viewBox="0 0 260 76" preserveAspectRatio="none"><polyline id="'+id+'Line" vector-effect="non-scaling-stroke"/></svg></div></div><small>60 samples · 0–100%</small>'
+box.innerHTML='<div class="row"><svg viewBox="0 0 24 24"><path d="'+path+'"/></svg><h2>'+id.toUpperCase()+'</h2></div><div class="row chart"><b class="usage" id="'+id+'">—</b><div class="plot"><svg viewBox="0 0 260 76" preserveAspectRatio="none"><polyline id="'+id+'Line" vector-effect="non-scaling-stroke"/></svg></div></div><div class="sensor"><b title="Mean of available chip sensors" id="'+id+'Temp">— °C</b><span>60 samples · 0–100%</span></div>'
 $('grid').prepend(box)}
 let paused=false,expanded=false,report,selected='',last=0
+const peaks={}
+const deg=n=>Number.isFinite(n)?Math.round(n)+' °C':'—'
+function sensors(e){
+ const b=e.battery||{}
+ put('level',b.level==null?'—':b.level+'%')
+ $('chargeBar').style.width=(b.level||0)+'%'
+ put('chargeState',b.state||'Battery unavailable')
+ put('watts',b.watts==null?'—':Math.abs(b.watts).toFixed(1)+' W'+(Math.abs(b.watts)<.05?'':b.watts>0?' in':' out'))
+ put('health',b.health==null?'—':b.health+'%')
+ put('cycles',b.cycles??'—')
+ put('flow',[b.full?b.full+' / '+b.design+' mAh':'',b.temp!=null?'Battery '+deg(b.temp):''].filter(Boolean).join(' · '))
+ put('lowPower',e.lowPower?'Low Power Mode':'')
+ for(const k of ['cpu','gpu']){
+ const v=e[k+'Temp'];put(k+'Temp',deg(v))
+ if(v!=null)peaks[k]=Math.max(peaks[k]||0,v)
+ put(k+'Max',deg(peaks[k]))
+ }
+ const fans=$('fanRows');fans.replaceChildren()
+ for(let i=0;i<(e.fanCount??2);i++){
+ const v=e['fan'+i];if(v==null&&e.fanCount==null)continue
+ const row=node('div');row.append(node('small','Fan '+(i+1)),node('b',v==null?'—':Math.round(v).toLocaleString()+' RPM'));fans.append(row)
+ }
+ put('fanHint',e.fanCount===0?'No fans reported':!fans.children.length?'Fan readings unavailable':'Peaks since launch · read-only')
+}
+$('version').onclick=()=>$('updates').showModal()
+$('dismissUpdate').onclick=()=>$('updates').close()
+$('checkUpdate').onclick=()=>post('checkUpdate')
+$('installUpdate').onclick=()=>post('installUpdate')
+function updateStatus(s){
+ put('notice',s.Message);$('checkUpdate').disabled=s.Busy
+ $('installUpdate').hidden=!s.Ready
+ put('version',s.Ready?'Update available':'Updates')
+}
 function update(s){
  if(paused)return
- put('live','●  Live');put('chip','Apple silicon  ·  '+s.cores+' CPU cores');put('focus',s.focus||'—');put('thermal',['Nominal','Fair','Serious','Critical'][s.thermal]||'—')
+ sensors(s.extra||{});put('live','●  Live');put('chip','Apple silicon  ·  '+s.cores+' CPU cores');put('focus',s.focus||'—');put('thermal',['Nominal','Fair','Serious','Critical'][s.thermal]||'—')
  for(const id of Object.keys(series)){
  const v=s[id],a=series[id];put(id,v==null?'—':Math.round(v)+'%')
  if(v==null)a.length=0;else a.push(v)

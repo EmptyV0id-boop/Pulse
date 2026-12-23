@@ -39,6 +39,7 @@ func setup() {
 	}
 	host = self()
 	io := load("IOKit")
+	setupSMC(lib, io)
 	for name, f := range map[string]any{"IOServiceMatching": &match, "IOServiceGetMatchingServices": &services, "IOIteratorNext": &next, "IOObjectRelease": &release, "IORegistryEntryCreateCFProperty": &property} {
 		purego.RegisterLibFunc(f, io, name)
 	}
@@ -109,6 +110,7 @@ func sample() map[string]any {
 	before = now
 	info := send(class("NSProcessInfo"), "processInfo")
 	out := map[string]any{"total": uint64(send(info, "physicalMemory")), "cores": int(send(info, "activeProcessorCount")), "thermal": int(send(info, "thermalState"))}
+	out["extra"] = extras()
 	front := send(send(class("NSWorkspace"), "sharedWorkspace"), "frontmostApplication")
 	out["focus"] = text(send(front, "localizedName"))
 	var t [4]uint32
