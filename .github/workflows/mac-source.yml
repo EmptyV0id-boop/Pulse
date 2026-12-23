@@ -1,0 +1,31 @@
+name: Verify and package Mac source
+on:
+  push:
+    branches: [main]
+    paths: ['Build Pulse.command', '.github/workflows/mac-source.yml']
+permissions:
+  contents: write
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Parse Swift sources and check scripts
+        run: |
+          swiftc -frontend -parse mac/Monitor.swift mac/Storage.swift mac/StorageMap.swift mac/Pulse.swift
+          swiftc -frontend -parse mac/Tests.swift
+          swiftc -frontend -parse mac/Icon.swift
+          bash -n 'Build Pulse.command'
+          bash -n mac/build.sh
+          mkdir Pulse-Mac
+          cp -R mac 'Build Pulse.command' Pulse-Mac/
+          chmod +x 'Pulse-Mac/Build Pulse.command'
+          zip -qr Pulse-Mac-Source.zip Pulse-Mac
+          unzip -t Pulse-Mac-Source.zip
+      - name: Publish Mac source package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create mac-source-v1.0.0-beta.2 Pulse-Mac-Source.zip --target "$GITHUB_SHA" --prerelease --title "Pulse for Mac · Build from source" --notes "Requires macOS 14+ and Apple developer tools. Extract Pulse-Mac-Source.zip, review the scripts and run Build Pulse.command. The script runs local tests, builds Pulse and reveals the app in Finder. Drag it to Applications. This is source code, not a precompiled app."

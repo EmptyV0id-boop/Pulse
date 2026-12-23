@@ -4,7 +4,13 @@ A portable Windows x64 gaming dashboard with live frame graphs, hardware reading
 
 [Download the latest Windows ZIP](https://github.com/EmptyV0id-boop/Pulse/releases/latest/download/Pulse-Windows-x64.zip) · [All releases](https://github.com/EmptyV0id-boop/Pulse/releases) · [Setup guide](START-HERE.txt)
 
-## Getting started
+## Mac beta
+
+[Mac source and features](mac/README.md) · [Mac build status](https://github.com/EmptyV0id-boop/Pulse/actions/workflows/mac.yml)
+
+To build locally on macOS 14+ with Apple developer tools, run `bash "Build Pulse.command"` from this directory. The script tests the hardware reader, builds a universal application and reveals it in Finder. Drag Pulse.app into Applications.
+
+## Getting started on Windows
 
 Extract the ZIP to a writable folder and open Pulse.exe. Pulse launches a local dashboard in Edge or your default browser. The app is unsigned. Review the source or build locally if you prefer. Keep Windows security features enabled.
 
