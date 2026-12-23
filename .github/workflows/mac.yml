@@ -8,7 +8,7 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,6 +32,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view mac-v1.0.0-beta.1 >/dev/null 2>&1; then
-            gh release create mac-v1.0.0-beta.1 mac/Pulse-Mac-arm64.zip mac/SHA256.txt --target "$GITHUB_SHA" --prerelease --title "Pulse for Mac 1.0 beta 1" --notes-file mac/README.md
+          if ! gh release view mac-v1.0.0-beta.2 >/dev/null 2>&1; then
+            gh release create mac-v1.0.0-beta.2 mac/Pulse-Mac-Universal.zip mac/SHA256.txt --target "$GITHUB_SHA" --prerelease --title "Pulse for Mac 1.0 beta 2" --notes-file mac/README.md
           fi

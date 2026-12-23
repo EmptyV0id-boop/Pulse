@@ -58,7 +58,7 @@ final class Monitor: ObservableObject {
     @Published var state = MonitorState()
     @Published var paused = false
     @Published var expanded = false
-    let chip = MTLCreateSystemDefaultDevice()?.name ?? "Apple silicon"
+    let chip = MTLCreateSystemDefaultDevice()?.name ?? "Mac"
     let total = ProcessInfo.processInfo.physicalMemory
     private var sampling = false
     private var lastApps = -10.0
