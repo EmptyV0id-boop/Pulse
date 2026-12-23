@@ -6,10 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency: pulse-mac
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,3 +18,10 @@ jobs:
         run: |
           clang -Wall -fobjc-arc -framework Foundation -framework IOKit -DPULSE_TEST Reader.m -o test
           ./test
+      - name: Test monitoring and storage map
+        working-directory: mac
+        run: |
+          export MACOSX_DEPLOYMENT_TARGET=14.0
+          clang -fobjc-arc -c Reader.m -o Reader.o
+          swiftc -swift-version 5 -import-objc-header Reader.h Monitor.swift Storage.swift Tests.swift Reader.o -framework IOKit -o checks
+          ./checks
