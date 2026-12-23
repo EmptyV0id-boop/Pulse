@@ -1,0 +1,21 @@
+name: Pulse for Mac
+on:
+  push:
+    branches: [main]
+    paths: ['mac/**', '.github/workflows/mac.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: pulse-mac
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test hardware reader
+        working-directory: mac
+        run: |
+          clang -Wall -fobjc-arc -framework Foundation -framework IOKit -DPULSE_TEST Reader.m -o test
+          ./test
