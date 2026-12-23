@@ -184,10 +184,13 @@ func frames(now time.Time) M {
 func gpu(line string) M {
 	row, e := csv.NewReader(strings.NewReader(line)).Read()
 	m := M{}
-	if e != nil || len(row) != 7 {
+	if e != nil || (len(row) != 7 && len(row) != 8) {
 		return m
 	}
 	m["gpu"] = row[0]
+	if len(row) == 8 {
+		m["pci"] = strings.TrimSpace(row[7])
+	}
 	for i, key := range []string{"load", "gt", "watts", "clock", "vram", "total"} {
 		x, e := strconv.ParseFloat(strings.TrimSpace(row[i+1]), 64)
 		if e == nil && x >= 0 && !math.IsInf(x, 0) {

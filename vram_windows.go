@@ -34,24 +34,24 @@ func identifyGPU(model string, capacity int64) (adapterDesc, bool) {
 		return match, false
 	}
 	hr, _, _ := create.Call(uintptr(unsafe.Pointer(&iid)), uintptr(unsafe.Pointer(&factory)))
-	if hr != 0 || factory == nil {
+	if uint32(hr) != 0 || factory == nil {
 		return match, false
 	}
 	defer factory.release()
 	for i := uintptr(0); i < 64; i++ {
 		var adapter *dxgiObject
 		hr, _, _ = syscall.SyscallN(factory.methods[7], uintptr(unsafe.Pointer(factory)), i, uintptr(unsafe.Pointer(&adapter)))
-		if hr != 0 || adapter == nil {
+		if uint32(hr) != 0 || adapter == nil {
 			break
 		}
 		var d adapterDesc
 		hr, _, _ = syscall.SyscallN(adapter.methods[8], uintptr(unsafe.Pointer(adapter)), uintptr(unsafe.Pointer(&d)))
 		adapter.release()
-		if hr == 0 && d.Vendor == 0x10de {
+		if uint32(hr) == 0 && d.Vendor == 0x10de {
 			count++
 			only = d
 		}
-		if hr == 0 && d.Vendor == 0x10de && strings.EqualFold(strings.TrimSpace(windows.UTF16ToString(d.Name[:])), strings.TrimSpace(model)) {
+		if uint32(hr) == 0 && d.Vendor == 0x10de && strings.EqualFold(strings.TrimSpace(windows.UTF16ToString(d.Name[:])), strings.TrimSpace(model)) {
 			if match.Luid != 0 {
 				return adapterDesc{}, false
 			}
@@ -90,9 +90,14 @@ func gpuApps(pids map[uint32]string, titles map[string]string, local, dedicated 
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	desc, matched := identifyGPU(model, int64(total*1048576))
-	if !matched {
-		return vramResult{reason: "Pulse could not match the NVIDIA GPU to a Windows adapter."}
+	pci, _ := sample.data["pci"].(string)
+	devices := windowsDevices()
+	desc := adapterDesc{Luid: pciMatch(pci, devices)}
+	if desc.Luid == 0 {
+		desc, _ = identifyGPU(model, int64(total*1048576))
+	}
+	if desc.Luid == 0 {
+		return vramResult{reason: "No unique GPU match. Windows adapters " + strconv.Itoa(len(devices)) + " · PCI address available " + strconv.FormatBool(parsePCI(pci) != (pciAddress{})) + " · process samples " + strconv.Itoa(len(local)+len(dedicated))}
 	}
 	direct := directVRAM(desc, pids)
 	return selectVRAM(direct, local, dedicated, desc.Luid, pids, titles, int64(total*1048576), int64(used*1048576))
@@ -106,7 +111,7 @@ func directVRAM(desc adapterDesc, pids map[uint32]string) []memoryCounter {
 		Handle uint32
 	}{Luid: desc.Luid}
 	status, _, _ := openGPU.Call(uintptr(unsafe.Pointer(&open)))
-	if status != 0 || open.Handle == 0 {
+	if uint32(status) != 0 || open.Handle == 0 {
 		return nil
 	}
 	defer closeGPU.Call(uintptr(unsafe.Pointer(&open.Handle)))
@@ -122,7 +127,7 @@ func directVRAM(desc adapterDesc, pids map[uint32]string) []memoryCounter {
 		info := videoInfo{Adapter: open.Handle, Process: h}
 		status, _, _ = queryGPU.Call(uintptr(unsafe.Pointer(&info)))
 		windows.CloseHandle(h)
-		if status == 0 && info.Usage > 0 && info.Usage < 1<<60 {
+		if uint32(status) == 0 && info.Usage > 0 && info.Usage < 1<<60 {
 			values = append(values, memoryCounter{"pid_" + strconv.Itoa(int(pid)) + "_", int64(info.Usage)})
 		}
 	}

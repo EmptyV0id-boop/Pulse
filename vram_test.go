@@ -29,3 +29,25 @@ func TestVRAMSources(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestHardwareMatch(t *testing.T) {
+	g := gpu("NVIDIA GeForce RTX 5080, 42, 55, 100, 2450, 4800, 16384, 00000000:0A:00.0")
+	addr := g["pci"].(string)
+	devices := []gpuIdentity{{1, 0x1002, pciAddress{2, 0, 0}}, {0x100001234, 0x10de, pciAddress{10, 0, 0}}}
+	if g["total"] != float64(16384) || pciMatch(addr, devices) != 0x100001234 {
+		t.Fatal(g)
+	}
+	for _, s := range []string{"", "N/A", "0000:00:00.0", "0000:02:00.0", "0001:0a:00.0", "0000:0a:00.1", "0000:0a:20.0"} {
+		if pciMatch(s, devices) != 0 {
+			t.Fatal(s)
+		}
+	}
+	if pciMatch(addr, append(devices, gpuIdentity{4, 0x10de, pciAddress{10, 0, 0}})) != 0 {
+		t.Fatal("ambiguous adapter")
+	}
+	rows := []memoryCounter{{"pid_1_luid_0x0_0x1_phys_0", 500 << 20}, {"pid_2_luid_0x1_0x1234_phys_0", 200 << 20}}
+	v := selectVRAM(nil, nil, rows, pciMatch(addr, devices), map[uint32]string{1: "chrome.exe", 2: "Discord.exe"}, nil, 16384<<20, 4800<<20)
+	if len(v.rows) != 1 || v.rows[0].Bytes != 200<<20 {
+		t.Fatal(v)
+	}
+}

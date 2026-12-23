@@ -1,1 +1,1 @@
-VRAM now tries two adapter-specific Windows estimates when direct per-app readings are missing. Pulse labels the source, ignores duplicate process samples and hides groups above total GPU usage or capacity. If no rows qualify, the panel explains why. No sensor service changes.
+Pulse now checks the NVIDIA PCI address directly against Windows graphics devices before trying DXGI. This gives per-app VRAM an independent way to find the right GPU on multi-adapter PCs. Existing memory checks stay in place. No sensor reinstall required.

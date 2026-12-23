@@ -50,3 +50,10 @@ func TestCloseRestrictions(t *testing.T) {
 		t.Fatal("unexpected GPU match")
 	}
 }
+
+func TestAdapterEnumeration(t *testing.T) {
+	if unsafe.Sizeof(kmtAdapter{}) != 20 || unsafe.Sizeof(kmtList{}) != 16 || unsafe.Sizeof(kmtRequest{}) != 24 || unsafe.Sizeof(pciAddress{}) != 12 {
+		t.Fatal("unexpected adapter ABI")
+	}
+	t.Log("Windows adapter count", len(windowsDevices()))
+}

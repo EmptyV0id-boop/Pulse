@@ -76,3 +76,45 @@ func selectVRAM(direct, local, dedicated []memoryCounter, luid uint64, pids map[
 	}
 	return result
 }
+
+type pciAddress struct{ Bus, Device, Function uint32 }
+type gpuIdentity struct {
+	luid    uint64
+	vendor  uint32
+	address pciAddress
+}
+
+var pciFormat = regexp.MustCompile(`(?i)^0{4,8}:([a-f0-9]{2}):([a-f0-9]{2})\.([0-7])$`)
+
+func parsePCI(s string) pciAddress {
+	parts := pciFormat.FindStringSubmatch(s)
+	if parts == nil {
+		return pciAddress{}
+	}
+	bus, _ := strconv.ParseUint(parts[1], 16, 8)
+	dev, err := strconv.ParseUint(parts[2], 16, 5)
+	if err != nil {
+		return pciAddress{}
+	}
+	return pciAddress{uint32(bus), uint32(dev), uint32(parts[3][0] - '0')}
+}
+
+// Windows does not return a PCI domain. Match only a unique address,
+// rejecting known non-NVIDIA devices and zero-filled driver responses.
+func pciMatch(s string, devices []gpuIdentity) uint64 {
+	target := parsePCI(s)
+	if target == (pciAddress{}) {
+		return 0
+	}
+	var result uint64
+	for _, d := range devices {
+		if d.luid == 0 || d.address != target || (d.vendor != 0 && d.vendor != 0x10de) {
+			continue
+		}
+		if result != 0 && result != d.luid {
+			return 0
+		}
+		result = d.luid
+	}
+	return result
+}

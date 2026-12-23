@@ -110,7 +110,7 @@ func nvidia(ctx context.Context) {
 		return
 	}
 	for ctx.Err() == nil {
-		c := hidden(ctx, path, "--query-gpu=name,utilization.gpu,temperature.gpu,power.draw,clocks.current.graphics,memory.used,memory.total", "--format=csv,noheader,nounits", "-i", "0", "-l", "1")
+		c := hidden(ctx, path, "--query-gpu=name,utilization.gpu,temperature.gpu,power.draw,clocks.current.graphics,memory.used,memory.total,pci.bus_id", "--format=csv,noheader,nounits", "-i", "0", "-l", "1")
 		pipe, e := c.StdoutPipe()
 		if e != nil || c.Start() != nil {
 			return
@@ -247,6 +247,9 @@ func monitor() {
 		for _, src := range []*atomic.Value{&lastGPU, &extra} {
 			if v, ok := src.Load().(reading); ok && time.Since(v.when) < 7*time.Second {
 				for k, x := range v.data {
+					if k == "pci" {
+						continue
+					}
 					m[k] = x
 				}
 			}
