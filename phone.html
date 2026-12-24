@@ -93,7 +93,7 @@ article h2:after{content:"";display:inline-block;width:.39em;height:.39em;transf
 article .expand{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;border-radius:inherit;z-index:2}
 .expand:focus-visible{outline:2px solid var(--c);outline-offset:-3px}
 .expand:active{background:#ffffff09}
-#sheet{width:min(490px,calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-width:none;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:0;border:1px solid #353544;border-radius:22px;background:#14151e;color:inherit;overscroll-behavior:contain;box-shadow:0 20px 70px #0009}
+#sheet{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);margin:auto;width:min(490px,calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-width:none;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:0;border:1px solid #353544;border-radius:22px;background:#14151e;color:inherit;overscroll-behavior:contain;box-shadow:0 20px 70px #0009}
 #sheet::backdrop{background:#04050bb8;backdrop-filter:blur(5px)}
 @media(prefers-reduced-motion:no-preference){
  #sheet[open]{animation:reveal .22s ease-out}
@@ -145,6 +145,35 @@ img.appGlyph{background:none;object-fit:contain}
  #metrics button,.tabs button{transition:transform .14s ease-out,background .14s}
  #metrics button:active,.tabs button:active{transform:scale(.95)}
 }
+#sheetTitle{min-width:0;overflow-wrap:anywhere}
+#done{flex:none}
+#storage small{display:block;margin-top:7px}
+#drive{min-width:0;flex:1;font-weight:600;font-family:inherit;font-size:16px;color:inherit;border:1px solid #363746;background:#1b1c25;border-radius:10px;padding:10px}
+#driveAction{background:#f2adce;color:#1b131c;min-height:42px}
+#driveAction:disabled{opacity:.55}
+#segments{height:15px;display:flex;gap:2px;border-radius:5px;overflow:hidden}
+#categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:7px;margin:12px 0 20px}
+#categories button{text-align:left;min-height:52px;padding:9px 10px;border-left:4px solid var(--cat);overflow-wrap:anywhere}
+#categories button[aria-pressed=true]{border-color:var(--cat)}
+#categories b{display:block;margin-top:3px;color:var(--cat)}
+#folderList{padding:0;list-style:none;margin-bottom:0}
+#folderList li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #ffffff12;font-size:13px}
+#folderList span{overflow-wrap:anywhere;color:#dbdbe6}
+#folderList b{white-space:nowrap}
+@media(max-width:380px){
+ #sheetBody,#sheetHead{padding-inline:12px}
+ #metrics button{padding:9px 7px;font-size:12px}
+ #metrics b{font-size:15px}
+ #threads{grid-template-columns:repeat(3,1fr)}
+}
+/* Keep scan controls in place as categories arrive. */
+#sheet.scanningView{height:680px}
+@media(max-height:550px) and (max-width:400px){
+ #trend{height:44px;margin-block:6px}
+ #metrics{gap:5px;margin-top:7px}
+ #metrics button{padding-block:7px}
+ #hint:empty{display:none}
+}
 </style>
 <header><span class="brand"><img src="/icon.png" alt="">Pulse</span><span id="state" role="status">Connecting</span><button id="awake" hidden aria-pressed="false">Keep awake</button></header>
 <form id="pair" hidden>
@@ -165,6 +194,17 @@ img.appGlyph{background:none;object-fit:contain}
  <div id="sheetHead"><strong id="sheetTitle"></strong><button id="done" autofocus>Done</button></div>
  <div id="sheetBody">
   <div class="tabs" id="tabs"><button data-tab="ram">RAM</button><button data-tab="vram">VRAM</button><button data-tab="usage">Details</button></div>
+  <div class="tabs" id="diskTabs" hidden><button data-tab="usage">Activity</button><button data-tab="storage">Storage map</button></div>
+  <div id="storage" hidden>
+   <div class="split"><select id="drive" aria-label="PC drive"></select><button id="driveAction" disabled>Scan drive</button></div>
+   <small id="spaceLeft"></small><p role="status" id="scanInfo"></p>
+   <div id="mapResult" hidden>
+    <div id="segments" aria-hidden="true"></div>
+    <div id="categories"></div>
+    <div class="split"><strong id="folderTitle"></strong><button id="clearFilter">Show all</button></div>
+    <small id="folderNote"></small><ol id="folderList"></ol>
+   </div>
+  </div>
   <div id="topApps">
    <div class="split"><strong id="capacity"></strong><small>Top 8 · 3s refresh</small></div>
    <ol id="ranking"></ol><small id="appNote"></small>
@@ -303,7 +343,7 @@ function showApps(){
  'Private RAM only. Shared memory and system caches are excluded.')
 }
 function showDetails(){
- if(!sheet.open)return
+ if(!sheet.open||tab==='storage')return
  const p=points.at(-1)
  if(!p)return
  if(!$('topApps').hidden){
@@ -319,7 +359,7 @@ function showDetails(){
  })
  const [key,label,unit,d]=defs[selected],values=points.map(x=>x[key]).filter(ok)
  const measure=v=>fmt(v,unit?' '+unit:'',d)
- put('metricName',label);put('samples',values.length?values.length+' samples':'No data')
+ put('metricName',label);put('samples',values.length?values.length+(values.length===1?' sample':' samples'):'No data')
  put('average','Avg  '+measure(values.length?values.reduce((a,b)=>a+b,0)/values.length:undefined))
  put('peak','Peak  '+measure(values.length?Math.max(...values):undefined))
  chart('trend',key,tone,unit==='%'?100:0)
@@ -330,17 +370,118 @@ function showDetails(){
   el.style.background='rgba(255,160,78,'+(.07+(v||0)/230)+')';return el
  }))
 }
+const storageColors={'Games':'#aa92ff','Video':'#59dac3','Windows':'#80afff','Apps':'#ffad76','Archives':'#ef91c3','Images':'#e6d57e','Documents':'#9ae2a5','Audio':'#85d9ff','Cache & temp':'#ef8888','Other':'#9ca4ba'}
+const sizeText=n=>n>=2**40?fmt(n/2**40,' TiB',2):n>=2**30?fmt(n/2**30,' GiB',2):n>=2**20?fmt(n/2**20,' MiB',1):n>=1024?fmt(n/1024,' KiB',1):fmt(n,' B')
+let disks=[],report=null,filterKind='',diskJob,diskTimer
+const seeingDisk=()=>sheet.open&&current==='diskCard'&&tab==='storage'&&!document.hidden
+function stopDisk(){
+ clearTimeout(diskTimer);diskJob?.abort();diskJob=null
+}
+function paintDisk(){
+ const selector=$('drive'),drive=disks.find(d=>d.Root===selector.value)
+ const locked=report?.Busy||report?.Running
+ selector.disabled=!!locked||!drive
+ $('driveAction').disabled=!!report?.Busy||(!drive&&!report?.Running)
+ put('driveAction',report?.Running?'Cancel scan':'Scan drive')
+ put('spaceLeft',drive?sizeText(drive.Free)+' free of '+sizeText(drive.Total):'No local drives available')
+ const data=report?.Drive===selector.value?report:null
+ $('mapResult').hidden=!data
+ if(!data){
+  put('scanInfo',report?.Busy?'Another scan is running on the PC.':"Read-only scan. Shows categories and folder paths on this phone. No file contents are transferred.")
+  return
+ }
+ put('scanInfo',(data.Running?'Scanning…':data.Canceled?'Stopped · partial results':'Scan complete')+' · '+data.Count.toLocaleString()+' files · '+sizeText(data.Bytes)+' indexed'+(data.Skipped?' · '+data.Skipped.toLocaleString()+' skipped':''))
+ const cats=Object.entries(data.Categories||{}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1])
+ $('segments').replaceChildren(...cats.map(([kind,n])=>{
+  const bar=document.createElement('i')
+  bar.style.background=storageColors[kind]||'#9ca4ba';bar.style.flex=String(n/data.Bytes*100)
+  return bar
+ }))
+ $('categories').replaceChildren(...cats.map(([kind,n])=>{
+  const b=document.createElement('button'),value=document.createElement('b')
+  b.style.setProperty('--cat',storageColors[kind]||'#9ca4ba')
+  b.setAttribute('aria-pressed',kind===filterKind)
+  value.textContent=sizeText(n);b.append(kind,value)
+  b.onclick=()=>{filterKind=filterKind===kind?'':kind;paintDisk()}
+  return b
+ }))
+ put('folderTitle',filterKind||'Largest folders')
+ $('clearFilter').hidden=!filterKind
+ const rows=data.Folders?.[filterKind||'Root']||[]
+ $('folderList').replaceChildren(...rows.map(row=>{
+  const line=document.createElement('li'),value=document.createElement('b'),name=document.createElement('span')
+  name.textContent=row.Path;value.textContent=sizeText(row.Size)
+  line.append(name,value);return line
+ }))
+ put('folderNote',!rows.length?(data.Running?'Calculating sizes…':'No folder data available.'):filterKind?'Files directly in each folder.':'Top-level folders including subfolders. Tap a category to filter.')
+}
+$('drive').onchange=()=>{filterKind='';paintDisk()}
+$('clearFilter').onclick=()=>{filterKind='';paintDisk()}
+async function refreshDisk(action=''){
+ stopDisk()
+ if(!seeingDisk())return
+ const task=diskJob=new AbortController(),deadline=setTimeout(()=>task.abort(),10000)
+ async function call(op,body){
+  const r=await fetch('/disk/'+op,{method:body?'POST':'GET',cache:'no-store',headers:{'X-Pulse':'1'},body:body?JSON.stringify(body):undefined,signal:task.signal})
+  if(!r.ok&&r.status!==409)throw Error()
+  if(r.status===200)return r.json()
+ }
+ let retry=false
+ try{
+  if(action){
+   $('driveAction').disabled=$('drive').disabled=true
+   put('scanInfo',action==='scan'?'Starting scan…':'Stopping scan…')
+   await call(action,{Drive:$('drive').value})
+  }
+  const next=await call('storage')
+  const reload=!disks.length||action||!report||report?.Running&&!next?.Running||report?.Busy&&!next?.Busy
+  const available=reload?await call('drives'):disks
+  if(task!==diskJob||!seeingDisk())return
+  const selector=$('drive')
+  if(reload){
+   const prior=selector.value
+   disks=available
+   selector.replaceChildren(...disks.map(d=>new Option(d.Root,d.Root)))
+   if(disks.some(d=>d.Root===prior))selector.value=prior
+  }
+  if(next?.Drive&&(next.Running||!report||report.Drive!==next.Drive)&&disks.some(d=>d.Root===next.Drive))selector.value=next.Drive
+  report=next;paintDisk()
+ }catch{
+  if(task!==diskJob)return
+  retry=true;disks=[]
+  $('driveAction').disabled=true
+  put('scanInfo','Could not check the scan. Retrying…')
+ }finally{
+  clearTimeout(deadline)
+  if(task===diskJob){
+   diskJob=null
+   if(seeingDisk()&&(retry||report?.Running||report?.Busy))diskTimer=setTimeout(()=>refreshDisk(),retry?3500:1300)
+  }
+ }
+}
+$('driveAction').onclick=()=>{filterKind='';refreshDisk(report?.Running?'cancel':'scan')}
+function openDisk(){
+ disks=[];report=null;filterKind=''
+ $('drive').replaceChildren()
+ $('drive').disabled=$('driveAction').disabled=$('mapResult').hidden=true
+ put('spaceLeft','');put('scanInfo','Checking local drives…')
+ refreshDisk()
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDisk();else if(seeingDisk())openDisk()})
 function switchTab(next){
  tab=next
- const apps=tab!=='usage'
- $('topApps').hidden=!apps;$('history').hidden=apps
+ const apps=tab==='ram'||tab==='vram'
+ $('topApps').hidden=!apps;$('history').hidden=tab!=='usage'
+ sheet.classList.toggle('scanningView',tab==='storage')
+ $('storage').hidden=tab!=='storage'
+ if(tab==='storage')openDisk();else stopDisk()
  sheet.style.setProperty('--tone',apps&&tab==='ram'?'#79baff':panels[current][1])
- for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.tab===tab)
+ for(const b of document.querySelectorAll('#sheet [data-tab]'))b.setAttribute('aria-pressed',b.dataset.tab===tab)
  sheet.scrollTop=0
  if(apps){showApps();if(!usage&&!request){clearTimeout(refresh);loadApps()}}else stopApps()
  showDetails()
 }
-for(const b of $('tabs').children)b.onclick=()=>switchTab(b.dataset.tab)
+for(const b of document.querySelectorAll('#sheet [data-tab]'))b.onclick=()=>switchTab(b.dataset.tab)
 let opening=false
 const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)')
 for(const [id,[title,,defs]] of Object.entries(panels)){
@@ -366,6 +507,7 @@ for(const [id,[title,,defs]] of Object.entries(panels)){
   current=id;selected=0
   put('sheetTitle',id==='memCard'?'Memory · Top apps':title)
   $('tabs').hidden=id!=='memCard'
+  $('diskTabs').hidden=id!=='diskCard'
   $('metrics').replaceChildren(...defs.map(([,label],i)=>{
    const btn=document.createElement('button');btn.append(label,document.createElement('b'))
    btn.onclick=()=>{selected=i;showDetails()}
@@ -376,7 +518,7 @@ for(const [id,[title,,defs]] of Object.entries(panels)){
 }
 $('done').onclick=()=>sheet.close()
 sheet.onclick=e=>{if(e.target===sheet)sheet.close()}
-sheet.onclose=()=>{if(!sheet.open)stopApps()}
+sheet.onclose=()=>{if(!sheet.open){stopApps();stopDisk();report=null;$('folderList').replaceChildren()}}
 window.addEventListener('resize',showDetails)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopApps();else if(wantsApps()){showApps();loadApps()}})
 function render(p){

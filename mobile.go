@@ -43,6 +43,7 @@ type phoneHub struct {
 	workers          sync.WaitGroup
 	launch           func(context.Context)
 	artwork          http.HandlerFunc
+	disk             func(http.ResponseWriter, *http.Request, string, string)
 	sample, apps     func() M
 	icon, touch, app []byte
 }
@@ -213,6 +214,20 @@ func (p *phoneHub) desktop(w http.ResponseWriter, r *http.Request) {
 const phoneCookie = "__Host-PulseMobile"
 
 func phoneDigest(s string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(s))) }
+func (p *phoneHub) session(r *http.Request) string {
+	c, err := r.Cookie(phoneCookie)
+	if err != nil {
+		return ""
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if !p.enabled || p.hash == "" || subtle.ConstantTimeCompare([]byte(phoneDigest(c.Value)), []byte(p.hash)) != 1 {
+		return ""
+	}
+	p.connected = time.Now()
+	return p.hash
+}
+
 func (p *phoneHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -224,6 +239,35 @@ func (p *phoneHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	p.mu.Unlock()
 	if !active {
 		http.Error(w, "Offline", 503)
+		return
+	}
+	if strings.HasPrefix(r.URL.Path, "/disk/") && p.disk != nil {
+		op := strings.TrimPrefix(r.URL.Path, "/disk/")
+		switch op {
+		case "drives", "storage":
+			if r.Method != "GET" {
+				http.Error(w, "GET required", 405)
+				return
+			}
+		case "scan", "cancel":
+			if r.Method != "POST" || r.Header.Get("Origin") != origin {
+				http.Error(w, "Forbidden", 403)
+				return
+			}
+		default:
+			http.NotFound(w, r)
+			return
+		}
+		if r.Header.Get("X-Pulse") != "1" || (r.Header.Get("Origin") != "" && r.Header.Get("Origin") != origin) {
+			http.Error(w, "Forbidden", 403)
+			return
+		}
+		owner := p.session(r)
+		if owner == "" {
+			http.Error(w, "Pair this phone", 401)
+			return
+		}
+		p.disk(w, r, op, owner)
 		return
 	}
 	if r.Method == "GET" {
@@ -258,14 +302,7 @@ func (p *phoneHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			io.WriteString(w, `{"name":"Pulse","short_name":"Pulse","start_url":"/","display":"standalone","background_color":"#090a10","theme_color":"#090a10","icons":[{"src":"/app-131.png","type":"image/png","sizes":"512x512"}]}`)
 			return
 		case "/stats", "/top-apps", "/app-icon":
-			c, e := r.Cookie(phoneCookie)
-			p.mu.Lock()
-			authorized := e == nil && p.enabled && p.hash != "" && subtle.ConstantTimeCompare([]byte(phoneDigest(c.Value)), []byte(p.hash)) == 1
-			if authorized {
-				p.connected = time.Now()
-			}
-			p.mu.Unlock()
-			if !authorized {
+			if p.session(r) == "" {
 				http.Error(w, "Pair this phone", 401)
 				return
 			}

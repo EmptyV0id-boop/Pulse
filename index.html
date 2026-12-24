@@ -312,7 +312,7 @@ img.appGlyph{background:none;object-fit:contain}
 </section>
 <details id=phonePanel>
 <summary>Mobile dashboard</summary>
-<p>Connect your PC and iPhone to the same <a href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Tailscale account</a>. Pulse uses private HTTPS on port 8443 while running. Your paired phone can view readings, the detected game title and top apps by RAM and VRAM usage. Tap any card for details. HTTPS registers the PC’s Tailscale DNS name in public certificate logs.</p>
+<p>Connect your PC and iPhone to the same <a href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Tailscale account</a>. Pulse uses private HTTPS on port 8443 while running. Your paired phone can view readings, the detected game title and top apps by RAM and VRAM usage. The paired phone can also start read-only storage scans and see folder paths and sizes from those scans. HTTPS registers the PC’s Tailscale DNS name in public certificate logs.</p>
 <p id=phoneStatus role=status></p>
 <div id=phoneLink hidden>
 <img id=pairImage alt="Open Pulse on your phone" hidden>
@@ -720,7 +720,7 @@ async function showPhone(action='status'){
  const r=await phoneFetch(action)
  if(!r.ok)throw Error()
  const d=await r.json()
- put('phoneStatus',!d.on?'Sharing is off.':d.live?'Phone connected · Read only':d.url&&d.paired?'Paired · Waiting for phone':d.notice)
+ put('phoneStatus',!d.on?'Sharing is off.':d.live?'Phone connected':d.url&&d.paired?'Paired · Waiting for phone':d.notice)
  const link=d.notice?.match(/https:\/\/login[.]tailscale[.]com\/\S+/)
  if(link&&!d.url){
  const a=document.createElement('a')

@@ -42,6 +42,7 @@ func makePhone() *phoneHub {
 		defer memoryLock.Unlock()
 		return measureApps(false)
 	}
+	p.disk = storageForSession
 	p.artwork = serveAppIcon
 	p.launch = p.servePrivate
 	p.restore()

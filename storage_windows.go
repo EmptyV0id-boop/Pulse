@@ -51,6 +51,7 @@ var storage struct {
 	sync.Mutex
 	cancel context.CancelFunc
 	data   []byte
+	owner  string
 }
 
 func storeReport(r storageReport) {
@@ -63,6 +64,12 @@ func storeReport(r storageReport) {
 	storage.Unlock()
 }
 func storageAPI(w http.ResponseWriter, r *http.Request, op string) {
+	storageForSession(w, r, op, "")
+}
+
+// An empty owner identifies the desktop. A phone can only view or
+// cancel the scan started by its own pairing.
+func storageForSession(w http.ResponseWriter, r *http.Request, op, owner string) {
 	if r.Header.Get("X-Pulse") != "1" || ((op == "scan" || op == "cancel") && r.Method != "POST") {
 		http.Error(w, "Forbidden", 403)
 		return
@@ -88,6 +95,7 @@ func storageAPI(w http.ResponseWriter, r *http.Request, op string) {
 				return
 			}
 			ctx, cancel := context.WithCancel(context.Background())
+			storage.owner = owner
 			storage.cancel = cancel
 			storage.data, _ = json.Marshal(newReport(d.Root))
 			storage.Unlock()
@@ -98,6 +106,11 @@ func storageAPI(w http.ResponseWriter, r *http.Request, op string) {
 		http.Error(w, "Drive unavailable", 400)
 	case "cancel":
 		storage.Lock()
+		if owner != "" && storage.owner != owner {
+			storage.Unlock()
+			http.Error(w, "Different scan", 409)
+			return
+		}
 		if storage.cancel != nil {
 			storage.cancel()
 		}
@@ -106,6 +119,12 @@ func storageAPI(w http.ResponseWriter, r *http.Request, op string) {
 	case "storage":
 		storage.Lock()
 		data := storage.data
+		if owner != "" && storage.owner != owner {
+			data = nil
+			if storage.cancel != nil {
+				data = []byte(`{"Busy":true}`)
+			}
+		}
 		storage.Unlock()
 		if data == nil {
 			data = []byte("null")

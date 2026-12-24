@@ -108,7 +108,46 @@ func TestMobile(t *testing.T) {
 	if req("GET", "/top-apps", "", nil).Code != 401 || calls != 0 {
 		t.Fatal("unpaired apps")
 	}
+	h.disk = func(w http.ResponseWriter, r *http.Request, op, owner string) {
+		if owner == "" || owner != h.hash {
+			t.Fatal("wrong scan owner")
+		}
+		w.WriteHeader(204)
+	}
+	for _, op := range []string{"drives", "storage", "scan", "cancel"} {
+		method := "GET"
+		if op == "scan" || op == "cancel" {
+			method = "POST"
+		}
+		if req(method, "/disk/"+op, "", nil).Code != 401 {
+			t.Fatal("unpaired", op)
+		}
+	}
 	c := pair(pin)
+	for _, op := range []string{"drives", "storage", "scan", "cancel"} {
+		method := "GET"
+		if op == "scan" || op == "cancel" {
+			method = "POST"
+		}
+		if req(method, "/disk/"+op, "", c).Code != 204 {
+			t.Fatal("paired", op)
+		}
+	}
+	if req("GET", "/disk/scan", "", c).Code != 403 || req("POST", "/disk/delete", "", c).Code != 404 {
+		t.Fatal("disk route scope")
+	}
+	for _, origin := range []string{"", "https://evil.invalid"} {
+		r := httptest.NewRequest("POST", site+"/disk/scan", nil)
+		r.AddCookie(c)
+		r.Header.Set("X-Pulse", "1")
+		r.Header.Set("Origin", origin)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != 403 {
+			t.Fatal("disk origin")
+		}
+	}
+
 	if req("GET", "/app-icon?id=abc", "", c).Code != 204 {
 		t.Fatal("paired artwork")
 	}
