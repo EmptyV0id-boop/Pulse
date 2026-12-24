@@ -103,6 +103,9 @@ Open Sessions to review up to five recent foreground game processes.
 Switching away pauses sampling for that game. Display pause and lock
 do not change session tracking. Reports stay in memory until Pulse
 quits or you clear them. Use Copy summary to keep a report.
+Drag the timeline or use the arrow keys to review up to 300 samples.
+Worst in view finds the largest spike in the retained window. Latest
+follows new samples. Export CSV saves the timeline and sensor readings.
 The refresh bars count individual frame intervals within each budget.
 The five longest frames over 16.67 ms show nearby hardware readings
 and Streamlabs activity. Loading screens and menus can cause spikes.
@@ -127,8 +130,9 @@ game restarting can affect the capture.
 
 Peaks use once-per-second sensor samples. Streamlabs tags mean
 streaming or recording was detected at least once during the run.
-Comparison uses the most recent older result with the same game,
-duration and target. Up to 10 summaries persist in
+Choose a baseline with the same game, duration and target.
+Change shows the selected run minus the baseline. Budget changes
+are measured in percentage points. Up to 10 summaries persist in
 %APPDATA%\Pulse\benchmarks.json. Use Export CSV to save them
 elsewhere or Clear history to remove them. Raw frame samples are
 not saved.

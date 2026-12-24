@@ -17,7 +17,18 @@ type spike struct {
 	Live, Recording bool
 }
 
+// Retain bounded per-sample data, never the full frame stream.
+const timelineLimit = 300
+
+type snapshotPoint struct {
+	spike
+	Count, Long int
+	TotalMS     float64
+	CPUC, GPUC  *float64
+}
+
 type sessionReport struct {
+	Timeline        []snapshotPoint
 	ID              int
 	Title           string
 	Start, Last     time.Time
@@ -89,7 +100,10 @@ func (b *sessionBook) tick(now time.Time, pid uint32, name string, m M) {
 	}
 	if r == nil {
 		b.next++
-		r = &sessionReport{ID: b.next, Start: a[0].t, key: key, Within: map[int]int{60: 0, 120: 0, 144: 0, 240: 0, 280: 0, 480: 0}}
+		r = &sessionReport{ID: b.next, Start: a[0].t, key: key, Within: make(map[int]int)}
+		for _, hz := range refreshTargets {
+			r.Within[hz] = 0
+		}
 		if !strings.HasSuffix(strings.ToLower(name), ".exe") {
 			r.Title = name
 		}
@@ -99,7 +113,8 @@ func (b *sessionBook) tick(now time.Time, pid uint32, name string, m M) {
 		}
 	}
 	b.active = r.ID
-	if game, ok := m["games"].(M)[name].(M); ok {
+	games, _ := m["games"].(M)
+	if game, ok := games[name].(M); ok {
 		if title, _ := game["title"].(string); title != "" {
 			r.Title = title
 		}
@@ -112,7 +127,16 @@ func (b *sessionBook) tick(now time.Time, pid uint32, name string, m M) {
 	live, rec := sl.State == "live", sl.Recording == "recording"
 	r.Live = r.Live || live
 	r.Recording = r.Recording || rec
+	point := snapshotPoint{Count: len(a)}
+	point.At, point.Live, point.Recording = r.Last, live, rec
+	peak(&point.GPU, m["load"])
+	peak(&point.CPU, m["cpu"])
+	peak(&point.VRAM, m["vram"])
+	peak(&point.CPUC, m["ct"])
+	peak(&point.GPUC, m["gt"])
 	for _, f := range a {
+		point.TotalMS += f.ms
+		point.MS = max(point.MS, f.ms)
 		r.Count++
 		r.TotalMS += f.ms
 		if f.ms > r.Worst {
@@ -127,18 +151,21 @@ func (b *sessionBook) tick(now time.Time, pid uint32, name string, m M) {
 			continue
 		}
 		r.Long++
+		point.Long++
 		if len(r.Spikes) == 5 && r.Spikes[4].MS >= f.ms {
 			continue
 		}
-		event := spike{At: f.t, MS: f.ms, Live: live, Recording: rec}
-		peak(&event.GPU, m["load"])
-		peak(&event.CPU, m["cpu"])
-		peak(&event.VRAM, m["vram"])
+		event := point.spike
+		event.At, event.MS = f.t, f.ms
 		r.Spikes = append(r.Spikes, event)
 		sort.SliceStable(r.Spikes, func(i, j int) bool { return r.Spikes[i].MS > r.Spikes[j].MS })
 		if len(r.Spikes) > 5 {
 			r.Spikes = r.Spikes[:5]
 		}
+	}
+	r.Timeline = append(r.Timeline, point)
+	if len(r.Timeline) > timelineLimit {
+		r.Timeline = r.Timeline[1:]
 	}
 }
 

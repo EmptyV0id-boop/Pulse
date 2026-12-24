@@ -129,6 +129,24 @@ html{scrollbar-gutter:stable}
  #bench details[open] p{animation:softIn .18s ease-out}
 }
 @media(prefers-reduced-motion:reduce){#appToggle svg,.bar i{transition:none}}
+#trace{padding:14px;border:1px solid var(--line);border-radius:14px;background:#0f1017;margin:16px 0}
+#trace .row{flex-wrap:wrap;gap:8px}
+#trace h3{margin:0}
+#trace button{font-size:12px;height:30px;padding:0 9px}
+#trace #follow[aria-pressed=true],#pointHead{color:var(--a)}
+#traceArea{height:96px;position:relative;margin:14px 0 10px;overflow:hidden}
+#traceArea:focus-within{outline:2px solid var(--a);outline-offset:2px}
+#tracePlot,#scrub{width:100%;height:100%;position:absolute;inset:0;margin:0}
+#scrub{opacity:0;cursor:crosshair}
+#traceCursor{position:absolute;inset-block:0;width:2px;background:white;pointer-events:none;transform:translateX(-1px)}
+#pointHead,#pointInfo{display:block;line-height:1.6;font-size:13px}
+#trace p{font-size:12px;margin:9px 0 0}
+#bench{width:min(94vw,610px)}
+#bench #baselineRow{font-size:13px;margin:10px 0}
+#bench #baseline{min-width:0}
+#bench td.better{color:#58daca}
+#bench td.worse{color:#ffab70}
+@media(max-width:540px){#bench table{font-size:12px}#bench td,#bench th{padding:7px 2px}#bench{padding:12px}#bench td{overflow-wrap:anywhere}}
 </style>
 <main>
 <header><div class=group><img id=logo src="brand.png" alt=""><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" data-i=settings></button></div></header>
@@ -172,6 +190,14 @@ html{scrollbar-gutter:stable}
 <select id=sessionList aria-label="Session"></select>
 <small id=sessionMeta></small>
 <div id=sessionNums></div>
+<div id=trace hidden>
+<div class=row><h3>Frame timeline</h3><button id=exportTrace>Export CSV</button></div>
+<div id=traceArea><canvas id=tracePlot></canvas><i id=traceCursor></i><input type=range id=scrub min=0 step=1 aria-label="Inspect a sample"></div>
+<div class=row><small id=traceCount></small><div class=group><button id=worstPoint>Worst in view</button><button id=follow>Latest</button></div></div>
+<div style="margin-top:10px"><b id=pointHead></b><small id=pointInfo></small></div>
+<p>Drag or use arrow keys to inspect the worst frame per sample. The dashed line marks your target. Orange marks frames over 16.67 ms. Up to 300 samples, with gaps in play omitted.</p>
+</div>
+
 <h3>Frames within budget</h3>
 <div id=paceBars></div>
 <p id=paceHint></p>
@@ -193,17 +219,18 @@ html{scrollbar-gutter:stable}
 <p role=status id=runMsg></p>
 <div id=results hidden><div class=row><h2>Recent runs</h2><button id=exportRun>Export CSV</button></div>
 <select id=runList aria-label="Review a benchmark"></select>
+<label id=baselineRow hidden>Baseline<select id=baseline aria-label="Comparison baseline"></select></label>
 <p id=runDetail></p>
-<table><thead><tr><th>Metric</th><th>Selected</th><th>Previous</th></tr></thead><tbody id=runStats></tbody></table>
+<table><thead><tr><th>Metric</th><th>Selected</th><th>Baseline</th><th>Change</th></tr></thead><tbody id=runStats></tbody></table>
 <p id=compareHint></p>
-<details><summary>How to read the results</summary><p>Frame budget is the percentage of individual frames at or below the target interval. At 480 Hz, that’s 2.08 ms. Long frames took over 16.67 ms. The lows use the average of the slowest 1% or 0.1% of frame intervals and need at least 100 or 1,000 frames.</p><p>The previous column uses the closest older run of the same game, duration and target. Streamlabs activity means Pulse detected it at least once. Only summaries are kept, up to 10 on this PC.</p></details>
+<details><summary>How to read the results</summary><p>Frame budget is the percentage of individual frames at or below the target interval. At 480 Hz, that’s 2.08 ms. Long frames took over 16.67 ms. The lows use the average of the slowest 1% or 0.1% of frame intervals and need at least 100 or 1,000 frames.</p><p>Choose another run with the same game, duration and target as your baseline. The closest older match is selected first. Streamlabs activity means Pulse detected it at least once. Only summaries are kept, up to 10 on this PC.</p></details>
 <button id=clearRuns>Clear history</button></div></dialog>
 <dialog id=modal><div class=row><h2>Dashboard settings</h2><button id=closeBtn aria-label="Close" data-i=x></button></div>
 <h2>Pulse v__VERSION__</h2><p id=updateStatus role=status>Updates via GitHub</p><p id=notes></p>
 <button id=apply hidden>Update &amp; restart</button><button id=check>Check for updates</button>
 <label>Check GitHub on startup<input type=checkbox id=autoCheck checked></label><p id=saved>Preferences save on this PC</p>
 <button id=shortcut>Restore Start menu shortcut</button><p id=shortcutStatus role=status></p>
-<label>Refresh target<select id=target><option>480</option><option>280</option><option>240</option><option>144</option><option>120</option><option>60</option></select></label>
+<label>Refresh target<select id=target><option>600</option><option>540</option><option>500</option><option selected>480</option><option>360</option><option>280</option><option>240</option><option>200</option><option>180</option><option>165</option><option>144</option><option>120</option><option>100</option><option>90</option><option>75</option><option>60</option></select></label>
 <label>Graph history<select id=range><option value=60>60 seconds</option><option value=30>30 seconds</option><option value=120>2 minutes</option></select></label>
 <label>Accent color<input type=color id=color value="#ad91ff"></label>
 <label>Temperature alert<select id=temp><option value=85>85 °C</option><option value=75>75 °C</option><option value=65>65 °C</option><option value=55>55 °C</option></select></label>
@@ -409,20 +436,43 @@ const runMetrics=[
 ]
 function metricValue(r,k){return k==='VRAM'&&ok(r?.VRAM)?r.VRAM/1024:r?.[k]}
 function mode(r){return [r.Live?'Live':'',r.Recording?'Recording':''].filter(Boolean).join(' + ')||'No stream or recording detected'}
-function resultView(){
+function resultView(reset=true){
  const rows=benchData.history||[],r=rows[review]
  if(!r)return
- const old=rows.slice(review+1).find(x=>x.Game===r.Game&&x.Seconds===r.Seconds&&x.Target===r.Target)
+ const picker=$('baseline')
+ if(reset){
+ const options=[]
+ for(const [i,x] of rows.entries()){
+ if(i===review||x.Game!==r.Game||x.Seconds!==r.Seconds||x.Target!==r.Target)continue
+ options.push(new Option(new Date(x.Date).toLocaleString()+' · '+mode(x),i))
+ }
+ picker.replaceChildren(...options)
+ const older=options.find(o=>+o.value>review)
+ if(older)picker.value=older.value
+ $('baselineRow').hidden=!options.length
+ }
+ const old=picker.value===''?null:rows[+picker.value]
  put('runDetail',r.Count.toLocaleString()+' frames · '+r.Target+' Hz · '+mode(r)+(r.Coverage<90||r.Coverage>110?' · Timing gaps detected. Try again with the game in focus.':''))
  $('runStats').replaceChildren()
  for(const [label,key,unit,digits] of runMetrics){
- const tr=document.createElement('tr')
- for(const cell of [label,fmt(metricValue(r,key),unit,digits),fmt(metricValue(old,key),unit,digits)]){
- const td=document.createElement('td');td.textContent=cell;tr.append(td)}
+ const tr=sessionNode('tr'),a=metricValue(r,key),b=metricValue(old,key)
+ const diff=ok(a)&&ok(b)?Number((a-b).toFixed(digits)):null
+ const delta=sessionNode('td',diff===null?'—':(diff>0?'+':'')+fmt(diff,key==='Budget'?' pp':'',digits))
+ if(diff&&['Avg','Low','Rare','Budget','Worst','Long'].includes(key)){
+ delta.className=(['Worst','Long'].includes(key)?diff<0:diff>0)?'better':'worse'
+ }
+ tr.append(sessionNode('td',label),sessionNode('td',fmt(a,unit,digits)),sessionNode('td',fmt(b,unit,digits)),delta)
  $('runStats').append(tr)
  }
- put('compareHint',old?'Previous · '+new Date(old.Date).toLocaleString()+' · '+mode(old):'Repeat this game, duration and target to compare runs.')
+ let hint='Repeat this game, duration and target to compare runs.'
+ if(old){
+ hint='Change = selected − baseline. Budget changes use percentage points.'
+ if(mode(old)!==mode(r))hint+=' Streamlabs activity differed.'
+ if(old.Coverage<90||old.Coverage>110)hint+=' Baseline has timing gaps.'
+ }
+ put('compareHint',hint)
 }
+$('baseline').onchange=()=>resultView(false)
 function drawBench(d){
  const was=benchData.active,rows=d.history||[],changed=JSON.stringify(rows)!==JSON.stringify(benchData.history||[])
  benchData=d
@@ -471,7 +521,10 @@ $('exportRun').onclick=()=>{
  if(k==='Date')return new Date(v).toISOString()
  if(k==='Game')return '"'+(gameTitle(v,r.Title)||'Game').replace(/^([\s]*[=+@-])/,"'$1").replace(/"/g,'""')+'"'
  return typeof v==='boolean'?String(v):ok(v)?Number(v.toFixed(4)):''}).join(','))}
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));a.download='Pulse-benchmarks.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+ downloadCSV(lines,'Pulse-benchmarks.csv')
+}
+function downloadCSV(lines,filename){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }
 runAction('status')
 setInterval(()=>{if(benchData.active||$('bench').open)runAction('status')},1000)
@@ -483,10 +536,65 @@ function sessionNode(tag,text,cls){
  if(text!==undefined)node.textContent=text
  return node
 }
+let trace=[],traceID=null,pinnedAt='',traceStart=''
+function inspectPoint(i){
+ const p=trace[i]
+ if(!p)return
+ $('scrub').value=i
+ $('traceCursor').style.left=(i+.5)*100/trace.length+'%'
+ const head=sessionTime(p.At)+' · '+fmt(1000*p.Count/p.TotalMS,' FPS',1)+' · '+fmt(p.MS,' ms worst',2)
+ const extra=(p.Live?' · LIVE':'')+(p.Recording?' · REC':'')
+ put('pointHead',head+extra)
+ put('pointInfo','GPU '+fmt(p.GPU,'%')+' / '+fmt(p.GPUC,' °C')+'   ·   CPU '+fmt(p.CPU,'%')+' / '+fmt(p.CPUC,' °C')+'   ·   VRAM '+fmt(ok(p.VRAM)?p.VRAM/1024:null,' GiB',2))
+ $('scrub').setAttribute('aria-valuetext',head)
+ $('follow').ariaPressed=String(!pinnedAt)
+}
+function renderTrace(r){
+ trace=r?.Timeline||[]
+ $('trace').hidden=!trace.length
+ if(r?.ID!==traceID)pinnedAt=''
+ traceID=r?.ID
+ if(!trace.length)return
+ traceStart=new Date(r.Start).toISOString().slice(0,19).replace(/:/g,'-')
+ const hz=+$('target').value,budget=1000/hz
+ const top=Math.max(budget,...trace.map(p=>p.MS))
+ const graph=$('tracePlot'),w=graph.clientWidth,h=graph.clientHeight
+ const scale=window.devicePixelRatio||1
+ graph.width=w*scale;graph.height=h*scale
+ const ctx=graph.getContext('2d')
+ ctx.scale(scale,scale)
+ const step=w/trace.length
+ for(const [i,p] of trace.entries()){
+ const height=Math.max(1,h*p.MS/top)
+ ctx.fillStyle=p.MS>1000/60?'#ffab70':p.MS>budget?'#b39aff':'#59d8c5'
+ ctx.fillRect(i*step,h-height,Math.max(1,step-.8),height)
+ }
+ ctx.strokeStyle='#fffa';ctx.setLineDash([4,4]);ctx.beginPath()
+ const y=Math.max(1,h-h*budget/top)
+ ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()
+ put('traceCount',trace.length+' samples · '+hz+' Hz budget '+fmt(budget,' ms',2))
+ $('scrub').max=trace.length-1
+ let i=trace.findIndex(p=>p.At===pinnedAt)
+ if(i<0){pinnedAt='';i=trace.length-1}
+ inspectPoint(i)
+}
+$('scrub').oninput=()=>{const i=+$('scrub').value;pinnedAt=trace[i]?.At||'';inspectPoint(i)}
+$('worstPoint').onclick=()=>{
+ const i=trace.reduce((best,p,j)=>p.MS>trace[best].MS?j:best,0)
+ pinnedAt=trace[i].At;inspectPoint(i)
+}
+$('follow').onclick=()=>{pinnedAt='';inspectPoint(trace.length-1)}
+$('exportTrace').onclick=()=>{
+ const rows=['Sample end UTC,Frames,Sampled ms,Average FPS,Worst ms,Frames over 16.67 ms,GPU %,GPU C,CPU %,CPU C,VRAM MiB,Live,Recording']
+ for(const p of trace)rows.push([new Date(p.At).toISOString(),p.Count,p.TotalMS,1000*p.Count/p.TotalMS,p.MS,p.Long,p.GPU,p.GPUC,p.CPU,p.CPUC,p.VRAM,!!p.Live,!!p.Recording].map(v=>ok(v)?Number(v.toFixed(4)):v).join(','))
+ downloadCSV(rows,'Pulse-session-'+traceStart+'.csv')
+}
+let viewedReport
+window.addEventListener?.('resize',()=>{if($('sessions').open)renderTrace(viewedReport)})
 function renderSessions(data){
  const rows=data.reports||[],list=$('sessionList')
  $('sessionReport').hidden=!rows.length
- if(!rows.length){reportKey='';list.replaceChildren();put('sessionNotice','Play a game in the foreground for a few seconds to start your first report.');return}
+ if(!rows.length){viewedReport=null;renderTrace(null);reportKey='';list.replaceChildren();put('sessionNotice','Play a game in the foreground for a few seconds to start your first report.');return}
  const key=JSON.stringify(rows.map(r=>[r.ID,r.Title]))
  if(key!==reportKey){
  const keep=+list.value
@@ -498,13 +606,14 @@ function renderSessions(data){
  const secs=Math.floor(r.TotalMS/1000),duration=Math.floor(secs/60)+'m '+String(secs%60).padStart(2,'0')+'s'
  const meta=(data.active===r.ID?'Tracking':'Last seen '+sessionTime(r.Last))+' · '+duration+' sampled · '+r.Count.toLocaleString()+' frames'+(r.Live?' · Streamed':'')+(r.Recording?' · Recorded':'')
  put('sessionMeta',meta)
+ viewedReport=r;renderTrace(r)
  const metrics=[['Average FPS',fmt(1000*r.Count/r.TotalMS,'',1)],['Worst frame',fmt(r.Worst,' ms',2)],['Long frames',r.Long.toLocaleString()],['CPU peak',fmt(r.CPU,' °C')],['GPU peak',fmt(r.GPU,' °C')],['VRAM peak',fmt(ok(r.VRAM)?r.VRAM/1024:null,' GiB',2)]]
  const lines=[r.Title||'Game',meta]
  $('sessionNums').replaceChildren(...metrics.map(([k,v])=>{
  const n=sessionNode('div');n.append(sessionNode('small',k),sessionNode('b',v));lines.push(k+' '+v);return n
  }))
  const target=+$('target').value
- $('paceBars').replaceChildren(...Object.keys(r.Within).map(Number).sort((a,b)=>b-a).map(hz=>{
+ $('paceBars').replaceChildren(...Object.keys(r.Within).map(Number).filter(hz=>[60,120,144,240,280,480,target].includes(hz)).sort((a,b)=>b-a).map(hz=>{
  const pct=100*r.Within[hz]/r.Count,score=pct>=99.95&&pct<100?'>99.9%':pct>0&&pct<.05?'<0.1%':fmt(pct,'%',1)
  const n=sessionNode('div',undefined,'paceRow'+(hz===target?' selected':''))
  const bar=sessionNode('div'),fill=sessionNode('i')

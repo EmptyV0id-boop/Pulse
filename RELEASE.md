@@ -1,1 +1,1 @@
-When Top apps expands in the two-column dashboard, Network now slides below Disk activity. Closing Top apps returns Network to the left.
+Sessions now includes an interactive timeline, Worst in view and CSV export for the last 300 samples. Benchmark lets you choose a comparable baseline and see changes side by side. Ten additional refresh targets are available, including 165, 360 and 540 Hz. Also fixes session handling when game details are missing.

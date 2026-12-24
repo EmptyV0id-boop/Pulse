@@ -51,13 +51,21 @@ Open **Sessions** while playing or after closing a game. Pulse retains up to fiv
 
 The report shows average FPS, total sampled frame time, worst frame, peak CPU and GPU temperatures and peak VRAM. Each refresh-rate bar shows the fraction of individual PresentMon intervals at or below 1,000 ms divided by that rate. This differs from the dashboard's on-target percentage of one-second FPS samples. The five longest intervals over 16.67 ms include approximate capture times and nearby system readings, including Streamlabs live and recording status. Menus, loading and focus changes can affect results. **Copy summary** puts the selected report on the clipboard. **Clear sessions** leaves saved benchmarks intact.
 
+### Frame timeline
+
+In Sessions, drag across the chart or use the arrow keys to inspect the latest 300 foreground samples for the selected session. Each bar shows the longest frame in that sample. Samples typically cover a second. Time away from the game is omitted. The dashed line shows the target budget. Teal meets the target, purple exceeds it and orange marks a frame longer than 1/60 second. **Worst in view** selects the slowest frame in the retained window. **Latest** follows new samples. The full-session worst above the chart can be older than this window.
+
+**Export CSV** downloads one row per retained sample with the sample end time in UTC, frame counts, sampled interval duration, average FPS, worst frame, long frame count, CPU and GPU load and temperatures, VRAM and Streamlabs activity. Missing sensor readings are blank. The readings are approximate context and cannot establish the cause of a spike.
+
+Settings supports 60, 75, 90, 100, 120, 144, 165, 180, 200, 240, 280, 360, 480, 500, 540 and 600 Hz. The session report shows the selected target alongside the usual reference rates.
+
 ## Benchmarks
 
 Open a game and confirm the FPS display is working. Choose Benchmark, check the displayed game, select a duration and start. Return to gameplay during the five-second countdown. Capture continues with the panel closed or the display paused. Keep Pulse running until the timer ends. Repeat the same scene with different settings to compare.
 
 Pulse pins the selected game's busiest swap chain at the start of capture. Metrics use frame intervals received from PresentMon during that window. Within budget counts intervals at or below 1000 divided by your target in Hz. Long frames exceed 1/60 second. Lows invert the mean duration of the slowest 1% or 0.1% of intervals. A timing warning appears when the summed intervals differ from elapsed time by more than 10%. Changing windows or a game restarting can affect the capture.
 
-Peaks use once-per-second sensor samples. Streamlabs tags mean streaming or recording was detected at least once during the run. Comparison uses the most recent older result with the same game, duration and target. Up to 10 summaries persist in %APPDATA%\Pulse\benchmarks.json. Use Export CSV to save them elsewhere or Clear history to remove them. Raw frame samples are not saved.
+Peaks use once-per-second sensor samples. Streamlabs tags mean streaming or recording was detected at least once during the run. Choose a baseline from other runs with the same game, duration and target. The closest older match is selected when available. The Change column subtracts the baseline from the selected value. Budget differences are percentage points. Check timing and Streamlabs warnings before drawing conclusions. Up to 10 summaries persist in %APPDATA%\Pulse\benchmarks.json. Use Export CSV to save them elsewhere or Clear history to remove them. Raw frame samples are not saved.
 
 ## Updates and privacy
 

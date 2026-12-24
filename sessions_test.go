@@ -59,3 +59,33 @@ func TestSessionReport(t *testing.T) {
 		t.Fatal("clear failed")
 	}
 }
+
+func TestTimelineHistory(t *testing.T) {
+	old := streams
+	defer func() { streams = old }()
+	b := sessionBook{}
+	start := time.Now()
+	s := &stream{name: "Demo", pid: "10"}
+	streams = map[string]*stream{"test": s}
+	for i := 0; i <= timelineLimit; i++ {
+		now := start.Add(time.Duration(i) * time.Second)
+		s.frames = []frame{{now.Add(-time.Millisecond), 2}, {now, 18}}
+		b.tick(now, 10, "Demo", M{"cpu": 12.0, "gt": 60.0, "streamlabs": slSample{State: "live"}})
+	}
+	r := b.list[0]
+	if len(r.Timeline) != timelineLimit || !r.Timeline[0].At.Equal(start.Add(time.Second)) || r.Count != 2*(timelineLimit+1) {
+		t.Fatal("rolling sample retention")
+	}
+	pt := r.Timeline[0]
+	if pt.MS != 18 || pt.Count != 2 || pt.Long != 1 || pt.TotalMS != 20 || !pt.Live || *pt.CPU != 12 || pt.GPU != nil || *pt.GPUC != 60 {
+		t.Fatal(pt)
+	}
+	if !validTarget("165") || validTarget("0") || r.Within[360] != 301 || r.Within[540] != 0 {
+		t.Fatal("target budgets")
+	}
+	w := httptest.NewRecorder()
+	b.serve(w, httptest.NewRequest("GET", "/sessions", nil))
+	if !strings.Contains(w.Body.String(), `"Timeline":[{"At"`) || !strings.Contains(w.Body.String(), `"CPU":12`) {
+		t.Fatal("missing sample data")
+	}
+}

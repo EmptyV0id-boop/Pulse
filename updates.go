@@ -269,9 +269,19 @@ type prefs struct {
 	FrameTime, Offline               bool
 }
 
+var refreshTargets = []int{60, 75, 90, 100, 120, 144, 165, 180, 200, 240, 280, 360, 480, 500, 540, 600}
+
+func validTarget(s string) bool {
+	for _, hz := range refreshTargets {
+		if s == strconv.Itoa(hz) {
+			return true
+		}
+	}
+	return false
+}
 func (p prefs) valid() bool {
 	game := p.Game == "Auto" || validProfile(p.Game)
-	return game && regexp.MustCompile(`^#[0-9a-fA-F]{6}$`).MatchString(p.Color) && regexp.MustCompile(`^(480|280|240|144|120|60)$`).MatchString(p.Target) && regexp.MustCompile(`^(30|60|120)$`).MatchString(p.Range) && regexp.MustCompile(`^(85|75|65|55)$`).MatchString(p.Temp)
+	return game && regexp.MustCompile(`^#[0-9a-fA-F]{6}$`).MatchString(p.Color) && validTarget(p.Target) && regexp.MustCompile(`^(30|60|120)$`).MatchString(p.Range) && regexp.MustCompile(`^(85|75|65|55)$`).MatchString(p.Temp)
 }
 func settings(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
