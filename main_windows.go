@@ -326,7 +326,6 @@ func main() {
 	}
 	bench.load()
 	phone := makePhone()
-	defer phone.stop()
 	ln, e := net.Listen("tcp4", "127.0.0.1:0")
 	if e != nil {
 		alert(e.Error())
@@ -424,6 +423,7 @@ func main() {
 	})}
 	go server.Serve(ln)
 	if !launch("http://" + host + base) {
+		phone.stop()
 		alert("Could not open Edge or your default browser.")
 		return
 	}
@@ -453,6 +453,7 @@ loop:
 		}
 	}
 	server.Close()
+	phone.stop()
 	select {
 	case <-done:
 	default:

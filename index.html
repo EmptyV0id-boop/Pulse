@@ -713,8 +713,8 @@ async function showPhone(action='status'){
  a.href=link[0];a.target='_blank';a.rel='noopener noreferrer';a.textContent='Review Tailscale approval'
  put('phoneStatus','');$('phoneStatus').append(a)
  }
- $('phoneStart').hidden=!!d.url
- put('phoneStart',d.on?'Retry':'Enable mobile')
+ $('phoneStart').hidden=false
+ put('phoneStart',d.url?'Restart link':d.on?'Retry':'Enable mobile')
  $('phoneOff').hidden=!d.on
  $('phoneCode').hidden=$('phoneLink').hidden=!d.url
  put('phoneURL',d.url)

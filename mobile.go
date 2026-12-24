@@ -25,6 +25,9 @@ import (
 //go:embed phone.html
 var phonePage []byte
 
+//go:embed phone-worker.js
+var recoveryWorker []byte
+
 // The phone has a separate listener. Only the desktop can authorize pairing.
 type phoneHub struct {
 	mu              sync.Mutex
@@ -117,6 +120,7 @@ func (p *phoneHub) start() {
 	ctx, cancel := context.WithCancel(context.Background())
 	p.cancel = cancel
 	p.address = ""
+	p.connected = time.Time{}
 	p.notice = "Connecting to Tailscale…"
 	p.workers.Add(1)
 	go func() { defer p.workers.Done(); p.launch(ctx) }()
@@ -205,7 +209,7 @@ func (p *phoneHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Referrer-Policy", "no-referrer")
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; img-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; img-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 	p.mu.Lock()
 	active := p.enabled && p.address != ""
 	origin := strings.TrimSuffix(p.address, "/")
@@ -216,7 +220,16 @@ func (p *phoneHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method == "GET" {
 		switch r.URL.Path {
+		case "/ready":
+			w.Header().Set("X-Pulse-Page", "mobile")
+			w.WriteHeader(http.StatusNoContent)
+			return
+		case "/phone-worker.js":
+			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+			w.Write(recoveryWorker)
+			return
 		case "/":
+			w.Header().Set("X-Pulse-Page", "mobile")
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.Write(phonePage)
 			return
@@ -297,5 +310,21 @@ func (p *phoneHub) report(ctx context.Context, url, note string) {
 	if ctx.Err() == nil && p.enabled {
 		p.address = url
 		p.notice = note
+	}
+}
+
+// Updates briefly run two copies of Pulse. Give the old foreground Serve
+// process time to release the port, without changing any Tailscale settings.
+func retryMobile(ctx context.Context, run func() bool, delays []time.Duration, waiting func()) {
+	for attempt := 0; ctx.Err() == nil; attempt++ {
+		if !run() || ctx.Err() != nil || attempt >= len(delays) {
+			return
+		}
+		waiting()
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(delays[attempt]):
+		}
 	}
 }

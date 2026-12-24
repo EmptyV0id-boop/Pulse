@@ -110,3 +110,31 @@ func TestMobile(t *testing.T) {
 		t.Fatal("revocation")
 	}
 }
+
+func TestMobileUpgradeOverlap(t *testing.T) {
+	attempts := 0
+	waits := 0
+	retryMobile(context.Background(), func() bool { attempts++; return attempts < 4 }, []time.Duration{0, 0, 0, 0}, func() { waits++ })
+	if attempts != 4 || waits != 3 {
+		t.Fatal(attempts, waits)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	retryMobile(ctx, func() bool { attempts++; return true }, []time.Duration{time.Hour}, cancel)
+	if attempts != 5 {
+		t.Fatal(attempts)
+	}
+}
+
+func TestMobileStartup(t *testing.T) {
+	p := phoneHub{enabled: true, address: "https://pc.test.ts.net:8443/"}
+	for path, want := range map[string]int{"/": 200, "/ready": 204, "/phone-worker.js": 200, "/stats": 401} {
+		w := httptest.NewRecorder()
+		p.ServeHTTP(w, httptest.NewRequest("GET", p.address+path[1:], nil))
+		if w.Code != want || w.Header().Get("Cache-Control") != "no-store" {
+			t.Fatal(path, w.Code)
+		}
+		if (path == "/" || path == "/ready") && w.Header().Get("X-Pulse-Page") != "mobile" {
+			t.Fatal(path)
+		}
+	}
+}

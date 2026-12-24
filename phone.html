@@ -90,7 +90,7 @@ h2 svg,.widePlot,#idleNote,.deskStats{display:none}
 <h1>Pair with your PC</h1><p>In Pulse on Windows, open Settings → Mobile dashboard → New code.</p>
 <input id="number" aria-label="Six-digit pairing code" inputmode="numeric" pattern="[0-9]{6}" required maxlength="6" autocomplete="one-time-code" placeholder="000000">
 <button>Pair this phone</button><p id="error" role="status"></p><p>For a Home Screen shortcut, add this page in Safari first, then enter the code from the shortcut.</p></form>
-<div id="more" hidden><h1>Looking for your PC</h1><p>Keep Pulse open and Tailscale connected on both devices. Reconnecting automatically…</p></div>
+<div id="more"><h1>Looking for your PC</h1><p>Keep Pulse open and Tailscale connected on both devices. Reconnecting automatically…</p><button onclick="location.reload()">Try again</button></div>
 <main id="board" hidden>
 <article id="game"><h2 id="gameName"><span id="gameLabel">Waiting for game</span></h2><div class="row"><div><span class="val" id="fps">—</span> <small>FPS</small></div><canvas id="fpsChart"></canvas></div><small id="idleNote">FPS starts when you play</small><div id="lows" class="sub"></div></article>
 <article id="gpuCard"><h2>GPU</h2><div class="val" id="gpu"></div><canvas id="gpuChart"></canvas><div class="sub" id="gpuInfo"></div><div class="sub deskStats" id="gpuStats"></div></article>
@@ -100,6 +100,9 @@ h2 svg,.widePlot,#idleNote,.deskStats{display:none}
 <article class="minor" id="netCard"><h2>Network</h2><div id="down" class="val"></div><div id="net" class="sub"></div><canvas class="widePlot" id="netChart"></canvas><div class="sub deskStats" id="netStats"></div></article>
 <article class="minor" id="diskCard"><h2>Disk activity</h2><div id="busy" class="val"></div><div id="disk" class="sub"></div><canvas class="widePlot" id="diskChart"></canvas><div class="sub deskStats" id="diskStats"></div></article>
 </main>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/phone-worker.js',{updateViaCache:'none'}).catch(()=>{})
+</script>
 <script>
 const $=id=>document.getElementById(id),put=(id,t)=>$(id).textContent=t,ok=Number.isFinite
 const fmt=(n,u='',d=0)=>ok(n)?n.toFixed(d)+u:'—',div=(n,d)=>ok(n)&&d>0?n/d:undefined
