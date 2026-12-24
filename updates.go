@@ -250,7 +250,7 @@ func updates(w http.ResponseWriter, req *http.Request, op string, quit chan stru
 	if req.Context().Err() != nil {
 		return
 	}
-	e = swap(path, tmp, func(p string) error { return exec.Command(p).Start() })
+	e = swap(path, tmp, func(p string) error { return exec.Command(p, "--after-update").Start() })
 	if e != nil {
 		fail(e)
 		return

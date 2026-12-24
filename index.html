@@ -197,6 +197,11 @@ html{scrollbar-gutter:stable}
 #pairImage[hidden],#phonePanel [hidden]{display:none}
 #pairPin{font-size:26px;color:var(--a);letter-spacing:5px;text-align:center;margin:12px 0}
 #phonePanel a{color:var(--a)}
+#desktopPanel{padding:15px;margin:16px 0;background:#101118;border:1px solid var(--line);border-radius:14px}
+#desktopPanel h2{margin:0 0 12px}
+#desktopPanel label{display:flex;justify-content:space-between;gap:10px;margin:10px 0}
+#desktopPanel p{margin:12px 0 0;color:var(--mut);font-size:13px;line-height:1.45}
+#desktopPanel input{width:18px;height:18px;accent-color:var(--a)}
 </style>
 <main>
 <header><div class=group><img id=logo src="brand.png" alt=""><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" data-i=settings></button></div></header>
@@ -296,6 +301,12 @@ html{scrollbar-gutter:stable}
 <h2>Pulse v__VERSION__</h2><p id=updateStatus role=status>Updates via GitHub</p><p id=notes></p>
 <button id=apply hidden>Update &amp; restart</button><button id=check>Check for updates</button>
 <label>Check GitHub on startup<input type=checkbox id=autoCheck checked></label><p id=saved>Preferences save on this PC</p>
+<section id=desktopPanel>
+<h2>Windows</h2>
+<label>Run in background<input id=trayMode type=checkbox disabled></label>
+<label>Launch at sign-in<input id=loginMode type=checkbox disabled></label>
+<p id=desktopNote role=status>Loading Windows settings…</p>
+</section>
 <details id=phonePanel>
 <summary>Mobile dashboard</summary>
 <p>Connect your PC and iPhone to the same <a href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Tailscale account</a>. Pulse uses private HTTPS on port 8443 while running. Only readings and the detected game title are shared with your paired phone. HTTPS registers the PC’s Tailscale DNS name in public certificate logs.</p>
@@ -691,8 +702,8 @@ showService(h);streamlabs(h.streamlabs);put('clock',sampleTime);put('cpuInfo',h.
 if(!heldRows)showActivity()
 }
 async function poll(){if(busy)return;busy=true
-try{let resp=await fetch('data',{signal:AbortSignal.timeout(3000)});if(!resp.ok)throw Error();let h=await resp.json();if(!paused&&h){alive=true;current=h;let stamp=Date.now(),gap=Math.min(120,Math.round((stamp-(historyData.at(-1)?.stamp||stamp))/1000)-1);for(let n=0;n<gap;n++)historyData.push({});h.stamp=stamp;recordSample(h);historyData.push(h);historyData=historyData.slice(-121);sampleTime=new Date().toLocaleTimeString()}}
-catch{if(!paused){alive=false;current={pm:'Collector offline. Restart Pulse.exe.'};historyData=[];sampleTime='Offline'}}
+try{let resp=await fetch('data',{signal:AbortSignal.timeout(3000)});if(!resp.ok)throw Error();let h=await resp.json();if(document.title==='Pulse stopped')document.title='Pulse | Gaming monitor';if(!paused&&h){alive=true;current=h;let stamp=Date.now(),gap=Math.min(120,Math.round((stamp-(historyData.at(-1)?.stamp||stamp))/1000)-1);for(let n=0;n<gap;n++)historyData.push({});h.stamp=stamp;recordSample(h);historyData.push(h);historyData=historyData.slice(-121);sampleTime=new Date().toLocaleTimeString()}}
+catch{document.title='Pulse stopped';if(!paused){alive=false;current={pm:'Collector offline. Restart Pulse.exe.'};historyData=[];sampleTime='Offline'}}
 finally{busy=false}if(!paused)render()}
 $('pause').innerHTML=icon('pause');$('pause').onclick=()=>{paused=!paused;$('pause').innerHTML=icon(paused?'play':'pause');$('pause').ariaLabel=paused?'Resume display':'Pause display';if(!paused){historyData=[];poll()}render()}
 let phoneTimer,phoneBusy=false,phoneImageURL='',phoneSite=''
@@ -745,7 +756,29 @@ $('phoneCode').onclick=()=>showPhone('code')
 $('phoneOff').onclick=()=>showPhone('off')
 $('phonePanel').ontoggle=()=>{clearTimeout(phoneTimer);if($('phonePanel').open)showPhone()}
 $('modal').addEventListener('close',()=>{clearTimeout(phoneTimer);$('phonePanel').open=false;put('pairPin','')})
-$('settings').onclick=()=>$('modal').showModal();$('closeBtn').onclick=()=>$('modal').close()
+let desktopSaving=false
+async function desktopMode(action='status'){
+ if(desktopSaving)return
+ desktopSaving=true
+ const tray=$('trayMode'),login=$('loginMode')
+ tray.disabled=login.disabled=true
+ try{
+ const r=await fetch('desktop?action='+action,{method:'POST',headers:{'X-Pulse':'1'},signal:AbortSignal.timeout(8000)})
+ if(!r.ok)throw Error()
+ const d=await r.json()
+ if(typeof d.background!=='boolean'||typeof d.startup!=='boolean')throw Error()
+ tray.checked=d.background
+ login.checked=d.startup
+ let msg=d.background?(d.startup?'Pulse will start in the tray when you sign in. ':'')+'Closing the dashboard keeps monitoring and mobile access running. Click the tray icon to reopen or right-click to quit.':d.startup?'Pulse opens a window at sign-in. Turn on Run in background to start directly in the tray.':'Enable both options to start Pulse in the tray and keep your phone connected when the dashboard closes.'
+ if(d.background&&!d.icon)msg='Waiting for the Windows tray. Keep this window open until the icon appears.'
+ put('desktopNote',d.error||msg)
+ tray.disabled=login.disabled=false
+ }catch{put('desktopNote','Could not confirm Windows settings. Reopen Settings to retry.')}
+ finally{desktopSaving=false}
+}
+$('trayMode').onchange=()=>desktopMode($('trayMode').checked?'tray-on':'tray-off')
+$('loginMode').onchange=()=>desktopMode($('loginMode').checked?'startup-on':'startup-off')
+$('settings').onclick=()=>{$('modal').showModal();desktopMode()};$('closeBtn').onclick=()=>$('modal').close()
 if(!document.fullscreenEnabled)$('expand').style.display='none'
 $('expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 $('game').onclick=()=>{if(!activeGame)return;selection=selection==='Auto'?activeGame:'Auto';render();savePrefs()}
@@ -788,7 +821,7 @@ async function checkUpdate(){
  if(offer){put('notes',j.notes.slice(0,900));$('apply').hidden=false;put('notice','Pulse '+offer+' is ready · Review update');$('notice').hidden=false}
  }catch(e){put('updateStatus',e.message)}finally{$('check').disabled=false}
 }
-$('notice').onclick=()=>{$('modal').showModal();$('modal').scrollTop=0}
+$('notice').onclick=()=>{$('modal').showModal();desktopMode();$('modal').scrollTop=0}
 $('check').onclick=checkUpdate
 $('shortcut').onclick=async()=>{
  $('shortcut').disabled=true

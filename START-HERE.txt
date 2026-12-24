@@ -16,8 +16,8 @@ moving the failed version aside. Settings are in %APPDATA%\Pulse.
    The app opens in an Edge window, falling back to your browser.
    It requires no Go installation. Use the expand icon on your
    portrait monitor. The default target is 480 Hz.
-3. Open the sliders icon for settings or to quit. Closing the window
-   without using Quit stops the collector after about two minutes
+3. Open the sliders icon for settings or to quit. With background mode off, closing
+   the window without using Quit stops the collector after about two minutes
    without requests. Pausing freezes the display only. Resuming
    starts a new graph. Preferences save locally.
 
@@ -78,6 +78,14 @@ slowest 1% and 0.1% of intervals over up to 60 seconds, after
 at least 100 and 1,000 frames respectively. The graph samples once
 a second. On target is the share of valid visible samples meeting
 the selected target. The target does not change your monitor.
+
+WINDOWS TRAY AND STARTUP
+
+Open Settings and enable Run in background and Launch at sign-in. Both are off by default. With both on, Pulse starts directly in the notification area when you sign in to Windows. Leave Pulse.exe in its current folder. To move it, turn off Launch at sign-in first and re-enable it from the new location.
+
+With Run in background enabled, closing the dashboard leaves the collector and any enabled phone link running. Click the Pulse tray icon (it may be under the hidden icons arrow) or open Pulse from Start to bring the dashboard back. Right-click the icon and choose Quit Pulse to stop monitoring and mobile access. The optional CPU sensor service has its own separate lifecycle.
+
+Launch at sign-in alone opens the dashboard. Run in background alone keeps Pulse running once you start it manually. Sign-in startup uses a per-user Windows Run entry. If Windows disables the entry, check Startup apps. When the tray is unavailable at sign-in, Pulse opens the dashboard.
 
 MOBILE DASHBOARD FOR WINDOWS
 

@@ -324,8 +324,19 @@ func main() {
 		fmt.Println(version)
 		return
 	}
+	var arg string
+	if len(os.Args) == 2 {
+		arg = os.Args[1]
+	}
+	instance, primary := pulseInstance(arg)
+	if !primary {
+		return
+	}
+	if instance != 0 {
+		defer windows.CloseHandle(instance)
+	}
 	bench.load()
-	phone := makePhone()
+	restorePinned()
 	ln, e := net.Listen("tcp4", "127.0.0.1:0")
 	if e != nil {
 		alert(e.Error())
@@ -338,6 +349,13 @@ func main() {
 	var seen atomic.Int64
 	seen.Store(time.Now().Unix())
 	quit := make(chan struct{}, 1)
+	tray := newPulseTray(quit)
+	defer tray.close()
+	desktop := loadDesktop(tray)
+	quiet := desktop.silentStartup(arg)
+	desktop.keepAlive()
+	phone := makePhone()
+	url := "http://" + host + base
 	server := http.Server{ReadHeaderTimeout: 3 * time.Second, IdleTimeout: 10 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Host != host || !strings.HasPrefix(r.URL.Path, base) {
 			http.NotFound(w, r)
@@ -352,6 +370,8 @@ func main() {
 			return
 		}
 		switch op {
+		case "desktop":
+			desktop.endpoint(w, r)
 		case "mobile":
 			phone.desktop(w, r)
 		case "brand.png":
@@ -422,7 +442,7 @@ func main() {
 		}
 	})}
 	go server.Serve(ln)
-	if !launch("http://" + host + base) {
+	if !quiet && !launch(url) {
 		phone.stop()
 		alert("Could not open Edge or your default browser.")
 		return
@@ -441,13 +461,33 @@ func main() {
 	go lhm()
 	go watchStreamlabs(ctx)
 	go monitor()
+	ticker := time.NewTicker(750 * time.Millisecond)
+	defer ticker.Stop()
+	var lastOpen time.Time
+	open := func() {
+		if time.Since(lastOpen) < 1500*time.Millisecond {
+			return
+		}
+		lastOpen = time.Now()
+		seen.Store(lastOpen.Unix())
+		if !activatePulse() && !launch(url) {
+			go alert("Could not open the Pulse dashboard.")
+		}
+	}
 loop:
 	for {
 		select {
+		case <-tray.open:
+			open()
 		case <-quit:
 			break loop
-		case <-time.After(2 * time.Second):
-			if time.Now().Unix()-seen.Load() > 125 {
+		case <-ticker.C:
+			if instance != 0 {
+				if result, e := windows.WaitForSingleObject(instance, 0); e == nil && result == windows.WAIT_OBJECT_0 {
+					open()
+				}
+			}
+			if !desktop.keepAlive() && time.Now().Unix()-seen.Load() > 125 {
 				break loop
 			}
 		}

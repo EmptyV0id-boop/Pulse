@@ -37,6 +37,14 @@ The service runs as LocalSystem for hardware access and keeps sampling when Puls
 
 Use **Uninstall sensor service** in the same panel to stop and remove it for all users before deleting Pulse. Removal requires Windows approval and leaves PawnIO alone. In-app updates replace only the dashboard and its bundled setup. To replace an installed reader, uninstall and reinstall it from Settings. To keep using session mode, skip installation.
 
+## Windows tray and startup
+
+Open Settings and enable Run in background and Launch at sign-in. Both are off by default. With both on, Pulse starts directly in the notification area when you sign in to Windows. Leave Pulse.exe in its current folder. To move it, turn off Launch at sign-in first and re-enable it from the new location.
+
+With Run in background enabled, closing the dashboard leaves the collector and any enabled phone link running. Click the Pulse tray icon (it may be under the hidden icons arrow) or open Pulse from Start to bring the dashboard back. Right-click the icon and choose Quit Pulse to stop monitoring and mobile access. The optional CPU sensor service has its own separate lifecycle.
+
+Launch at sign-in alone opens the dashboard. Run in background alone keeps Pulse running once you start it manually. Sign-in startup uses a per-user Windows Run entry. If Windows disables the entry, check Startup apps. When the tray is unavailable at sign-in, Pulse opens the dashboard.
+
 ## Mobile dashboard for Windows
 
 1. Install Tailscale on the PC and iPhone from https://tailscale.com/download and sign in to the same personal network on both.
