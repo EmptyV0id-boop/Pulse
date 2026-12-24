@@ -31,6 +31,16 @@ func TestMobile(t *testing.T) {
 		}
 		return w
 	}
+	h.touch, h.app = []byte("touch"), []byte("app")
+	for path, want := range map[string]string{"/touch-131.png": "touch", "/apple-touch-icon.png": "touch", "/app-131.png": "app"} {
+		w := req("GET", path, "", nil)
+		if w.Code != 200 || w.Header().Get("Content-Type") != "image/png" || w.Body.String() != want {
+			t.Fatal(path)
+		}
+	}
+	if !strings.Contains(req("GET", "/", "", nil).Body.String(), "/touch-131.png") || !strings.Contains(req("GET", "/app.webmanifest?v=131", "", nil).Body.String(), "/app-131.png") {
+		t.Fatal("missing home screen artwork")
+	}
 	if serveAddress.FindString("Available on "+site+"/") != site {
 		t.Fatal("url")
 	}

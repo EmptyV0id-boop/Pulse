@@ -30,20 +30,20 @@ var recoveryWorker []byte
 
 // The phone has a separate listener. Only the desktop can authorize pairing.
 type phoneHub struct {
-	mu              sync.Mutex
-	file            string
-	enabled         bool
-	hash            string
-	pin             string
-	expires         time.Time
-	tries           int
-	address, notice string
-	connected       time.Time
-	cancel          context.CancelFunc
-	workers         sync.WaitGroup
-	launch          func(context.Context)
-	sample          func() M
-	icon            []byte
+	mu               sync.Mutex
+	file             string
+	enabled          bool
+	hash             string
+	pin              string
+	expires          time.Time
+	tries            int
+	address, notice  string
+	connected        time.Time
+	cancel           context.CancelFunc
+	workers          sync.WaitGroup
+	launch           func(context.Context)
+	sample           func() M
+	icon, touch, app []byte
 }
 
 func mobileData(h M, chosen string) M {
@@ -237,9 +237,17 @@ func (p *phoneHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "image/png")
 			w.Write(p.icon)
 			return
+		case "/touch-131.png", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png":
+			w.Header().Set("Content-Type", "image/png")
+			w.Write(p.touch)
+			return
+		case "/app-131.png":
+			w.Header().Set("Content-Type", "image/png")
+			w.Write(p.app)
+			return
 		case "/app.webmanifest":
 			w.Header().Set("Content-Type", "application/manifest+json")
-			io.WriteString(w, `{"name":"Pulse","short_name":"Pulse","start_url":"/","display":"standalone","background_color":"#090a10","theme_color":"#090a10","icons":[{"src":"/icon.png","type":"image/png","sizes":"any"}]}`)
+			io.WriteString(w, `{"name":"Pulse","short_name":"Pulse","start_url":"/","display":"standalone","background_color":"#090a10","theme_color":"#090a10","icons":[{"src":"/app-131.png","type":"image/png","sizes":"512x512"}]}`)
 			return
 		case "/stats":
 			c, e := r.Cookie(phoneCookie)

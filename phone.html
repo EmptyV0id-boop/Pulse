@@ -1,7 +1,7 @@
 <!doctype html><html lang="en">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090a10"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pulse">
-<link rel="apple-touch-icon" href="/icon.png"><link rel="manifest" href="/app.webmanifest"><title>Pulse</title>
+<link rel="apple-touch-icon" sizes="180x180" href="/touch-131.png"><link rel="manifest" href="/app.webmanifest?v=131"><title>Pulse</title>
 <style>
 *{box-sizing:border-box}html{background:#090a10;color:#f6f5ff;color-scheme:dark;font:15px -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
 body{--pad:clamp(10px,2vmin,22px);margin:auto;max-width:1280px;padding:max(env(safe-area-inset-top),var(--pad)) max(env(safe-area-inset-right),var(--pad)) max(env(safe-area-inset-bottom),var(--pad)) max(env(safe-area-inset-left),var(--pad));height:100dvh;display:flex;flex-direction:column;gap:var(--pad)}
@@ -84,6 +84,11 @@ h2 svg,.widePlot,#idleNote,.deskStats{display:none}
  #lows b{display:inline;margin-left:6px;font-size:1.1em}
  }
 }
+/* Keep the live view stationary. Only the grid can scroll if space runs out. */
+html.liveView,html.liveView body{overflow:hidden;overscroll-behavior:none}
+.liveView body{position:fixed;inset:0;width:100%}
+.liveView main{overflow-y:auto;overscroll-behavior:none}
+.liveView article{min-height:min-content}
 </style>
 <header><span class="brand"><img src="/icon.png" alt="">Pulse</span><span id="state" role="status">Connecting</span><button id="awake" hidden aria-pressed="false">Keep awake</button></header>
 <form id="pair" hidden>
@@ -187,6 +192,7 @@ function drawCharts(){
 }
 window.addEventListener('resize',drawCharts)
 function mode(id,label){
+ document.documentElement.classList.toggle('liveView',id==='board')
  for(const k of ['board','pair','more'])$(k).hidden=k!==id
  put('state',label);$('state').className=id==='board'?'live':''
  $('awake').hidden=id!=='board'||!navigator.wakeLock

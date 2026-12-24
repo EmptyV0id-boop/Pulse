@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"context"
+	_ "embed"
 	"golang.org/x/sys/windows"
 	"net"
 	"net/http"
@@ -12,9 +13,15 @@ import (
 	"time"
 )
 
+//go:embed mobile-180.png
+var touchIcon []byte
+
+//go:embed mobile-512.png
+var appIcon []byte
+
 func makePhone() *phoneHub {
 	root, e := os.UserConfigDir()
-	p := &phoneHub{icon: logo}
+	p := &phoneHub{icon: logo, touch: touchIcon, app: appIcon}
 	if e == nil {
 		p.file = filepath.Join(root, "Pulse", "mobile-v1")
 	}

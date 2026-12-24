@@ -20,7 +20,7 @@ func check(err error) {
 }
 
 // Render the waveform at each display scale with rounded joins and caps.
-func icon(n int) image.Image {
+func icon(n int, rounded bool) image.Image {
 	points := [][2]float64{{14, 53}, {30, 53}, {41, 23}, {56, 78}, {68, 39}, {75, 53}, {86, 53}}
 	img := image.NewNRGBA(image.Rect(0, 0, n, n))
 	width := math.Max(4.2, 75/float64(n))
@@ -30,7 +30,7 @@ func icon(n int) image.Image {
 			for i := 0; i < 4; i++ {
 				for j := 0; j < 4; j++ {
 					u, v := (float64(x)+(float64(i)+.5)/4)*100/float64(n), (float64(y)+(float64(j)+.5)/4)*100/float64(n)
-					if math.Hypot(math.Max(math.Abs(u-50)-25, 0), math.Max(math.Abs(v-50)-25, 0)) > 23 {
+					if rounded && math.Hypot(math.Max(math.Abs(u-50)-25, 0), math.Max(math.Abs(v-50)-25, 0)) > 23 {
 						continue
 					}
 					a++
@@ -71,9 +71,17 @@ func main() {
 	}
 	var rs winres.ResourceSet
 	rs.SetVersionInfo(info)
+	// Home Screen launchers mask the square themselves. Transparent padding
+	// would expose the launcher background around the gradient.
+	for _, size := range []int{180, 512} {
+		f, err := os.Create(fmt.Sprintf("mobile-%d.png", size))
+		check(err)
+		check(png.Encode(f, icon(size, false)))
+		check(f.Close())
+	}
 	var images []image.Image
 	for _, n := range []int{256, 128, 96, 64, 48, 40, 32, 24, 20, 16} {
-		im := icon(n)
+		im := icon(n, true)
 		images = append(images, im)
 		if n == 96 {
 			f, e := os.Create("brand.png")
