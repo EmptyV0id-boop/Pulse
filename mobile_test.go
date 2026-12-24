@@ -1,0 +1,112 @@
+package main
+
+import (
+	"context"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestMobile(t *testing.T) {
+	const site = "https://pc.example.ts.net:8443"
+	h := &phoneHub{file: filepath.Join(t.TempDir(), "pair"), enabled: true, address: site + "/", sample: func() M {
+		return mobileData(M{"cpu": 55, "cpuInfo": "SECRET", "games": M{"SECRET.exe": M{"title": "Game", "fps": 120.0, "pid": 91023}}}, "")
+	}}
+	req := func(method, path, body string, c *http.Cookie) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(method, site+path, strings.NewReader(body))
+		r.Header.Set("Origin", site)
+		r.Header.Set("X-Pulse", "1")
+		if c != nil {
+			r.AddCookie(c)
+		}
+		w := httptest.NewRecorder()
+		if strings.HasPrefix(path, "/admin") {
+			h.desktop(w, r)
+		} else {
+			h.ServeHTTP(w, r)
+		}
+		return w
+	}
+	if serveAddress.FindString("Available on "+site+"/") != site {
+		t.Fatal("url")
+	}
+	if req("GET", "/stats", "", nil).Code != 401 {
+		t.Fatal("unpaired access")
+	}
+	for _, path := range []string{"/data", "/quit", "/install", "/mobile", "/prefs", "/memory-apps", "/service-install"} {
+		if req("POST", path, "", nil).Code != 404 {
+			t.Fatal(path)
+		}
+	}
+	code := func() string {
+		req("POST", "/admin?action=code", "", nil)
+		if len(h.pin) != 6 {
+			t.Fatal("pin")
+		}
+		return h.pin
+	}
+	pin := code()
+	if r := req("POST", "/admin?action=qr", "", nil); r.Code != 200 || !strings.HasPrefix(r.Body.String(), "\x89PNG") {
+		t.Fatal("qr")
+	}
+	for i := 0; i < 5; i++ {
+		if req("POST", "/pair", "bad", nil).Code != 403 {
+			t.Fatal("attempts")
+		}
+	}
+	if req("POST", "/pair", pin, nil).Code != 403 {
+		t.Fatal("lockout")
+	}
+	pin = code()
+	h.expires = time.Now().Add(-time.Second)
+	if req("POST", "/pair", pin, nil).Code != 403 {
+		t.Fatal("expired")
+	}
+	pin = code()
+	r := httptest.NewRequest("POST", site+"/pair", strings.NewReader(pin))
+	r.Header.Set("Origin", "https://evil.invalid")
+	r.Header.Set("X-Pulse", "1")
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if w.Code != 403 {
+		t.Fatal("origin")
+	}
+	pair := func(pin string) *http.Cookie {
+		response := req("POST", "/pair", pin, nil)
+		if response.Code != 204 {
+			t.Fatal(response.Body.String())
+		}
+		cookie := response.Result().Cookies()[0]
+		if !cookie.Secure || !cookie.HttpOnly || cookie.SameSite != http.SameSiteStrictMode {
+			t.Fatal("cookie")
+		}
+		return cookie
+	}
+	c := pair(pin)
+	if req("POST", "/pair", pin, nil).Code != 403 {
+		t.Fatal("replay")
+	}
+	got := req("GET", "/stats", "", c)
+	raw, _ := io.ReadAll(got.Body)
+	if got.Code != 200 || strings.Contains(string(raw), "SECRET") || strings.Contains(string(raw), "pid") || !strings.Contains(string(raw), "Game") {
+		t.Fatal(string(raw))
+	}
+	restored := phoneHub{file: h.file, launch: func(context.Context) {}}
+	restored.restore()
+	defer restored.stop()
+	if !restored.enabled || restored.hash != phoneDigest(c.Value) {
+		t.Fatal("persistence")
+	}
+	next := pair(code())
+	if req("GET", "/stats", "", c).Code != 401 {
+		t.Fatal("replaced phone")
+	}
+	req("POST", "/admin?action=off", "", nil)
+	if req("GET", "/stats", "", next).Code != 503 {
+		t.Fatal("revocation")
+	}
+}

@@ -188,6 +188,15 @@ html{scrollbar-gutter:stable}
 #threadMap b{display:block;margin-top:4px}
 @media(max-width:1080px){.detailsBtn span{display:none}.detailsBtn{padding:0 6px}#deviceGrid>section>.row:first-child{flex-wrap:wrap;gap:6px}}
 @media(max-width:520px){#activity{padding:14px}#activityTiles{grid-template-columns:repeat(2,minmax(0,1fr))}#seriesSummary b{font-size:14px}#activityPanel{padding:11px}#activity .activityTools{flex-wrap:wrap}#activity .activityTools>*{flex:auto}#seriesSummary{overflow-wrap:anywhere}#activity .row{flex-wrap:wrap}}
+#phonePanel{margin:16px 0;border:1px solid var(--line);border-radius:14px;padding:13px;background:#101118}
+#phonePanel summary{cursor:pointer;color:#e4dcff;font-weight:600}
+#phonePanel p{overflow-wrap:anywhere;user-select:text;font-size:14px;margin:10px 0}
+#phonePanel .row{flex-wrap:wrap;gap:7px}
+#phonePanel button{width:auto;min-height:34px;padding:6px 10px;margin:0;font-size:14px}
+#pairImage{display:block;width:180px;max-width:100%;margin:14px auto;border-radius:8px}
+#pairImage[hidden],#phonePanel [hidden]{display:none}
+#pairPin{font-size:26px;color:var(--a);letter-spacing:5px;text-align:center;margin:12px 0}
+#phonePanel a{color:var(--a)}
 </style>
 <main>
 <header><div class=group><img id=logo src="brand.png" alt=""><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" data-i=settings></button></div></header>
@@ -287,6 +296,19 @@ html{scrollbar-gutter:stable}
 <h2>Pulse v__VERSION__</h2><p id=updateStatus role=status>Updates via GitHub</p><p id=notes></p>
 <button id=apply hidden>Update &amp; restart</button><button id=check>Check for updates</button>
 <label>Check GitHub on startup<input type=checkbox id=autoCheck checked></label><p id=saved>Preferences save on this PC</p>
+<details id=phonePanel>
+<summary>Mobile dashboard</summary>
+<p>Connect your PC and iPhone to the same <a href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Tailscale account</a>. Pulse uses private HTTPS on port 8443 while running. Only readings and the detected game title are shared with your paired phone. HTTPS registers the PC’s Tailscale DNS name in public certificate logs.</p>
+<p id=phoneStatus role=status></p>
+<div id=phoneLink hidden>
+<img id=pairImage alt="Open Pulse on your phone" hidden>
+<p id=phoneURL></p>
+<p>Scan the QR in Camera. In Safari, choose Share → Add to Home Screen, then open Pulse from that icon. Choose New code here and enter it on the phone. Pairing replaces the previous session.</p>
+<div id=pairPin></div>
+<p id=pairLimit hidden>Valid for 3 minutes or 5 attempts. Keep this code private.</p>
+</div>
+<div class=row><button id=phoneStart>Enable mobile</button><button id=phoneCode hidden>New code</button><button id=phoneOff hidden>Disable &amp; unpair</button></div>
+</details>
 <button id=shortcut>Restore Start menu shortcut</button><p id=shortcutStatus role=status></p>
 <label>Refresh target<select id=target><option>600</option><option>540</option><option>500</option><option selected>480</option><option>360</option><option>280</option><option>240</option><option>200</option><option>180</option><option>165</option><option>144</option><option>120</option><option>100</option><option>90</option><option>75</option><option>60</option></select></label>
 <label>Graph history<select id=range><option value=60>60 seconds</option><option value=30>30 seconds</option><option value=120>2 minutes</option></select></label>
@@ -673,6 +695,56 @@ try{let resp=await fetch('data',{signal:AbortSignal.timeout(3000)});if(!resp.ok)
 catch{if(!paused){alive=false;current={pm:'Collector offline. Restart Pulse.exe.'};historyData=[];sampleTime='Offline'}}
 finally{busy=false}if(!paused)render()}
 $('pause').innerHTML=icon('pause');$('pause').onclick=()=>{paused=!paused;$('pause').innerHTML=icon(paused?'play':'pause');$('pause').ariaLabel=paused?'Resume display':'Pause display';if(!paused){historyData=[];poll()}render()}
+let phoneTimer,phoneBusy=false,phoneImageURL='',phoneSite=''
+async function phoneFetch(action){
+ return fetch('mobile?action='+action,{method:'POST',headers:{'X-Pulse':'1'},signal:AbortSignal.timeout(5000)})
+}
+async function showPhone(action='status'){
+ if(phoneBusy)return
+ clearTimeout(phoneTimer);phoneBusy=true
+ try{
+ const r=await phoneFetch(action)
+ if(!r.ok)throw Error()
+ const d=await r.json()
+ put('phoneStatus',!d.on?'Sharing is off.':d.live?'Phone connected · Read only':d.url&&d.paired?'Paired · Waiting for phone':d.notice)
+ const link=d.notice?.match(/https:\/\/login[.]tailscale[.]com\/\S+/)
+ if(link&&!d.url){
+ const a=document.createElement('a')
+ a.href=link[0];a.target='_blank';a.rel='noopener noreferrer';a.textContent='Review Tailscale approval'
+ put('phoneStatus','');$('phoneStatus').append(a)
+ }
+ $('phoneStart').hidden=!!d.url
+ put('phoneStart',d.on?'Retry':'Enable mobile')
+ $('phoneOff').hidden=!d.on
+ $('phoneCode').hidden=$('phoneLink').hidden=!d.url
+ put('phoneURL',d.url)
+ put('pairPin',d.code)
+ $('pairLimit').hidden=!d.code
+ if(phoneSite!==d.url){
+ if(phoneImageURL)URL.revokeObjectURL(phoneImageURL)
+ $('pairImage').hidden=true
+ phoneSite=''
+ if(d.url){
+ const qr=await phoneFetch('qr')
+ if(qr.ok){
+ phoneImageURL=URL.createObjectURL(await qr.blob())
+ $('pairImage').src=phoneImageURL
+ $('pairImage').hidden=false
+ phoneSite=d.url
+ }
+ }
+ }
+ }catch{put('phoneStatus','Cannot read mobile settings. Reopen this panel to retry.')}
+ finally{
+ phoneBusy=false
+ if($('modal').open&&$('phonePanel').open)phoneTimer=setTimeout(()=>showPhone(),2000)
+ }
+}
+$('phoneStart').onclick=()=>showPhone('on')
+$('phoneCode').onclick=()=>showPhone('code')
+$('phoneOff').onclick=()=>showPhone('off')
+$('phonePanel').ontoggle=()=>{clearTimeout(phoneTimer);if($('phonePanel').open)showPhone()}
+$('modal').addEventListener('close',()=>{clearTimeout(phoneTimer);$('phonePanel').open=false;put('pairPin','')})
 $('settings').onclick=()=>$('modal').showModal();$('closeBtn').onclick=()=>$('modal').close()
 if(!document.fullscreenEnabled)$('expand').style.display='none'
 $('expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()

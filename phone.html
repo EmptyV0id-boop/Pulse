@@ -1,0 +1,135 @@
+<!doctype html><html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a10"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pulse">
+<link rel="apple-touch-icon" href="/icon.png"><link rel="manifest" href="/app.webmanifest"><title>Pulse</title>
+<style>
+*{box-sizing:border-box}html{background:#090a10;color:#f6f5ff;color-scheme:dark;font:15px -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
+body{--pad:clamp(10px,2vmin,22px);margin:auto;max-width:1280px;padding:max(env(safe-area-inset-top),var(--pad)) max(env(safe-area-inset-right),var(--pad)) max(env(safe-area-inset-bottom),var(--pad)) max(env(safe-area-inset-left),var(--pad));height:100dvh;display:flex;flex-direction:column;gap:var(--pad)}
+[hidden]{display:none!important}header,.row,.brand{display:flex;align-items:center;gap:9px}header{min-height:36px}.brand{font-weight:700;font-size:23px;letter-spacing:-1px}.brand img{width:32px;border-radius:9px}#state{margin-left:auto;font-size:13px;color:#ffbb85}#state:before{content:'●';margin-right:6px;font-size:11px}#state.live{color:#58dfc6}
+button,input{font:inherit;color:inherit;border:1px solid #313140;background:#191a25;border-radius:11px;padding:10px 13px}button{font-weight:600;font-size:13px;cursor:pointer;touch-action:manipulation}button[aria-pressed=true]{background:#292041;color:#c1aaff;border-color:#755ebb}
+form,article{background:linear-gradient(130deg,#181922,#101117);border:1px solid #292a37;border-radius:18px;padding:clamp(13px,2.3vmin,25px);min-width:0}
+form{margin:auto;width:min(100%,375px);padding:26px}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.8px}p{color:#b9bacb;line-height:1.5;font-size:14px;margin:12px 0}form input,form button{width:100%;text-align:center}input{font-size:26px;letter-spacing:.3em}form button{background:#ac93ff;color:#160f27;margin-top:12px;font-size:16px;padding:13px}#error{color:#ffad87}
+main{display:grid;gap:clamp(9px,1.6vmin,18px);min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.65fr 1.2fr 1fr 1fr;flex:1}
+article{--c:#ac95ff;display:flex;flex-direction:column;justify-content:space-between;gap:8px;position:relative;overflow:hidden}
+h2{font-size:clamp(14px,2.2vmin,19px);letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}h2:before{content:'';display:inline-block;background:var(--c);width:7px;height:7px;border-radius:50%;margin:0 8px 2px 0}
+.val{color:var(--c);font-size:clamp(28px,5vmin,60px);font-weight:700;line-height:1;letter-spacing:-1.4px}
+small,.sub{color:#afb0c1;font-size:clamp(12px,1.85vmin,17px);font-weight:500;letter-spacing:0}.sub{line-height:1.5;overflow-wrap:anywhere}.sub b{font-weight:650;color:#f4f3fe}canvas{contain:size;min-height:0;width:100%;height:clamp(32px,6vmin,86px);min-width:0;flex:1 1 0}
+#game{grid-column:1/-1;background:radial-gradient(ellipse at 5% 5%,#27213e,#12121c 74%)}#game .val{font-size:clamp(58px,11vmin,114px);color:white;letter-spacing:-4px}#game .row{flex:1}#game h2{font-size:clamp(17px,2.5vmin,23px)}#game small{color:var(--c);font-weight:650}#game .sub{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px 9px}
+.minor .val{font-size:clamp(23px,3.9vmin,42px)}#gpuCard{--c:#59dfcd}#cpuCard{--c:#ffb47a}#netCard{--c:#86bcff}#diskCard{--c:#f2adce}#slCard{--c:#70dfb2}
+#more{margin:auto;text-align:center;max-width:320px}#more h1{font-size:22px}
+@media(min-width:620px){main{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1.55fr 1fr}#game{grid-column:span 2}#game .row{flex-wrap:wrap}#game canvas{flex:0 0 100%;height:clamp(42px,11vmin,140px)}article{gap:12px}.row{flex-wrap:wrap}.sub{font-size:clamp(13px,1.9vmin,17px)}}
+@media(min-width:620px) and (max-height:520px){body{--pad:8px}article{padding:11px;gap:5px}main{gap:8px;grid-template-rows:1.4fr 1fr}#game canvas{height:37px}#game .val{font-size:47px}.sub,small{font-size:12px}.val{font-size:32px}.minor .val{font-size:23px}#game .row{gap:4px}#game h2{font-size:15px}}
+@media(max-width:380px){.brand{font-size:19px}header{gap:6px}header button{padding:9px 7px}article{padding:10px}.sub{font-size:11px}}
+</style>
+<header><span class="brand"><img src="/icon.png" alt="">Pulse</span><span id="state" role="status">Connecting</span><button id="awake" hidden aria-pressed="false">Keep awake</button></header>
+<form id="pair" hidden>
+<h1>Pair with your PC</h1><p>In Pulse on Windows, open Settings → Mobile dashboard → New code.</p>
+<input id="number" aria-label="Six-digit pairing code" inputmode="numeric" pattern="[0-9]{6}" required maxlength="6" autocomplete="one-time-code" placeholder="000000">
+<button>Pair this phone</button><p id="error" role="status"></p><p>For a Home Screen shortcut, add this page in Safari first, then enter the code from the shortcut.</p></form>
+<div id="more" hidden><h1>Looking for your PC</h1><p>Keep Pulse open and Tailscale connected on both devices. Reconnecting automatically…</p></div>
+<main id="board" hidden>
+<article id="game"><h2 id="gameName">Waiting for game</h2><div class="row"><div><span class="val" id="fps">—</span> <small>FPS</small></div><canvas id="fpsChart"></canvas></div><div id="lows" class="sub"></div></article>
+<article id="gpuCard"><h2>GPU</h2><div class="val" id="gpu"></div><canvas id="gpuChart"></canvas><div class="sub" id="gpuInfo"></div></article>
+<article id="cpuCard"><h2>CPU</h2><div class="val" id="cpu"></div><canvas id="cpuChart"></canvas><div class="sub" id="cpuInfo"></div></article>
+<article class="minor"><h2>Memory</h2><div id="ram" class="val"></div><div id="memory" class="sub"></div></article>
+<article class="minor" id="slCard"><h2>Streamlabs</h2><div id="sl" class="val"></div><div class="sub" id="stream"></div></article>
+<article class="minor" id="netCard"><h2>Network</h2><div id="down" class="val"></div><div id="net" class="sub"></div></article>
+<article class="minor" id="diskCard"><h2>Disk activity</h2><div id="busy" class="val"></div><div id="disk" class="sub"></div></article>
+</main>
+<script>
+const $=id=>document.getElementById(id),put=(id,t)=>$(id).textContent=t,ok=Number.isFinite
+const fmt=(n,u='',d=0)=>ok(n)?n.toFixed(d)+u:'—',div=(n,d)=>ok(n)&&d>0?n/d:undefined
+let points=[],lastGame,lastTime=0,timer,inflight=false,lock,keep=false
+function details(id,rows){
+ $(id).replaceChildren(...rows.map(([name,v])=>{
+ const span=document.createElement('span'),b=document.createElement('b')
+ b.textContent=v;span.append(name+' ',b)
+ if(id!=='lows')span.style.display='block'
+ return span
+ }))
+}
+function chart(id,k,color,limit){
+ const c=$(id),w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio
+ c.width=w*r;c.height=h*r
+ const ctx=c.getContext('2d');ctx.scale(r,r)
+ const top=limit||Math.max(1,...points.map(p=>p[k]||0))*1.08
+ const fill=ctx.createLinearGradient(0,0,0,h)
+ fill.addColorStop(0,color+'40');fill.addColorStop(1,color+'00')
+ ctx.fillStyle=fill
+ let prev=null
+ points.forEach((p,i)=>{
+ const x=2+(w-4)*(60-points.length+i)/59,y=h-3-(h-6)*p[k]/top
+ if(!ok(p[k])){prev=null;return}
+ if(prev){ctx.beginPath();ctx.moveTo(prev.x,h);ctx.lineTo(prev.x,prev.y);ctx.lineTo(x,y);ctx.lineTo(x,h);ctx.fill()}
+ prev={x,y}
+ })
+ ctx.beginPath()
+ ctx.strokeStyle=color;ctx.lineWidth=2;ctx.lineJoin='round'
+ let line=false
+ points.forEach((p,i)=>{
+ const v=p[k],x=2+(w-4)*(60-points.length+i)/59,y=h-3-(h-6)*v/top
+ if(!ok(v)){line=false;return}
+ if(!line){ctx.moveTo(x,y);line=true}else ctx.lineTo(x,y)
+ if(i===points.length-1){ctx.fillStyle=color;ctx.fillRect(x-2,y-2,4,4)}
+ })
+ ctx.stroke()
+}
+function render(p){
+ if(Date.now()-lastTime>3500)points=[]
+ if(lastGame!==p.title)points.forEach(a=>delete a.fps)
+ lastGame=p.title;lastTime=Date.now();points.push(p);points=points.slice(-60)
+ put('gameName',p.title||(ok(p.fps)?'Performance':'Waiting for game'))
+ put('fps',fmt(p.fps));details('lows',[['1% low',fmt(p[100])],['0.1% low',fmt(p[1000])],['Frame',fmt(p.ms,' ms',2)]])
+ put('gpu',fmt(p.load,'%'));put('cpu',fmt(p.cpu,'%'))
+ for(const [id,t,w,c] of [['gpuInfo',p.gt,p.watts,p.clock],['cpuInfo',p.ct,p.cw,p.freq]])details(id,[[fmt(t,' °C')+' ·',fmt(w,' W')],['Clock',fmt(c,' MHz')]])
+ put('ram',fmt(div(p.ram,p.memory/100),'%'))
+ details('memory',[['RAM',fmt(div(p.ram,2**30),' GiB',1)],['VRAM',fmt(div(p.vram,1024),' GiB',1)]])
+ ;[div(p.ram,p.memory),div(p.vram,p.total)].forEach((v,i)=>{
+ if(!ok(v))return
+ const meter=document.createElement('i')
+ meter.style.cssText='display:block;height:3px;border-radius:4px;margin:3px 0;background:linear-gradient(to right,'+(i?'#af97ff':'#79baff')+' '+Math.min(100,v*100)+'%,#2a2a39 0)'
+ $('memory').children[i].append(meter)
+ })
+ const s=p.sl||{},live=s.State==='live',rec=s.Recording==='recording'
+ put('sl',live?(rec?'Live + REC':'Live'):rec?'REC':s.State==='offline'?'Idle':s.State==='reconnecting'?'Retrying':'Offline')
+ details('stream',[[fmt(s.FPS,' fps')+' ·',fmt(div(s.Kbps,1000),' Mb/s',1)],['Skip / drop',fmt(s.Skipped)+' / '+fmt(s.Dropped)]])
+ put('down',fmt(p.down,'',1));details('net',[['↓','Mbps down'],['↑',fmt(p.up,' Mbps',1)]])
+ put('busy',fmt(p.busy,'%'));details('disk',[['Read',fmt(div(p.read,1e6),' MB/s',1)],['Write',fmt(div(p.write,1e6),' MB/s',1)]])
+ chart('fpsChart','fps','#b299ff');chart('gpuChart','load','#59dfcd',100);chart('cpuChart','cpu','#ffb47a',100)
+}
+function mode(id,label){
+ for(const k of ['board','pair','more'])$(k).hidden=k!==id
+ put('state',label);$('state').className=id==='board'?'live':''
+ $('awake').hidden=id!=='board'||!navigator.wakeLock
+}
+async function poll(){
+ if(inflight||document.hidden)return
+ clearTimeout(timer);inflight=true
+ try{
+ const r=await fetch('/stats',{cache:'no-store',signal:AbortSignal.timeout(4500)})
+ if(r.status===401){points=[];mode('pair','Pairing');return}
+ if(!r.ok)throw Error()
+ const data=await r.json()
+ mode('board','Live');render(data)
+ }catch{mode('more','Offline')}
+ finally{inflight=false;if($('pair').hidden)timer=setTimeout(poll,$('board').hidden?3000:1000)}
+}
+$('pair').onsubmit=async e=>{
+ e.preventDefault()
+ try{
+ const r=await fetch('/pair',{method:'POST',headers:{'X-Pulse':'1'},body:$('number').value,signal:AbortSignal.timeout(6000)})
+ if(!r.ok){put('error',r.status===403?'Check your code or request a new one.':'Pairing failed. Retry.');return}
+ $('number').value='';put('error','');poll()
+ }catch{put('error','Check your Tailscale connection.')}
+}
+async function wake(){
+ if(!keep||document.hidden||lock)return
+ try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null;$('awake').setAttribute('aria-pressed','false');put('awake','Keep awake')})
+ $('awake').setAttribute('aria-pressed','true');put('awake','Awake ✓')
+ }catch{keep=false;put('awake','Retry awake')}
+}
+$('awake').onclick=async()=>{keep=!lock;if(lock)await lock.release();else wake()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();wake()}})
+window.addEventListener('pageshow',poll)
+poll()
+</script></html>

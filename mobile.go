@@ -1,0 +1,301 @@
+package main
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
+	_ "embed"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math/big"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+
+	qrcode "github.com/skip2/go-qrcode"
+)
+
+//go:embed phone.html
+var phonePage []byte
+
+// The phone has a separate listener. Only the desktop can authorize pairing.
+type phoneHub struct {
+	mu              sync.Mutex
+	file            string
+	enabled         bool
+	hash            string
+	pin             string
+	expires         time.Time
+	tries           int
+	address, notice string
+	connected       time.Time
+	cancel          context.CancelFunc
+	workers         sync.WaitGroup
+	launch          func(context.Context)
+	sample          func() M
+	icon            []byte
+}
+
+func mobileData(h M, chosen string) M {
+	m := M{}
+	for _, k := range strings.Fields("load gt watts clock cpu ct cw freq ram memory vram total down up read write busy") {
+		if v, ok := h[k]; ok {
+			m[k] = v
+		}
+	}
+	if s, ok := h["streamlabs"].(slSample); ok {
+		m["sl"] = s
+	}
+	games, _ := h["games"].(M)
+	if chosen == "" {
+		chosen, _ = h["focused"].(string)
+		if games[chosen] == nil {
+			best := 0.0
+			for key, row := range games {
+				g, _ := row.(M)
+				if f, _ := g["fps"].(float64); f > best {
+					best = f
+					chosen = key
+				}
+			}
+		}
+	}
+	if g, ok := games[chosen].(M); ok {
+		if !strings.HasSuffix(strings.ToLower(chosen), ".exe") {
+			m["title"] = chosen
+		}
+		for _, k := range []string{"fps", "ms", "100", "1000", "title"} {
+			if v, ok := g[k]; ok {
+				m[k] = v
+			}
+		}
+	}
+	return m
+}
+
+func (p *phoneHub) save(hash string) error {
+	if p.file == "" {
+		return fmt.Errorf("no settings folder")
+	}
+	if e := os.MkdirAll(filepath.Dir(p.file), 0700); e != nil {
+		return e
+	}
+	f, e := os.CreateTemp(filepath.Dir(p.file), "mobile-*")
+	if e != nil {
+		return e
+	}
+	defer os.Remove(f.Name())
+	_, e = f.WriteString("on\n" + hash)
+	closeErr := f.Close()
+	if e != nil {
+		return e
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	return os.Rename(f.Name(), p.file)
+}
+func (p *phoneHub) restore() {
+	data, e := os.ReadFile(p.file)
+	if e == nil && strings.HasPrefix(string(data), "on\n") {
+		p.hash = string(data[3:])
+		p.enabled = true
+		p.start()
+	}
+}
+func (p *phoneHub) start() {
+	if p.cancel != nil {
+		p.cancel()
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	p.cancel = cancel
+	p.address = ""
+	p.notice = "Connecting to Tailscale…"
+	p.workers.Add(1)
+	go func() { defer p.workers.Done(); p.launch(ctx) }()
+}
+func (p *phoneHub) stop() {
+	defer p.workers.Wait()
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.cancel != nil {
+		p.cancel()
+	}
+	p.enabled = false
+	p.pin = ""
+	p.address = ""
+	p.connected = time.Time{}
+}
+func (p *phoneHub) desktop(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" || r.Header.Get("X-Pulse") != "1" {
+		http.Error(w, "Forbidden", 403)
+		return
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	switch r.URL.Query().Get("action") {
+	case "on":
+		if p.save(p.hash) != nil {
+			http.Error(w, "Cannot save mobile settings", 500)
+			return
+		}
+		p.enabled = true
+		p.start()
+	case "off":
+		if e := os.Remove(p.file); e != nil && !os.IsNotExist(e) {
+			http.Error(w, "Cannot remove mobile settings", 500)
+			return
+		}
+		if p.cancel != nil {
+			p.cancel()
+		}
+		p.enabled = false
+		p.hash = ""
+		p.address = ""
+		p.pin = ""
+		p.notice = ""
+		p.connected = time.Time{}
+	case "code":
+		if p.enabled && p.address != "" {
+			n, e := rand.Int(rand.Reader, big.NewInt(1000000))
+			if e != nil {
+				http.Error(w, "Try again", 500)
+				return
+			}
+			p.pin = fmt.Sprintf("%06d", n.Int64())
+			p.tries = 5
+			p.expires = time.Now().Add(3 * time.Minute)
+		}
+	case "qr":
+		if p.address == "" {
+			http.NotFound(w, r)
+			return
+		}
+		png, e := qrcode.Encode(p.address, qrcode.Medium, 320)
+		if e != nil {
+			http.Error(w, "QR unavailable", 500)
+			return
+		}
+		w.Header().Set("Content-Type", "image/png")
+		w.Write(png)
+		return
+	case "status":
+	default:
+		http.NotFound(w, r)
+		return
+	}
+	if !time.Now().Before(p.expires) {
+		p.pin = ""
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(M{"on": p.enabled, "url": p.address, "notice": p.notice, "code": p.pin, "paired": p.hash != "", "live": time.Since(p.connected) < 6*time.Second})
+}
+
+const phoneCookie = "__Host-PulseMobile"
+
+func phoneDigest(s string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(s))) }
+func (p *phoneHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Referrer-Policy", "no-referrer")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; img-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+	p.mu.Lock()
+	active := p.enabled && p.address != ""
+	origin := strings.TrimSuffix(p.address, "/")
+	p.mu.Unlock()
+	if !active {
+		http.Error(w, "Offline", 503)
+		return
+	}
+	if r.Method == "GET" {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Write(phonePage)
+			return
+		case "/icon.png":
+			w.Header().Set("Content-Type", "image/png")
+			w.Write(p.icon)
+			return
+		case "/app.webmanifest":
+			w.Header().Set("Content-Type", "application/manifest+json")
+			io.WriteString(w, `{"name":"Pulse","short_name":"Pulse","start_url":"/","display":"standalone","background_color":"#090a10","theme_color":"#090a10","icons":[{"src":"/icon.png","type":"image/png","sizes":"any"}]}`)
+			return
+		case "/stats":
+			c, e := r.Cookie(phoneCookie)
+			p.mu.Lock()
+			authorized := e == nil && p.enabled && p.hash != "" && subtle.ConstantTimeCompare([]byte(phoneDigest(c.Value)), []byte(p.hash)) == 1
+			if authorized {
+				p.connected = time.Now()
+			}
+			p.mu.Unlock()
+			if !authorized {
+				http.Error(w, "Pair this phone", 401)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			data := p.sample()
+			if data == nil {
+				http.Error(w, "Waiting for PC readings", 503)
+				return
+			}
+			json.NewEncoder(w).Encode(data)
+			return
+		}
+	}
+	if r.Method != "POST" || r.URL.Path != "/pair" {
+		http.NotFound(w, r)
+		return
+	}
+	if r.Header.Get("Origin") != origin || r.Header.Get("X-Pulse") != "1" {
+		http.Error(w, "Forbidden", 403)
+		return
+	}
+	data, e := io.ReadAll(http.MaxBytesReader(w, r.Body, 6))
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if !p.enabled || p.pin == "" || !time.Now().Before(p.expires) || p.tries <= 0 {
+		http.Error(w, "Request a new code in Pulse settings.", 403)
+		return
+	}
+	p.tries--
+	if e != nil || subtle.ConstantTimeCompare(data, []byte(p.pin)) != 1 {
+		if p.tries == 0 {
+			p.pin = ""
+		}
+		http.Error(w, "Check the code or request a new one.", 403)
+		return
+	}
+	var buf [32]byte
+	rand.Read(buf[:])
+	secret := hex.EncodeToString(buf[:])
+	hash := phoneDigest(secret)
+	if p.save(hash) != nil {
+		http.Error(w, "Cannot save pairing on PC.", 500)
+		return
+	}
+	p.hash = hash
+	p.pin = ""
+	p.connected = time.Time{}
+	http.SetCookie(w, &http.Cookie{Name: phoneCookie, Value: secret, Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode, MaxAge: 90 * 86400})
+	w.WriteHeader(204)
+}
+
+var serveAddress = regexp.MustCompile(`https://[a-zA-Z0-9.-]+\.ts\.net:8443\b`)
+var approvalURL = regexp.MustCompile(`https://login\.tailscale\.com/[a-zA-Z0-9/_.?=&%-]+`)
+
+func (p *phoneHub) report(ctx context.Context, url, note string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if ctx.Err() == nil && p.enabled {
+		p.address = url
+		p.notice = note
+	}
+}

@@ -306,6 +306,7 @@ func monitor() {
 		m["streamlabs"], _ = slLatest.Load().(slSample)
 		sessions.tick(now, pid, foregroundName, m)
 		bench.tick(time.Now(), m)
+		m["sampledAt"] = time.Now().UnixMilli()
 		latest.Store(m)
 	}
 }
@@ -324,6 +325,8 @@ func main() {
 		return
 	}
 	bench.load()
+	phone := makePhone()
+	defer phone.stop()
 	ln, e := net.Listen("tcp4", "127.0.0.1:0")
 	if e != nil {
 		alert(e.Error())
@@ -343,13 +346,15 @@ func main() {
 		}
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Referrer-Policy", "no-referrer")
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
 		op := r.URL.Path[len(base):]
 		if r.Method != "GET" && (r.Method != "POST" || r.Header.Get("Origin") != "http://"+host) {
 			http.Error(w, "Forbidden", 403)
 			return
 		}
 		switch op {
+		case "mobile":
+			phone.desktop(w, r)
 		case "brand.png":
 			w.Header().Set("Content-Type", "image/png")
 			w.Write(logo)

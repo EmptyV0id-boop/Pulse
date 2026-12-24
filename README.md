@@ -37,6 +37,18 @@ The service runs as LocalSystem for hardware access and keeps sampling when Puls
 
 Use **Uninstall sensor service** in the same panel to stop and remove it for all users before deleting Pulse. Removal requires Windows approval and leaves PawnIO alone. In-app updates replace only the dashboard and its bundled setup. To replace an installed reader, uninstall and reinstall it from Settings. To keep using session mode, skip installation.
 
+## Mobile dashboard for Windows
+
+1. Install Tailscale on the PC and iPhone from https://tailscale.com/download and sign in to the same personal network on both.
+2. In Pulse for Windows choose Settings → Mobile dashboard → Enable mobile. Approve private HTTPS in Tailscale if prompted. HTTPS certificates publish the PC's Tailscale DNS name in public certificate logs. Stats require pairing.
+3. Scan the QR code in Camera and open the link in Safari. Choose Share → Add to Home Screen → Open as Web App. Launch Pulse from that icon before pairing.
+4. Click New code on the PC and enter it on the phone. A code works once, for up to three minutes and five attempts. Pairing a new browser replaces the previous one. The phone session lasts up to 90 days.
+5. Leave the PC awake with Pulse open. Keep Tailscale connected on both devices for Wi-Fi and cellular. Use Keep awake on supported phones while the page is visible. The desktop Pause button pauses only the desktop display.
+
+Mobile sharing is off by default. Once enabled it starts with Pulse. Disable & unpair stops sharing and revokes the session. Only game title and performance readings are shared. The phone cannot control applications, settings, storage scans or updates.
+
+Troubleshooting — check Tailscale is signed in, MagicDNS and HTTPS are enabled and Tailscale Serve port 8443 is available. Choose Retry if Pulse started before Tailscale connected. No public port forwarding or Funnel is needed. If you change the PC's Tailscale DNS name, scan the new link.
+
 ## Hardware history on Windows
 
 Open Details on any hardware or Streamlabs card. Select a metric and a 1, 5 or 15 minute window. Drag across the graph, use the arrow keys or choose Go to peak. Selecting a moment holds the displayed window across cards while new readings continue in the background. CPU thread loads and network adapter readings follow your selection. Select a Streamlabs loss entry to jump to its sample. CSV exports the displayed window. Choose Latest, change the time range or close Details to release the held window.
