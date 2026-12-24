@@ -20,6 +20,70 @@ small,.sub{color:#afb0c1;font-size:clamp(12px,1.85vmin,17px);font-weight:500;let
 @media(min-width:620px){main{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1.55fr 1fr}#game{grid-column:span 2}#game .row{flex-wrap:wrap}#game canvas{flex:0 0 100%;height:clamp(42px,11vmin,140px)}article{gap:12px}.row{flex-wrap:wrap}.sub{font-size:clamp(13px,1.9vmin,17px)}}
 @media(min-width:620px) and (max-height:520px){body{--pad:8px}article{padding:11px;gap:5px}main{gap:8px;grid-template-rows:1.4fr 1fr}#game canvas{height:37px}#game .val{font-size:47px}.sub,small{font-size:12px}.val{font-size:32px}.minor .val{font-size:23px}#game .row{gap:4px}#game h2{font-size:15px}}
 @media(max-width:380px){.brand{font-size:19px}header{gap:6px}header button{padding:9px 7px}article{padding:10px}.sub{font-size:11px}}
+/* Open foldables and tablets. Keep each label with its reading. */
+h2 svg,.widePlot,#idleNote,.deskStats{display:none}
+@media(min-width:600px) and (min-height:500px){
+ body{--pad:clamp(9px,1.85vmin,20px)}
+ main{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.08fr 1.21fr .89fr .92fr;gap:clamp(8px,1.65vmin,18px)}
+ main.idle{grid-template-rows:clamp(46px,9vmin,78px) 1.3fr 1fr 1fr}
+ article,#game{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;gap:5px clamp(12px,2.5vmin,26px);padding:clamp(12px,2.4vmin,24px);align-items:center;border-radius:clamp(13px,2.5vmin,22px)}
+ h2,#game h2{font-size:clamp(15px,2.55vmin,23px);line-height:1.3;grid-column:1}
+ h2:before{display:none}
+ h2 svg{display:inline-block;color:var(--c);width:1.18em;height:1.18em;vertical-align:-.22em;margin-right:.5em}
+ .val,.minor .val{font-size:clamp(27px,min(4.3vw,5.6vmin),52px);align-self:center;grid-column:1;white-space:nowrap}
+ .sub{font-size:clamp(12px,min(1.83vw,2.25vmin),19px);line-height:1.35}
+ #game{grid-column:1/-1;grid-template-columns:25% minmax(0,1fr) 39%;gap:4px 2.4%;background:linear-gradient(110deg,#201c35,#12121e 65%);border-color:#38334e}
+ #game .row{display:contents}
+ #game .val{font-size:clamp(40px,8.1vmin,80px);letter-spacing:-.055em}
+ #game .row>div{grid-column:1;grid-row:2;white-space:nowrap}
+ #game canvas,#gpuChart,#cpuChart{grid-column:2;grid-row:1/3;display:block;height:85%;width:100%}
+ #game .sub{grid-column:3;grid-row:1/3;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+ #lows span{text-align:center;white-space:nowrap}
+ #lows b{display:block;font-size:clamp(13px,2.5vmin,24px);margin-top:.35em}
+ .idle #game{grid-template-columns:1fr auto;grid-template-rows:1fr;padding-block:0}
+ .idle #game .row,.idle #game #lows{display:none}
+ .idle #idleNote{display:block;color:#bfb7dd;font-size:clamp(12px,2.1vmin,17px)}
+ #gpuCard,#cpuCard,#netCard,#diskCard{grid-template-rows:auto minmax(0,1fr) auto}
+ #gpuCard .val,#cpuCard .val{line-height:1.1;font-size:clamp(32px,6.8vmin,68px)}
+ .widePlot{display:block;grid-column:2;grid-row:1/3;height:90%}
+ .deskStats{grid-row:3;grid-column:1/-1;display:flex;justify-content:space-between;border-top:1px solid #ffffff16;padding-top:clamp(6px,1.4vmin,15px);gap:5px;white-space:nowrap}
+ .deskStats span+span{border-left:1px solid #ffffff16;padding-left:4%}
+ #gpuInfo,#cpuInfo,#net,#disk{display:none}
+ #memory,#stream{grid-column:2;grid-row:1/3;display:grid;gap:clamp(5px,1vmin,12px)}
+ #memory b,#stream b{float:right}
+ #slCard .val{font-size:clamp(20px,3vw,36px)}
+ #memory i{clear:both}
+ #stream{gap:3px;padding-left:6%;border-left:1px solid #ffffff16}
+ #slCard.sleeping #stream{display:none}
+ #slCard.sleeping .val{color:#b3b3c3;font-size:clamp(24px,4.5vmin,42px)}
+ #slCard.sleeping{grid-template-columns:1fr auto}
+ #slCard.sleeping .val{grid-column:2;grid-row:1/3}
+ #slCard.sleeping h2{grid-row:1/3}
+ #down:after{content:' Mbps ↓';font-size:.47em;letter-spacing:-.02em}
+ #diskCard .val,#netCard .val{font-size:clamp(25px,4.7vmin,46px)}
+ @media(max-height:600px),(max-width:730px){
+ article,#game{padding:10px 12px;gap:3px 10px}
+ .deskStats{font-size:12px;padding-top:5px}
+ .deskStats span+span{padding-left:2%;border:none}
+ .sub{font-size:12px}
+ #slCard .val{font-size:20px}
+ #stream{padding-left:4%;font-size:11px}
+ #game .sub{font-size:11px}
+ }
+ @media(max-width:800px){
+ #gpuStats,#cpuStats{line-height:1.18}
+ #gpuStats b,#cpuStats b{display:block}
+ #gpuStats span,#cpuStats span{flex:1}
+ #gpuStats span+span,#cpuStats span+span{border-left:1px solid #ffffff16;padding-left:4%}
+ }
+ @media(min-height:760px) and (max-aspect-ratio:1/1){
+ .deskStats span b{display:block;margin-top:2px;font-size:1.16em}
+ .deskStats span{flex:1}
+ #game{grid-template-columns:35% 1fr;grid-template-rows:auto 1fr auto}
+ #game .sub{grid-column:1/-1;grid-row:3;border-top:1px solid #ffffff16;padding-top:10px}
+ #lows b{display:inline;margin-left:6px;font-size:1.1em}
+ }
+}
 </style>
 <header><span class="brand"><img src="/icon.png" alt="">Pulse</span><span id="state" role="status">Connecting</span><button id="awake" hidden aria-pressed="false">Keep awake</button></header>
 <form id="pair" hidden>
@@ -28,18 +92,18 @@ small,.sub{color:#afb0c1;font-size:clamp(12px,1.85vmin,17px);font-weight:500;let
 <button>Pair this phone</button><p id="error" role="status"></p><p>For a Home Screen shortcut, add this page in Safari first, then enter the code from the shortcut.</p></form>
 <div id="more" hidden><h1>Looking for your PC</h1><p>Keep Pulse open and Tailscale connected on both devices. Reconnecting automatically…</p></div>
 <main id="board" hidden>
-<article id="game"><h2 id="gameName">Waiting for game</h2><div class="row"><div><span class="val" id="fps">—</span> <small>FPS</small></div><canvas id="fpsChart"></canvas></div><div id="lows" class="sub"></div></article>
-<article id="gpuCard"><h2>GPU</h2><div class="val" id="gpu"></div><canvas id="gpuChart"></canvas><div class="sub" id="gpuInfo"></div></article>
-<article id="cpuCard"><h2>CPU</h2><div class="val" id="cpu"></div><canvas id="cpuChart"></canvas><div class="sub" id="cpuInfo"></div></article>
+<article id="game"><h2 id="gameName"><span id="gameLabel">Waiting for game</span></h2><div class="row"><div><span class="val" id="fps">—</span> <small>FPS</small></div><canvas id="fpsChart"></canvas></div><small id="idleNote">FPS starts when you play</small><div id="lows" class="sub"></div></article>
+<article id="gpuCard"><h2>GPU</h2><div class="val" id="gpu"></div><canvas id="gpuChart"></canvas><div class="sub" id="gpuInfo"></div><div class="sub deskStats" id="gpuStats"></div></article>
+<article id="cpuCard"><h2>CPU</h2><div class="val" id="cpu"></div><canvas id="cpuChart"></canvas><div class="sub" id="cpuInfo"></div><div class="sub deskStats" id="cpuStats"></div></article>
 <article class="minor"><h2>Memory</h2><div id="ram" class="val"></div><div id="memory" class="sub"></div></article>
 <article class="minor" id="slCard"><h2>Streamlabs</h2><div id="sl" class="val"></div><div class="sub" id="stream"></div></article>
-<article class="minor" id="netCard"><h2>Network</h2><div id="down" class="val"></div><div id="net" class="sub"></div></article>
-<article class="minor" id="diskCard"><h2>Disk activity</h2><div id="busy" class="val"></div><div id="disk" class="sub"></div></article>
+<article class="minor" id="netCard"><h2>Network</h2><div id="down" class="val"></div><div id="net" class="sub"></div><canvas class="widePlot" id="netChart"></canvas><div class="sub deskStats" id="netStats"></div></article>
+<article class="minor" id="diskCard"><h2>Disk activity</h2><div id="busy" class="val"></div><div id="disk" class="sub"></div><canvas class="widePlot" id="diskChart"></canvas><div class="sub deskStats" id="diskStats"></div></article>
 </main>
 <script>
 const $=id=>document.getElementById(id),put=(id,t)=>$(id).textContent=t,ok=Number.isFinite
 const fmt=(n,u='',d=0)=>ok(n)?n.toFixed(d)+u:'—',div=(n,d)=>ok(n)&&d>0?n/d:undefined
-let points=[],lastGame,lastTime=0,timer,inflight=false,lock,keep=false
+let lastFrames=0,points=[],lastGame,lastTime=0,timer,inflight=false,lock,keep=false
 function details(id,rows){
  $(id).replaceChildren(...rows.map(([name,v])=>{
  const span=document.createElement('span'),b=document.createElement('b')
@@ -48,8 +112,19 @@ function details(id,rows){
  return span
  }))
 }
+const deskMode=matchMedia('(min-width:600px) and (min-height:500px)')
+const paths=[
+ 'M7 6h10q3 0 4 4l1 7q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-7q1-4 4-4ZM6 10.5h4M8 8.5v4m7-2h.2m2.8-2h.2',
+ 'M2 5h20v13H2zM6 18v2h11v-2M12 11.5a3 3 0 1 1-6 0a3 3 0 1 1 6 0M16 9h3m-3 4h3',
+ 'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',
+ 'M2 6h20v12H2zM6 10v3m4-3v3m4-3v3m4-3v3M6 18v2m6-2v2m6-2v2',
+ 'M3 4h18v13h-7l-4 4v-4H3zM9 8v5m6-5v5',
+ 'M2 8q10-9 20 0M5 12q7-6 14 0M8 16q4-4 8 0M12 20h.1',
+ 'M2 13l4-8h12l4 8v6H2zM2 13h20M6 16h1m3 0h1']
+document.querySelectorAll('article h2').forEach((el,i)=>el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+paths[i]+'"/></svg>'))
 function chart(id,k,color,limit){
  const c=$(id),w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio
+ if(!w||!h)return
  c.width=w*r;c.height=h*r
  const ctx=c.getContext('2d');ctx.scale(r,r)
  const top=limit||Math.max(1,...points.map(p=>p[k]||0))*1.08
@@ -58,7 +133,7 @@ function chart(id,k,color,limit){
  ctx.fillStyle=fill
  let prev=null
  points.forEach((p,i)=>{
- const x=2+(w-4)*(60-points.length+i)/59,y=h-3-(h-6)*p[k]/top
+ const x=2+(w-4)*(points.length===1?1:i/(points.length-1)),y=h-3-(h-6)*p[k]/top
  if(!ok(p[k])){prev=null;return}
  if(prev){ctx.beginPath();ctx.moveTo(prev.x,h);ctx.lineTo(prev.x,prev.y);ctx.lineTo(x,y);ctx.lineTo(x,h);ctx.fill()}
  prev={x,y}
@@ -67,7 +142,7 @@ function chart(id,k,color,limit){
  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.lineJoin='round'
  let line=false
  points.forEach((p,i)=>{
- const v=p[k],x=2+(w-4)*(60-points.length+i)/59,y=h-3-(h-6)*v/top
+ const v=p[k],x=2+(w-4)*(points.length===1?1:i/(points.length-1)),y=h-3-(h-6)*v/top
  if(!ok(v)){line=false;return}
  if(!line){ctx.moveTo(x,y);line=true}else ctx.lineTo(x,y)
  if(i===points.length-1){ctx.fillStyle=color;ctx.fillRect(x-2,y-2,4,4)}
@@ -78,10 +153,13 @@ function render(p){
  if(Date.now()-lastTime>3500)points=[]
  if(lastGame!==p.title)points.forEach(a=>delete a.fps)
  lastGame=p.title;lastTime=Date.now();points.push(p);points=points.slice(-60)
- put('gameName',p.title||(ok(p.fps)?'Performance':'Waiting for game'))
+ if(ok(p.fps))lastFrames=lastTime
+ $('board').classList.toggle('idle',lastTime-lastFrames>3000)
+ put('gameLabel',p.title||(ok(p.fps)?'Performance':'Waiting for game'))
  put('fps',fmt(p.fps));details('lows',[['1% low',fmt(p[100])],['0.1% low',fmt(p[1000])],['Frame',fmt(p.ms,' ms',2)]])
  put('gpu',fmt(p.load,'%'));put('cpu',fmt(p.cpu,'%'))
  for(const [id,t,w,c] of [['gpuInfo',p.gt,p.watts,p.clock],['cpuInfo',p.ct,p.cw,p.freq]])details(id,[[fmt(t,' °C')+' ·',fmt(w,' W')],['Clock',fmt(c,' MHz')]])
+ for(const [id,t,w,c] of [['gpuStats',p.gt,p.watts,p.clock],['cpuStats',p.ct,p.cw,p.freq]])details(id,[['Temp',fmt(t,' °C')],['Power',fmt(w,' W')],['Clock',fmt(c,' MHz')]])
  put('ram',fmt(div(p.ram,p.memory/100),'%'))
  details('memory',[['RAM',fmt(div(p.ram,2**30),' GiB',1)],['VRAM',fmt(div(p.vram,1024),' GiB',1)]])
  ;[div(p.ram,p.memory),div(p.vram,p.total)].forEach((v,i)=>{
@@ -91,12 +169,20 @@ function render(p){
  $('memory').children[i].append(meter)
  })
  const s=p.sl||{},live=s.State==='live',rec=s.Recording==='recording'
+ $('slCard').classList.toggle('sleeping',!live&&!rec&&!ok(s.FPS)&&s.State!=='reconnecting')
  put('sl',live?(rec?'Live + REC':'Live'):rec?'REC':s.State==='offline'?'Idle':s.State==='reconnecting'?'Retrying':'Offline')
- details('stream',[[fmt(s.FPS,' fps')+' ·',fmt(div(s.Kbps,1000),' Mb/s',1)],['Skip / drop',fmt(s.Skipped)+' / '+fmt(s.Dropped)]])
+ details('stream',deskMode.matches?[['Output',fmt(s.FPS,' fps')],['Bitrate',fmt(div(s.Kbps,1000),' Mb/s',1)],['Skip / drop',fmt(s.Skipped)+' / '+fmt(s.Dropped)]]:[[fmt(s.FPS,' fps')+' ·',fmt(div(s.Kbps,1000),' Mb/s',1)],['Skip / drop',fmt(s.Skipped)+' / '+fmt(s.Dropped)]])
  put('down',fmt(p.down,'',1));details('net',[['↓','Mbps down'],['↑',fmt(p.up,' Mbps',1)]])
  put('busy',fmt(p.busy,'%'));details('disk',[['Read',fmt(div(p.read,1e6),' MB/s',1)],['Write',fmt(div(p.write,1e6),' MB/s',1)]])
+ details('netStats',[['↓ Down',fmt(div(p.down,8),' MB/s',1)],['↑ Up',fmt(p.up,' Mbps',1)]])
+ details('diskStats',[['Read',fmt(div(p.read,1e6),' MB/s',1)],['Write',fmt(div(p.write,1e6),' MB/s',1)]])
+ drawCharts()
+}
+function drawCharts(){
+ chart('netChart','down','#86bcff');chart('diskChart','busy','#f2adce',100)
  chart('fpsChart','fps','#b299ff');chart('gpuChart','load','#59dfcd',100);chart('cpuChart','cpu','#ffb47a',100)
 }
+window.addEventListener('resize',drawCharts)
 function mode(id,label){
  for(const k of ['board','pair','more'])$(k).hidden=k!==id
  put('state',label);$('state').className=id==='board'?'live':''
