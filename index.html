@@ -32,6 +32,10 @@
 #sessions .actions{margin-top:16px}#sessions .actions button{font-size:14px}#copySession{color:var(--a)}
 @media(max-width:700px){#sessionButton svg{display:none}#sessionButton{font-size:13px;padding:0 8px;height:36px}.tools .group{gap:5px}#sessions{padding:16px}#sessionNums b{font-size:16px}#sessionNums small{font-size:12px}}
 @media(max-width:420px){.tools{flex-wrap:wrap}.tools .group{flex-wrap:wrap}#sessionNums{grid-template-columns:1fr 1fr}}
+html{scrollbar-gutter:stable}
+#deviceGrid{position:relative;overflow-anchor:none}
+#deviceGrid.gliding>section{position:absolute;top:0;left:0;overflow:clip}
+#deviceGrid.gliding>section:nth-child(3){z-index:1;box-shadow:0 4px 16px #0003}
 #memoryCard>.bar{margin-bottom:0}
 #appToggle{font-size:13px;height:32px;padding:0 11px;gap:7px;color:#cccddd}
 #appToggle[aria-expanded=true]{color:var(--a);border-color:color-mix(in srgb,var(--a) 40%,transparent)}
@@ -131,7 +135,7 @@
 <div class=heroBody><div class=summary><div><span class=big id=fps></span><span class=unit id=unit>FPS</span></div><div class=low><div><small id=l1>1% low</small><b id=low></b></div><div><small id=l2>0.1% low</small><b id=rare></b></div></div></div><div class=plot><div id=empty></div><canvas id=chart></canvas><div id=tip hidden></div></div></div>
 <div class="row foot"><span class=group><i data-i=screen></i>Target <b id=goal></b></span><span id=hit></span><span id=time></span></div></section>
 <div class=grid id=hardware></div>
-<div class=grid>
+<div class=grid id=deviceGrid>
 <section id=memoryCard><div class=row><div class=group><i class=accent data-i=ram></i><h2>Memory</h2></div><button id=appToggle aria-expanded=false aria-controls=appPanel>Top apps<i data-i=down></i></button></div><div class="row line"><span>VRAM</span><b id=v></b></div><div class=bar><i id=vb></i></div><div class="row line"><span>System RAM</span><b id=m></b></div><div class=bar><i id=mb style="background:#67aaff"></i></div><div id=appPanel hidden>
 <div class=row><div id=appMode role=group aria-label="Rank apps by"><button id=appRAM aria-pressed=true>RAM</button><button id=appVRAM aria-pressed=false>VRAM</button></div><span id=appState role=status></span></div>
 <ol id=appList aria-label="Top apps"></ol>
@@ -544,29 +548,64 @@ let appMetric='ram',usageSnapshot=null,appsRequest=null
 function appBytes(n){return n>=2**30?fmt(n/2**30,' GiB',2):n<2**20?'<1 MiB':fmt(n/2**20,' MiB')}
 const motionOK=()=>window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches && !document.hidden
 const glide={duration:260,easing:'cubic-bezier(.22,.75,.25,1)'}
-// Measure the visible height first so a quick reversal or a delayed RAM
-// response continues from the frame already on screen.
-let panelMotion
+// Grid row spans change discretely. Measure both layouts, then move the
+// cards in grid-local coordinates while the footer tracks the grid height.
+let cardFlight
+function cardLayout(grid){
+ const base=grid.getBoundingClientRect()
+ return {height:base.height,cards:[...grid.children].map(el=>{
+ const r=el.getBoundingClientRect()
+ return {el,x:r.left-base.left,y:r.top-base.top,w:r.width,h:r.height}
+ })}
+}
 function resizePanel(change,closing=false){
- const panel=$('appPanel')
- const before=panel.getBoundingClientRect().height,alpha=panel.hidden?0:getComputedStyle(panel).opacity
- panelMotion?.cancel()
+ const panel=$('appPanel'),memory=$('memoryCard'),grid=memory.parentElement
+ const animate=motionOK()&&typeof grid.animate==='function'
+ const from=animate&&cardLayout(grid)
+ const alpha=animate&&!panel.hidden?getComputedStyle(panel).opacity:0
+ const scroll=window.scrollY
+ cardFlight?.stop()
  change()
  panel.inert=closing
- const after=closing?0:panel.offsetHeight
+ panel.hidden=closing
+ memory.classList.toggle('expanded',!closing)
  const finish=()=>{
- panelMotion=null
- if(closing){
- panel.hidden=true
- $('memoryCard').classList.remove('expanded')
- $('appList').replaceChildren()
+ if(closing){panel.hidden=true;$('appList').replaceChildren()}
  }
+ if(!animate){finish();return}
+ const to=cardLayout(grid)
+ const moved=from.cards.some(({x,y,w,h},i)=>{
+ const b=to.cards[i]
+ return Math.max(Math.abs(x-b.x),Math.abs(y-b.y),Math.abs(w-b.w),Math.abs(h-b.h))>.5
+ })
+ if(!moved&&Number(alpha)===(closing?0:1)){finish();return}
+ // Keep the old contents visible inside the shrinking, clipped card.
+ panel.hidden=false
+ grid.classList.add('gliding')
+ const options={duration:320,easing:'cubic-bezier(.28,.06,.2,1)',fill:'both'}
+ const frame=({x,y,w,h})=>({transform:'translate('+x+'px,'+y+'px)',width:w+'px',height:h+'px'})
+ const track=grid.animate([{height:from.height+'px'},{height:to.height+'px'}],options)
+ const motions=[track,panel.animate([{opacity:alpha},{opacity:closing?0:1}],options)]
+ for(const [i,card] of from.cards.entries()){
+ motions.push(card.el.animate([frame(card),frame(to.cards[i])],options))
  }
- if(!motionOK()||Math.abs(before-after)<1){finish();return}
- const frame=(h,a)=>({height:h+'px',opacity:a,overflow:'clip',marginTop:Math.min(22,h)+'px',paddingTop:Math.min(16,h)+'px'})
- panelMotion=panel.animate([frame(before,alpha),frame(after,closing?0:1)],glide)
- panelMotion.onfinish=finish
+ const stop=()=>{
+ track.onfinish=null
+ for(const motion of motions)motion.cancel()
+ grid.classList.remove('gliding')
+ cardFlight=null
+ }
+ const settle=()=>{
+ if(cardFlight?.stop!==stop)return
+ stop()
+ finish()
+ }
+ cardFlight={stop,settle}
+ track.onfinish=settle
+ // Measuring a shorter layout can temporarily clamp a scrolled window.
+ if(window.scrollY!==scroll)window.scrollTo(0,scroll)
 }
+window.addEventListener?.('resize',()=>cardFlight?.settle())
 function switchMetric(metric){
  if(metric===appMetric)return
  appMetric=metric
@@ -664,14 +703,13 @@ $('appToggle').onclick=()=>{
  usageSnapshot=null
  resizePanel(()=>{
  $('appPanel').hidden=false
- $('memoryCard').classList.add('expanded')
  drawApps()
  })
  refreshApps()
 }
 $('appRAM').onclick=()=>switchMetric('ram')
 $('appVRAM').onclick=()=>switchMetric('vram')
-$('pause').addEventListener('click',()=>{if($('appToggle').ariaExpanded==='true'){drawApps();refreshApps()}})
+$('pause').addEventListener('click',()=>{if($('appToggle').ariaExpanded==='true'){resizePanel(drawApps);refreshApps()}})
 setInterval(refreshApps,3000)
 const categoryColors={'Games':'#aa92ff','Video':'#59dac3','Windows':'#80afff','Apps':'#ffad76','Archives':'#ef91c3','Images':'#e6d57e','Documents':'#9ae2a5','Audio':'#85d9ff','Cache & temp':'#ef8888','Other':'#9ca4ba'}
 let volumes=[],space=null,category='',scanning=false,scanBusy=false

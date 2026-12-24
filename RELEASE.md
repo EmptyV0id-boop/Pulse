@@ -1,1 +1,1 @@
-Smoother storage scans, expanding Top apps, animated dialogs and dropdowns on supported browsers. Pulse respects reduced motion preferences.
+Top apps now moves the surrounding dashboard cards and footer smoothly on expand and collapse. Rapid toggles and delayed readings continue from the current position. Reduced motion stays supported.
