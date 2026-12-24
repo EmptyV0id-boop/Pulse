@@ -55,7 +55,7 @@ func validProfile(name string) bool {
 	return allowedExe(name)
 }
 
-// Both variables and the stream table are protected by lock.
+// Selection state and the stream table are protected by lock.
 var foreground string
 var pinned string
 
@@ -68,7 +68,7 @@ func setPinned(name string) {
 	lock.Lock()
 	defer lock.Unlock()
 	pinned = ""
-	if allowedExe(name) {
+	if validProfile(name) {
 		pinned = name
 	}
 }
@@ -83,6 +83,9 @@ func admit(exe, pid string) string {
 	if strings.EqualFold(exe, pinned) {
 		return pinned
 	}
+	if pid == followed.id && strings.EqualFold(exe, followed.name) {
+		return followed.name
+	}
 	if pid == foreground {
 		return exe
 	}
@@ -90,7 +93,7 @@ func admit(exe, pid string) string {
 }
 
 func (s *stream) ready() bool {
-	if !s.discovered || strings.EqualFold(s.name, pinned) {
+	if !s.discovered || strings.EqualFold(s.name, pinned) || (s.pid == followed.id && strings.EqualFold(s.name, followed.name)) {
 		return true
 	}
 	a := s.frames
@@ -100,4 +103,67 @@ func (s *stream) ready() bool {
 		return true
 	}
 	return false
+}
+
+// Retain only the last Auto target, including across swap-chain changes.
+// Its identity is internal and is stripped before publishing dashboard data.
+type gameTarget struct{ name, id string }
+
+var followed gameTarget
+
+func (t gameTarget) pid() uint32 {
+	n, _ := strconv.ParseUint(t.id, 10, 32)
+	return uint32(n)
+}
+
+func followGames(m M, front uint32, alive func(gameTarget) bool) gameTarget {
+	rows := m["games"].(M)
+	frontID := strconv.FormatUint(uint64(front), 10)
+	lock.Lock()
+	auto, choice := followed, pinned
+	lock.Unlock()
+	var focused, best gameTarget
+	var highest float64
+	for name, raw := range rows {
+		r := raw.(M)
+		id, _ := r["pid"].(string)
+		if id == "" || id == "0" {
+			continue
+		}
+		r["background"] = id != frontID
+		t := gameTarget{name, id}
+		if id == frontID {
+			focused = t
+		}
+		if fps, _ := r["fps"].(float64); fps > highest {
+			highest = fps
+			best = t
+		}
+	}
+	if focused.name != "" {
+		auto = focused
+	} else if auto.name != "" {
+		row, _ := rows[auto.name].(M)
+		if row["pid"] != auto.id {
+			if alive(auto) {
+				// Keep selection without inventing or replaying a frame.
+				rows[auto.name] = M{"pid": auto.id, "background": auto.id != frontID, "waiting": true}
+			} else {
+				auto = gameTarget{}
+			}
+		}
+	}
+	if auto.name == "" {
+		auto = best
+	}
+	lock.Lock()
+	followed = auto
+	lock.Unlock()
+	m["focused"] = auto.name
+	if choice != "" {
+		row, _ := rows[choice].(M)
+		id, _ := row["pid"].(string)
+		return gameTarget{choice, id}
+	}
+	return auto
 }

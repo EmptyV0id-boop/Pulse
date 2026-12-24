@@ -51,8 +51,8 @@ type sessionBook struct {
 var sessions sessionBook
 
 // Take a non-overlapping window of intervals from the busiest presenting
-// chain of the foreground process. Never count a background game.
-func foregroundBatch(pid uint32, name string, from, to time.Time) []frame {
+// chain of the selected process, regardless of window focus.
+func selectedBatch(pid uint32, name string, from, to time.Time) []frame {
 	lock.Lock()
 	defer lock.Unlock()
 	id := strconv.FormatUint(uint64(pid), 10)
@@ -84,7 +84,7 @@ func (b *sessionBook) tick(now time.Time, pid uint32, name string, m M) {
 	if now.Sub(from) > 2*time.Second {
 		from = now.Add(-time.Second)
 	}
-	a := foregroundBatch(pid, name, from, now)
+	a := selectedBatch(pid, name, from, now)
 	if len(a) == 0 {
 		return
 	}

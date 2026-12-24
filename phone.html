@@ -174,6 +174,10 @@ img.appGlyph{background:none;object-fit:contain}
  #metrics button{padding-block:7px}
  #hint:empty{display:none}
 }
+#backgroundBadge{display:block;color:#c4b5ff;letter-spacing:.01em;font-size:clamp(11px,1.8vmin,14px);font-weight:600;line-height:1.2}
+#gameName:has(#backgroundBadge:not([hidden])):after{display:none}
+#gameName:has(#backgroundBadge:not([hidden])){flex-shrink:0}
+#gameLabel{display:inline-block;vertical-align:bottom;max-width:calc(100% - 2em);overflow:hidden;text-overflow:ellipsis}
 </style>
 <header><span class="brand"><img src="/icon.png" alt="">Pulse</span><span id="state" role="status">Connecting</span><button id="awake" hidden aria-pressed="false">Keep awake</button></header>
 <form id="pair" hidden>
@@ -182,7 +186,7 @@ img.appGlyph{background:none;object-fit:contain}
 <button>Pair this phone</button><p id="error" role="status"></p><p>For a Home Screen shortcut, add this page in Safari first, then enter the code from the shortcut.</p></form>
 <div id="more"><h1>Looking for your PC</h1><p>Keep Pulse open and Tailscale connected on both devices. Reconnecting automatically…</p><button onclick="location.reload()">Try again</button></div>
 <main id="board" hidden>
-<article id="game"><h2 id="gameName"><span id="gameLabel">Waiting for game</span></h2><div class="row"><div><span class="val" id="fps">—</span> <small>FPS</small></div><canvas id="fpsChart"></canvas></div><small id="idleNote">FPS starts when you play</small><div id="lows" class="sub"></div></article>
+<article id="game"><h2 id="gameName"><span id="gameLabel">Waiting for game</span><span id="backgroundBadge" hidden>Background</span></h2><div class="row"><div><span class="val" id="fps">—</span> <small>FPS</small></div><canvas id="fpsChart"></canvas></div><small id="idleNote">FPS starts when you play</small><div id="lows" class="sub"></div></article>
 <article id="gpuCard"><h2>GPU</h2><div class="val" id="gpu"></div><canvas id="gpuChart"></canvas><div class="sub" id="gpuInfo"></div><div class="sub deskStats" id="gpuStats"></div></article>
 <article id="cpuCard"><h2>CPU</h2><div class="val" id="cpu"></div><canvas id="cpuChart"></canvas><div class="sub" id="cpuInfo"></div><div class="sub deskStats" id="cpuStats"></div></article>
 <article class="minor" id="memCard"><h2>Memory</h2><div id="ram" class="val"></div><div id="memory" class="sub"></div></article>
@@ -528,7 +532,9 @@ function render(p){
  lastGame=p.title;lastTime=Date.now();points.push(p);points=points.slice(-60)
  if(ok(p.fps))lastFrames=lastTime
  $('board').classList.toggle('idle',lastTime-lastFrames>3000)
- put('gameLabel',p.title||(ok(p.fps)?'Performance':'Waiting for game'))
+ $('backgroundBadge').hidden=!p.background
+ put('gameLabel',p.title||(p.waiting?'Waiting for frames':ok(p.fps)?'Performance':'Waiting for game'))
+ put('idleNote',p.waiting?'Waiting for frames':'FPS starts when you play')
  put('fps',fmt(p.fps));details('lows',[['1% low',fmt(p[100])],['0.1% low',fmt(p[1000])],['Frame',fmt(p.ms,' ms',2)]])
  put('gpu',fmt(p.load,'%'));put('cpu',fmt(p.cpu,'%'))
  for(const [id,t,w,c] of [['gpuInfo',p.gt,p.watts,p.clock],['cpuInfo',p.ct,p.cw,p.freq]])details(id,[[fmt(t,' °C')+' ·',fmt(w,' W')],['Clock',fmt(c,' MHz')]])

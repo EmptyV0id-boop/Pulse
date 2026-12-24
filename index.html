@@ -205,12 +205,14 @@ html{scrollbar-gutter:stable}
 
 .appGlyph{display:inline-grid;place-items:center;flex:0 0 auto;width:19px;height:19px;vertical-align:middle;font:700 11px system-ui;border-radius:5px;background:#34324b;color:#d4cdff}
 img.appGlyph{background:none;object-fit:contain}
+#backgroundBadge{font-size:12px;font-weight:600;letter-spacing:0;color:#c3b3ff;background:#ab94ff17;border:1px solid #ab94ff36;padding:4px 8px;border-radius:8px}
+.hero>.row>.group{flex-wrap:wrap;min-width:0}
 </style>
 <main>
 <header><div class=group><img id=logo src="brand.png" alt=""><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" data-i=settings></button></div></header>
 <div class="row tools"><div class=group><h1>Overview</h1><button id=sessionButton><i data-i=screen></i>Sessions</button><button id=benchButton><i data-i=pulse></i><span id=benchLabel>Benchmark</span></button></div><button id=game class=pick aria-pressed="false"><span id=lockIcon></span><span id=gameName>Auto</span></button></div>
 <button id=notice hidden></button><div id=warning hidden role=status></div>
-<section class=hero><div class=row><div class="group accent"><i data-i=pulse></i><h2 style="color:white" id=title>Performance</h2></div><div class=tabs><button class=on>FPS</button><button>Frametime</button></div></div>
+<section class=hero><div class=row><div class="group accent"><i data-i=pulse></i><h2 style="color:white" id=title>Performance</h2><span id=backgroundBadge hidden>Background</span></div><div class=tabs><button class=on>FPS</button><button>Frametime</button></div></div>
 <div class=heroBody><div class=summary><div><span class=big id=fps></span><span class=unit id=unit>FPS</span></div><div class=low><div><small id=l1>1% low</small><b id=low></b></div><div><small id=l2>0.1% low</small><b id=rare></b></div></div></div><div class=plot><div id=empty></div><canvas id=chart></canvas><div id=tip hidden></div></div></div>
 <div class="row foot"><span class=group><i data-i=screen></i>Target <b id=goal></b></span><span id=hit></span><span id=time></span></div></section>
 <div class=grid id=hardware></div>
@@ -281,7 +283,7 @@ img.appGlyph{background:none;object-fit:contain}
 <p>Spikes over 16.67 ms show a nearby one-second hardware sample. Loading screens and frame caps can also produce long frames.</p>
 <div class="row actions"><button id=clearSessions>Clear sessions</button><button id=copySession>Copy summary</button></div>
 </div>
-<p>Tracks foreground games while Pulse runs, even when the dashboard is paused. The last five stay in memory until you quit Pulse.</p>
+<p>Tracks the selected game even after Alt+Tab. Background frame rates count toward averages. The last five stay in memory until you quit Pulse.</p>
 </dialog>
 <dialog id=bench aria-labelledby=benchTitle>
 <div class=row><h2 id=benchTitle>Game benchmark</h2><button id=benchClose aria-label="Close benchmark" data-i=x></button></div>
@@ -683,12 +685,14 @@ $('lockIcon').innerHTML=icon(locked?'lock':'unlock')
 if($('bench').open)showBenchmarkTarget()
 let f=games[chosen]||{},values=a.map(s=>s.games?.[chosen]?.fps),valid=values.filter(ok)
 put('status',paused?'Paused':alive?'Live':'Waiting');put('title',gameTitle(chosen)||'Performance')
+$('backgroundBadge').hidden=!f.background
 put('fps',ms?fmt(f.ms,'',2):fmt(f.fps));put('unit',ms?'ms':'FPS')
 put('low',ms?fmt(1000/f[100],'',2):fmt(f[100]));put('rare',ms?fmt(1000/f[1000],'',2):fmt(f[1000]))
 put('l1',ms?'1% slow':'1% low');put('l2',ms?'0.1% slow':'0.1% low')
 put('goal',tar+' Hz');put('time',ms?fmt(f.fps,' FPS'):fmt(f.ms,' ms',2))
 put('hit',valid.length?round(100*valid.filter(n=>n>=tar).length/valid.length)+'% on target':'— on target')
 let message=chosen==='Roblox'&&h.pm==='Waiting for game frames'?'Waiting for Roblox frames. Join an experience and keep the game visible.':h.pm==='PresentMon.exe missing'?'FPS needs PresentMon.exe. Open settings for setup.':h.pm||'Connecting to Pulse…'
+if(f.waiting&&(!h.pm||h.pm==='Waiting for game frames'))message='Waiting for new frames from the game'
 $('empty').hidden=!!f.fps;put('empty',message);put('help',[h.gpu||'No NVIDIA data',f.fps?'Frames received':message,h.sensorSource||'No CPU sensor feed',ok(h.ct)?'Temperature connected':'No CPU temperature',ok(h.cw)?'Power connected':'No package power'].join(' · '))
 function graph(id,series,color,full=false){let el=$(id);if(series.length<2||!ok(series.at(-1))){el.width=el.width;return}plot(el,series,color,full)}
 graph('chart',ms?values.map(v=>1000/v):values,$('color').value,true)

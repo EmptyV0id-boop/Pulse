@@ -64,8 +64,8 @@ Other Java apps can match Minecraft.
 In Auto mode, play in the foreground for a few seconds. Pulse
 matches the foreground process ID to frame activity from PresentMon
 locally. Auto does not read window titles. Auto keeps the last game
-while it reports frames when you click away, then falls back to the
-highest reporting FPS. Click Auto to lock onto the detected game across
+when you click away. Background appears while it is unfocused. If the
+game stops rendering, readings clear until it presents frames again. Click Auto to lock onto the detected game across
 restarts. Click Locked to resume automatic detection.
 Common desktop apps are filtered, but animated windows can still
 appear. Games that hide frame data or render in a separate process
@@ -132,9 +132,9 @@ locations. Cancel stops early. Closing the panel leaves the scan running.
 Scanning is read-only and results stay in memory until rescan or exit.
 
 GAME SESSIONS
-Open Sessions to review up to five recent foreground game processes.
-Switching away pauses sampling for that game. Display pause and lock
-do not change session tracking. Reports stay in memory until Pulse
+Open Sessions to review up to five recent game processes.
+Sessions follow Auto or the locked game, including background frames.
+Pausing the display does not pause tracking. Reports stay in memory until Pulse
 quits or you clear them. Use Copy summary to keep a report.
 Drag the timeline or use the arrow keys to review up to 300 samples.
 Worst in view finds the largest spike in the retained window. Latest

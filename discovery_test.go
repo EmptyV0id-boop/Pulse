@@ -65,3 +65,51 @@ func TestProfileValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestFollowAcrossAltTab(t *testing.T) {
+	old, prev := streams, followed
+	defer func() { streams = old; followed = prev; updateForeground(0); setPinned("") }()
+	streams = map[string]*stream{}
+	followed = gameTarget{}
+	base := time.Now()
+	b := sessionBook{}
+	step := func(second int, front uint32, alive bool) (gameTarget, M) {
+		now := base.Add(time.Duration(second) * time.Second)
+		updateForeground(front)
+		m := frames(now)
+		target := followGames(m, front, func(gameTarget) bool { return alive })
+		b.tick(now, target.pid(), target.name, m)
+		return target, mobileData(m, pinned)
+	}
+	streams["a"] = &stream{name: "Demo.exe", pid: "42", frames: []frame{{base, 5}}}
+	streams["b"] = &stream{name: "Demo.exe", pid: "43", frames: []frame{{base, 2}, {base, 2}}}
+	if g, m := step(0, 42, true); g.id != "42" || m["background"] != false {
+		t.Fatal(g, m)
+	}
+	streams["a"].frames = append(streams["a"].frames, frame{base.Add(time.Second), 15})
+	if g, m := step(1, 99, true); g.id != "42" || m["background"] != true || m["fps"] != 100.0 || len(b.list) != 1 || b.list[0].Count != 2 {
+		t.Fatal(g, m, b.list)
+	}
+	streams["other"] = &stream{name: "Geometry Dash", pid: "12", frames: []frame{{base.Add(8 * time.Second), 2}}}
+	if g, m := step(8, 99, true); g.id != "42" || m["fps"] != nil || m["waiting"] != true || b.active != 0 {
+		t.Fatal(g, m)
+	}
+	if admit("Demo.exe", "42") == "" || admit("Demo.exe", "43") != "" {
+		t.Fatal("wrong process re-admitted")
+	}
+	streams["new"] = &stream{name: "Demo.exe", pid: "42", discovered: true, frames: []frame{{base.Add(9 * time.Second), 10}}}
+	if g, m := step(9, 99, true); g.id != "42" || m["fps"] != 100.0 || b.list[0].Count != 3 {
+		t.Fatal(g, m)
+	}
+	setPinned("Geometry Dash")
+	if g, m := step(9, 42, true); g.id != "12" || m["background"] != true {
+		t.Fatal("locked game", g, m)
+	}
+	setPinned("Auto")
+	if g, m := step(9, 12, true); g.id != "12" || m["background"] != false {
+		t.Fatal("switch", g, m)
+	}
+	if g, m := step(17, 99, false); g.id != "" || m["waiting"] != nil {
+		t.Fatal("exit", g, m)
+	}
+}

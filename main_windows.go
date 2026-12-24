@@ -216,7 +216,7 @@ func present(ctx context.Context, pm, session string, done chan struct{}) {
 	}
 	set := func(s string) { lock.Lock(); state = s; lock.Unlock() }
 	args := []string{"--output_stdout", "--v1_metrics", "--no_track_gpu", "--no_track_input", "--session_name", session}
-	// PresentMon supplies all presenting processes. Only known, foreground or pinned
+	// PresentMon supplies all presenting processes. Only known, foreground, followed or pinned
 	// executables are admitted to the local frame history.
 	c := hidden(ctx, pm, args...)
 	var diagnostic diagnosticTail
@@ -244,7 +244,7 @@ func monitor() {
 	var service, driver string
 	var nextStatus time.Time
 	titles := newTitleLookup()
-	lastGame := ""
+
 	read := counters()
 	var transfers networkTotals
 	prev := network()
@@ -258,15 +258,12 @@ func monitor() {
 		}
 		updateForeground(pid)
 		m := frames(now)
+		target := followGames(m, pid, func(t gameTarget) bool {
+			// Only take a process snapshot during a gap in presentation.
+			exe := processNames()[t.pid()]
+			return exe != "" && (strings.EqualFold(exe, t.name) || games[strings.ToLower(exe)] == t.name)
+		})
 		titles.apply(m["games"].(M))
-		foregroundName := focusedGame(pid, now)
-		if g := foregroundName; g != "" {
-			lastGame = g
-		}
-		if m["games"].(M)[lastGame] == nil {
-			lastGame = ""
-		}
-		m["focused"] = lastGame
 		m["model"] = model
 		read(m)
 		cur := network()
@@ -304,7 +301,7 @@ func monitor() {
 		}
 		m["cpuInfo"], _ = helperInfo.Load().(string)
 		m["streamlabs"], _ = slLatest.Load().(slSample)
-		sessions.tick(now, pid, foregroundName, m)
+		sessions.tick(now, target.pid(), target.name, m)
 		bench.tick(time.Now(), m)
 		m["sampledAt"] = time.Now().UnixMilli()
 		latest.Store(m)

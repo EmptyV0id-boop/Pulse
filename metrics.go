@@ -157,8 +157,26 @@ func frames(now time.Time) M {
 			sum += a[i].ms
 			n++
 		}
-		if n <= counts[s.name] || !s.ready() {
+		if n == 0 || !s.ready() {
 			continue
+		}
+		// For multiple instances, prefer the foreground, then the retained
+		// process, then the busiest swap chain within that process.
+		priority := func(id string) int {
+			if id == foreground && id != "0" {
+				return 2
+			}
+			if id == followed.id && followed.name == s.name {
+				return 1
+			}
+			return 0
+		}
+		if prev, ok := out[s.name].(M); ok {
+			prior := priority(prev["pid"].(string))
+			rank := priority(s.pid)
+			if rank < prior || (rank == prior && n <= counts[s.name]) {
+				continue
+			}
 		}
 		counts[s.name] = n
 		result := M{"pid": s.pid, "fps": 1000 * float64(n) / sum, "ms": sum / float64(n)}

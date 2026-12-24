@@ -83,7 +83,7 @@ func mobileData(h M, chosen string) M {
 		if !strings.HasSuffix(strings.ToLower(chosen), ".exe") {
 			m["title"] = chosen
 		}
-		for _, k := range []string{"fps", "ms", "100", "1000", "title"} {
+		for _, k := range []string{"fps", "ms", "100", "1000", "title", "background", "waiting"} {
 			if v, ok := g[k]; ok {
 				m[k] = v
 			}
