@@ -7,6 +7,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"golang.org/x/sys/windows"
 	"io"
 	"math"
 	"net"
@@ -45,7 +46,21 @@ func counters() func(M) {
 	var q uintptr
 	pdh.NewProc("PdhOpenQueryW").Call(0, 0, uintptr(unsafe.Pointer(&q)))
 	handles := map[string]uintptr{}
-	for key, path := range map[string]string{"cpu": `\Processor(_Total)\% Processor Time`, "freq": `\Processor Information(_Total)\Processor Frequency`, "read": `\PhysicalDisk(_Total)\Disk Read Bytes/sec`, "write": `\PhysicalDisk(_Total)\Disk Write Bytes/sec`, "busy": `\PhysicalDisk(_Total)\% Idle Time`} {
+	paths := map[string]string{
+		"cpu": `\Processor(_Total)\% Processor Time`, "freq": `\Processor Information(_Total)\Processor Frequency`,
+		"read": `\PhysicalDisk(_Total)\Disk Read Bytes/sec`, "write": `\PhysicalDisk(_Total)\Disk Write Bytes/sec`,
+		"busy": `\PhysicalDisk(_Total)\% Idle Time`, "readDelay": `\PhysicalDisk(_Total)\Avg. Disk sec/Read`,
+		"writeDelay": `\PhysicalDisk(_Total)\Avg. Disk sec/Write`, "queue": `\PhysicalDisk(_Total)\Current Disk Queue Length`,
+		"reads": `\PhysicalDisk(_Total)\Disk Reads/sec`, "writes": `\PhysicalDisk(_Total)\Disk Writes/sec`,
+		"commit": `\Memory\Committed Bytes`, "commitLimit": `\Memory\Commit Limit`,
+		"pagesIn": `\Memory\Pages Input/sec`, "cache": `\Memory\Cache Bytes`,
+	}
+	// Legacy Processor instances cover up to 64 logical processors.
+	threads := min(64, int(windows.GetActiveProcessorCount(0xffff)))
+	for i := 0; i < threads; i++ {
+		paths[fmt.Sprintf("thread%d", i)] = fmt.Sprintf(`\Processor(%d)\%% Processor Time`, i)
+	}
+	for key, path := range paths {
 		var h uintptr
 		r, _, _ := pdh.NewProc("PdhAddEnglishCounterW").Call(q, uintptr(unsafe.Pointer(wide(path))), 0, uintptr(unsafe.Pointer(&h)))
 		if r == 0 {
@@ -56,15 +71,21 @@ func counters() func(M) {
 	collect.Call(q)
 	return func(m M) {
 		collect.Call(q)
+		m["threads"] = threads
 		for k, h := range handles {
 			var v struct {
 				Status, Pad uint32
 				Value       float64
 			}
-			r, _, _ := pdh.NewProc("PdhGetFormattedCounterValue").Call(h, 0x200, 0, uintptr(unsafe.Pointer(&v)))
+			r, _, _ := pdh.NewProc("PdhGetFormattedCounterValue").Call(h, 0x8200, 0, uintptr(unsafe.Pointer(&v)))
 			if r == 0 && v.Status <= 1 && !math.IsNaN(v.Value) && !math.IsInf(v.Value, 0) {
 				if k == "busy" {
 					v.Value = 100 - v.Value
+				}
+				if k == "cpu" || k == "busy" || strings.HasPrefix(k, "thread") {
+					v.Value = min(100, max(0, v.Value))
+				} else if v.Value < 0 {
+					continue
 				}
 				m[k] = v.Value
 			}
@@ -83,8 +104,6 @@ func counters() func(M) {
 	}
 }
 
-type traffic struct{ in, out uint32 }
-
 func network() map[uint32]traffic {
 	buf := make([]uint32, 262144)
 	size := uint32(len(buf) * 4)
@@ -96,7 +115,13 @@ func network() map[uint32]traffic {
 	for i := 0; i < int(buf[0]) && 1+(i+1)*215 <= len(buf); i++ {
 		row := buf[1+i*215:]
 		if (row[129] == 6 || row[129] == 71) && row[136] == 5 {
-			v[row[128]] = traffic{row[138], row[144]}
+			idx := row[128]
+			item := traffic{in: uint64(row[138]), out: uint64(row[144]), wifi: row[129] == 71, legacy: true}
+			info := windows.MibIfRow2{InterfaceIndex: idx}
+			if windows.GetIfEntry2Ex(windows.MibIfEntryNormal, &info) == nil {
+				item = traffic{in: info.InOctets, out: info.OutOctets, id: info.InterfaceLuid, rx: info.ReceiveLinkSpeed, tx: info.TransmitLinkSpeed, wifi: row[129] == 71}
+			}
+			v[idx] = item
 		}
 	}
 	return v
@@ -109,14 +134,22 @@ func nvidia(ctx context.Context) {
 	if !exists(path) {
 		return
 	}
+	const base = "--query-gpu=name,utilization.gpu,temperature.gpu,power.draw,clocks.current.graphics,memory.used,memory.total,pci.bus_id"
+	const extra = ",fan.speed,clocks.current.memory,power.limit"
+	queries := []string{base + extra + ",utilization.encoder,utilization.decoder", base + extra, base}
+	level := 0
 	for ctx.Err() == nil {
-		c := hidden(ctx, path, "--query-gpu=name,utilization.gpu,temperature.gpu,power.draw,clocks.current.graphics,memory.used,memory.total,pci.bus_id", "--format=csv,noheader,nounits", "-i", "0", "-l", "1")
+		c := hidden(ctx, path, queries[level], "--format=csv,noheader,nounits", "-i", "0", "-l", "1")
 		pipe, e := c.StdoutPipe()
 		if e != nil || c.Start() != nil {
 			return
 		}
-		readGPU(pipe)
+		received := readGPU(pipe)
 		c.Wait()
+		if !received && level < len(queries)-1 {
+			level++
+			continue
+		}
 		time.Sleep(5 * time.Second)
 	}
 }
@@ -128,13 +161,16 @@ type reading struct {
 	data M
 }
 
-func readGPU(r io.Reader) {
+func readGPU(r io.Reader) bool {
+	received := false
 	b := bufio.NewScanner(r)
 	for b.Scan() {
 		if g := gpu(b.Text()); len(g) > 0 {
+			received = true
 			lastGPU.Store(reading{time.Now(), g})
 		}
 	}
+	return received
 }
 func lhm() {
 	exe, _ := os.Executable()
@@ -210,6 +246,7 @@ func monitor() {
 	titles := newTitleLookup()
 	lastGame := ""
 	read := counters()
+	var transfers networkTotals
 	prev := network()
 	last := time.Now()
 	tick := time.NewTicker(time.Second)
@@ -233,15 +270,7 @@ func monitor() {
 		m["model"] = model
 		read(m)
 		cur := network()
-		var down, up float64
-		for k, t := range cur {
-			if old, ok := prev[k]; ok && t.in >= old.in && t.out >= old.out {
-				down += float64(t.in - old.in)
-				up += float64(t.out - old.out)
-				m["down"] = down * 8 / 1e6 / now.Sub(last).Seconds()
-				m["up"] = up * 8 / 1e6 / now.Sub(last).Seconds()
-			}
-		}
+		transfers.sample(prev, cur, now.Sub(last), m)
 		prev = cur
 		last = now
 		for _, src := range []*atomic.Value{&lastGPU, &extra} {

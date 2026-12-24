@@ -147,6 +147,42 @@ html{scrollbar-gutter:stable}
 #bench td.better{color:#58daca}
 #bench td.worse{color:#ffab70}
 @media(max-width:540px){#bench table{font-size:12px}#bench td,#bench th{padding:7px 2px}#bench{padding:12px}#bench td{overflow-wrap:anywhere}}
+.detailsBtn{margin-left:auto;flex:none;padding:0 8px;height:30px;gap:5px;font-size:12px;color:var(--mut);background:transparent}
+.detailsBtn:hover{color:white}
+.detailsBtn svg{height:15px;width:15px}
+.cardActions{display:flex;align-items:center;gap:6px;flex:none}
+#activity{width:min(94vw,680px);max-height:92vh;--tone:var(--a)}
+#activity h3{font-size:15px;margin:0}
+#activity small,#activity p{font-size:13px;color:var(--mut)}
+#activity p{margin:14px 0 0}
+#activity .activityTools{margin:16px 0 10px;justify-content:flex-start;gap:8px}
+.activityTools select,.activityTools button,#seriesBar button{height:32px;font-size:13px;padding:0 10px}
+#saveActivity{margin-left:auto;color:var(--tone)}
+#activityPanel{border-radius:14px;background:#0c0d14;border:1px solid var(--line);margin:14px 0;padding:16px}
+#seriesPlot{position:relative;height:134px;margin:13px 0;overflow:hidden}
+#seriesPlot:focus-within{outline:2px solid var(--tone)}
+#seriesGraph,#seriesSlider,#seriesEmpty{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#seriesSlider{left:45px;right:auto;width:calc(100% - 48px);cursor:crosshair;opacity:0}
+#seriesEmpty{display:grid;place-items:center;color:var(--mut);font-size:14px}
+#seriesMarker{position:absolute;inset-block:0;border-left:1px solid #ffffffaa;pointer-events:none}
+#seriesSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#seriesSummary b{display:block;font-size:18px;margin-top:4px}
+#seriesValue,#seriesLive[aria-pressed=true]{color:var(--tone)}
+#seriesBar{margin-top:12px;flex-wrap:wrap}
+#seriesBar .group{gap:6px}
+#activityTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#activityTiles button{height:auto;min-height:68px;display:block;text-align:left;padding:10px 12px;background:#ffffff03}
+#activityTiles button:hover{background:#ffffff09}
+#activityTiles button[aria-pressed=true]{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 8%,transparent)}
+#activityTiles b{display:block;margin-top:5px;font-size:16px}
+#activityExtra h3{margin:18px 0 10px}
+#activityExtra .item{padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+#activityExtra small{display:block}
+#threadMap{display:grid;grid-template-columns:repeat(auto-fit,minmax(67px,1fr));gap:5px}
+#threadMap div{padding:8px;border-radius:6px;font-size:13px}
+#threadMap b{display:block;margin-top:4px}
+@media(max-width:1080px){.detailsBtn span{display:none}.detailsBtn{padding:0 6px}#deviceGrid>section>.row:first-child{flex-wrap:wrap;gap:6px}}
+@media(max-width:520px){#activity{padding:14px}#activityTiles{grid-template-columns:repeat(2,minmax(0,1fr))}#seriesSummary b{font-size:14px}#activityPanel{padding:11px}#activity .activityTools{flex-wrap:wrap}#activity .activityTools>*{flex:auto}#seriesSummary{overflow-wrap:anywhere}#activity .row{flex-wrap:wrap}}
 </style>
 <main>
 <header><div class=group><img id=logo src="brand.png" alt=""><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" data-i=settings></button></div></header>
@@ -157,17 +193,34 @@ html{scrollbar-gutter:stable}
 <div class="row foot"><span class=group><i data-i=screen></i>Target <b id=goal></b></span><span id=hit></span><span id=time></span></div></section>
 <div class=grid id=hardware></div>
 <div class=grid id=deviceGrid>
-<section id=memoryCard><div class=row><div class=group><i class=accent data-i=ram></i><h2>Memory</h2></div><button id=appToggle aria-expanded=false aria-controls=appPanel>Top apps<i data-i=down></i></button></div><div class="row line"><span>VRAM</span><b id=v></b></div><div class=bar><i id=vb></i></div><div class="row line"><span>System RAM</span><b id=m></b></div><div class=bar><i id=mb style="background:#67aaff"></i></div><div id=appPanel hidden>
+<section id=memoryCard><div class=row><div class=group><i class=accent data-i=ram></i><h2>Memory</h2></div><div class=cardActions><button class=detailsBtn data-panel=mem aria-label="Memory details" title="Memory details"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 4 6-8"/></svg><span>Details</span></button><button id=appToggle aria-expanded=false aria-controls=appPanel>Top apps<i data-i=down></i></button></div></div><div class="row line"><span>VRAM</span><b id=v></b></div><div class=bar><i id=vb></i></div><div class="row line"><span>System RAM</span><b id=m></b></div><div class=bar><i id=mb style="background:#67aaff"></i></div><div id=appPanel hidden>
 <div class=row><div id=appMode role=group aria-label="Rank apps by"><button id=appRAM aria-pressed=true>RAM</button><button id=appVRAM aria-pressed=false>VRAM</button></div><span id=appState role=status></span></div>
 <ol id=appList aria-label="Top apps"></ol>
 <p id=appHelp></p><p id=closeNote role=status></p>
 </div>
 </section>
-<section><div class=row><div class=group><i style="color:#72e7cb" data-i=sl></i><h2>Streamlabs Desktop</h2></div><small id=slStatus>Offline</small></div><div class="row line"><span>Output FPS</span><b id=slFps>—</b></div><div class="row line"><span>Stream bitrate</span><b id=rate>—</b></div><div class="row line"><span>Skipped / dropped frames</span><b id=drop>—</b></div><p id=slHint></p></section>
-<section id=networkCard><div class=group><i class=accent data-i=wifi></i><h2>Network</h2></div><div class="stats foot" id=net></div></section>
-<section><div class=row><div class=group><i class=accent data-i=disk></i><h2>Disk activity</h2></div><button id=storageButton>Storage map</button></div><div class="stats foot" id=disk></div></section>
+<section><div class=row><div class=group><i style="color:#72e7cb" data-i=sl></i><h2>Streamlabs Desktop</h2></div><div class=cardActions><small id=slStatus>Offline</small><button class=detailsBtn data-panel=sl aria-label="Streamlabs details" title="Streamlabs details"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 4 6-8"/></svg><span>Details</span></button></div></div><div class="row line"><span>Output FPS</span><b id=slFps>—</b></div><div class="row line"><span>Stream bitrate</span><b id=rate>—</b></div><div class="row line"><span>Skipped / dropped frames</span><b id=drop>—</b></div><p id=slHint></p></section>
+<section id=networkCard><div class=group><i class=accent data-i=wifi></i><h2>Network</h2><button class=detailsBtn data-panel=net aria-label="Network details" title="Network details"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 4 6-8"/></svg><span>Details</span></button></div><div class="stats foot" id=net></div></section>
+<section><div class=row><div class=group><i class=accent data-i=disk></i><h2>Disk activity</h2></div><div class=cardActions><button class=detailsBtn data-panel=disk aria-label="Disk activity details" title="Disk activity details"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 4 6-8"/></svg><span>Details</span></button><button id=storageButton>Storage map</button></div></div><div class="stats foot" id=disk></div></section>
 </div><footer class=row><span>Local readings · 1 second</span><span id=clock></span></footer>
 </main>
+<dialog id=activity aria-labelledby=activityTitle>
+<div class=row><h2 id=activityTitle>Hardware history</h2><button id=activityClose aria-label="Close hardware history" data-i=x></button></div>
+<div class="row activityTools">
+<select id=area aria-label="Dashboard card"><option value=gpu>GPU</option><option value=cpu>CPU</option><option value=mem>Memory</option><option value=sl>Streamlabs</option><option value=net>Network</option><option value=disk>Disk activity</option></select>
+<select id=period aria-label="History window"><option value=60>1 minute</option><option value=300 selected>5 minutes</option><option value=900>15 minutes</option></select>
+<button id=saveActivity>Export CSV</button></div>
+<small id=activityMeta></small>
+<div id=activityPanel>
+<div class=row><h3 id=seriesName></h3><small id=seriesState></small></div>
+<div id=seriesPlot><canvas id=seriesGraph></canvas><i id=seriesMarker></i><span id=seriesEmpty>No readings in this window</span><input type=range id=seriesSlider min=0 step=1 aria-label="Inspect history"></div>
+<div class=row id=seriesSummary><div><small id=seriesAt>Latest</small><b id=seriesValue></b></div><div><small>Average</small><b id=seriesMean></b></div><div><small>Peak</small><b id=seriesHigh></b></div></div>
+<div class=row id=seriesBar><small id=seriesSpan></small><div class=group><button id=seriesPeak>Go to peak</button><button id=seriesLive>Latest</button></div></div>
+</div>
+<div id=activityTiles></div>
+<div id=activityExtra></div>
+<p id=activityHint></p>
+</dialog>
 <dialog id=storageView aria-labelledby=storageTitle>
 <div class=row><h2 id=storageTitle>Storage map</h2><button id=storageClose aria-label="Close storage map" data-i=x></button></div>
 <div class="row driveControls"><select id=volumes aria-label="Local drive"></select><button id=scanStart>Scan drive</button><button id=scanCancel hidden>Cancel scan</button></div>
@@ -244,7 +297,7 @@ html{scrollbar-gutter:stable}
 <script>
 const $=id=>document.getElementById(id),icons={lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2',unlock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0M12 15v2',game:'M7 6h10q3 0 4 5l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-5 4-5M6 11h4m-2-2v4m7-2h.1m2-2h.1',down:'M6 9l6 6 6-6',pause:'M8 5v14M16 5v14',play:'M6 4l13 8-13 8Z',expand:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5',settings:'M4 7h7m4 0h5M4 17h3m4 0h9M11 5h4v4h-4zM7 15h4v4H7z',pulse:'M2 12h5l3-9 4 18 3-9h5',screen:'M2 4h20v13H2zM12 17v4m-4 0h8',gpu:'M2 5h20v13H2zM5 18v2h10v-2M11 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M19 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0',cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',ram:'M2 6h20v11H2zM6 10v3m4-3v3m4-3v3m4-3v3M5 17v2m4-2v2m6-2v2m4-2v2',sl:'M4 4h16v13h-5l-5 4v-4H4zM9 9v3m6-3v3',wifi:'M2 8Q12 0 22 8M5 12q7-6 14 0M8 16q4-4 8 0M12 20h.1',disk:'M2 14l4-9h12l4 9v6H2zM2 14h20M6 17h1',x:'M6 6l12 12M18 6L6 18'}
 const icon=k=>'<svg style="display:block" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
-$('hardware').innerHTML=['NVIDIA GPU','Processor'].map((n,i)=>'<section class=sensor><div class=group>'+icon(i?'cpu':'gpu')+'<h2>'+n+'</h2></div><div class="row reading"><b class=usage id=u'+i+'></b><div class=spark><canvas id=s'+i+'></canvas></div></div><div class="stats foot" id=d'+i+'></div></section>').join('')
+$('hardware').innerHTML=['NVIDIA GPU','Processor'].map((n,i)=>'<section class=sensor><div class=group>'+icon(i?'cpu':'gpu')+'<h2>'+n+'</h2>'+(i?'<button class=detailsBtn data-panel=cpu aria-label="CPU details" title="CPU details"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 4 6-8"/></svg><span>Details</span></button>':'<button class=detailsBtn data-panel=gpu aria-label="GPU details" title="GPU details"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 4 6-8"/></svg><span>Details</span></button>')+'</div><div class="row reading"><b class=usage id=u'+i+'></b><div class=spark><canvas id=s'+i+'></canvas></div></div><div class="stats foot" id=d'+i+'></div></section>').join('')
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i))
 function plot(el,arr,color,full=false){
 let w=el.clientWidth,h=el.clientHeight,d=devicePixelRatio;el.width=w*d;el.height=h*d;let ctx=el.getContext('2d');ctx.scale(d,d)
@@ -307,6 +360,227 @@ function gameTitle(key,saved){
  const title=saved||titles.get(key)||''
  return /[.]exe$/i.test(title)?'':title
 }
+// Keep a small, numeric history separate from game capture. No process names,
+// window titles or folder paths enter the hardware export.
+const panels={
+ gpu:['#54e3d2','Fan speed is the NVIDIA target percentage. Encoder and decoder load depend on driver support.',[
+ ['load','GPU load','%'],['gt','Temperature','°C'],['watts','Board power','W',1],['clock','Core clock','MHz'],['memClock','Memory clock','MHz'],['fan','Fan speed','%'],['encoder','Video encoder','%'],['decoder','Video decoder','%'],['powerLimit','Power limit','W'],['vramUsed','VRAM used','GiB',2],['vramFree','VRAM free','GiB',2],['powerShare','Power vs limit','%',1]]],
+ cpu:['#ffaf73','The grid shows current load by logical processor. Thread numbers follow Windows numbering, up to 64.',[
+ ['cpu','CPU load','%',1],['ct','Temperature','°C'],['cw','Package power','W',1],['freq','Clock','MHz'],['busiest','Busiest thread','%'],['hotThreads','Threads ≥ 90%','']]],
+ mem:['#ae97ff','Committed memory is backed by RAM or the paging file. Page reads can include mapped files. They don’t necessarily mean you’re out of RAM.',[
+ ['ramLoad','RAM usage','%',1],['ramUsed','RAM used','GiB',2],['ramFree','RAM available','GiB',2],['vramLoad','VRAM usage','%',1],['vramUsed','VRAM used','GiB',2],['vramFree','VRAM free','GiB',2],['committed','Committed','GiB',2],['limit','Commit limit','GiB',2],['cacheGiB','System cache','GiB',2],['pagesIn','Pages read','/s',1]]],
+ sl:['#65dfb9','Changes count increases observed between consecutive samples. Missing readings and counter resets are skipped. Bitrate and dropped frames require a live stream.',[
+ ['bitrate','Live bitrate','Mbps',2],['output','Output rate','FPS',1],['up','Total upload','Mbps',2],['skips','New skipped',''],['drops','New dropped',''],['streamLoad','GPU encoder','%']]],
+ net:['#79baff','Traffic includes active Ethernet and Wi-Fi adapters, including virtual adapters. Link rates are reported connection speeds. Totals cover observed transfers since Pulse started.',[
+ ['down','Download','Mbps',2],['up','Upload','Mbps',2],['combined','Combined','Mbps',2],['downMB','Download','MB/s',2],['upMB','Upload','MB/s',2],['netStream','Stream traffic','Mbps',2]]],
+ disk:['#b19aff','Activity covers all physical disks. Latency measures completed operations. Queue length includes requests being serviced. Storage map shows space usage separately.',[
+ ['busy','Active time','%',1],['readMB','Read','MB/s',2],['writeMB','Write','MB/s',2],['rms','Read latency','ms',2],['wms','Write latency','ms',2],['queue','Queue length',''],['reads','Reads','/s',1],['writes','Writes','/s',1],['ops','Total IOPS','',1]]]
+}
+const meters=Object.values(panels).flatMap(p=>p[2])
+const measure=(v,[,,unit,d=0])=>fmt(v,unit&&unit!=='%'&&unit!=='/s'?' '+unit:unit,d)
+let samples=[],sectionKey='gpu',chosenMetric={},cursorTime=0,liveThreads=[]
+function recordSample(h){
+ const prev=samples.at(-1),s=h.streamlabs||{},p={stamp:h.stamp}
+ for(const [k] of meters)if(ok(h[k]))p[k]=h[k]
+ const ratio=(x,y)=>ok(x)&&y>0?100*x/y:undefined
+ const divide=(v,d)=>ok(v)?v/d:undefined
+ const sum=(a,b)=>ok(a)&&ok(b)?a+b:undefined
+ p.vramUsed=divide(h.vram,1024);p.vramLoad=ratio(h.vram,h.total)
+ if(ok(h.vram)&&h.total>=h.vram)p.vramFree=(h.total-h.vram)/1024
+ p.ramUsed=divide(h.ram,2**30);p.ramLoad=ratio(h.ram,h.memory)
+ if(ok(h.ram)&&h.memory>=h.ram)p.ramFree=(h.memory-h.ram)/2**30
+ p.cacheGiB=divide(h.cache,2**30);p.committed=divide(h.commit,2**30);p.limit=divide(h.commitLimit,2**30)
+ p.powerShare=ratio(h.watts,h.powerLimit)
+ liveThreads=Array.from({length:Math.min(64,h.threads||0)},(_,i)=>h['thread'+i])
+ const vals=liveThreads.filter(ok)
+ if(vals.length){p.busiest=Math.max(...vals);p.hotThreads=vals.filter(n=>n>=90).length}
+ p.readMB=divide(h.read,1e6);p.writeMB=divide(h.write,1e6);p.ops=sum(h.reads,h.writes)
+ if(h.reads>0&&ok(h.readDelay))p.rms=h.readDelay*1000
+ if(h.writes>0&&ok(h.writeDelay))p.wms=h.writeDelay*1000
+ p.combined=sum(h.down,h.up);p.downMB=divide(h.down,8);p.upMB=divide(h.up,8)
+ p.output=s.FPS;p.streamLoad=h.encoder;p.live=s.State==='live';p.rec=s.Recording==='recording'
+ if(p.live){p.bitrate=p.netStream=divide(s.Kbps,1000)}
+ p.skipped=s.Skipped;p.dropped=s.Dropped
+ if(prev&&p.stamp-prev.stamp>0&&p.stamp-prev.stamp<2500&&prev.live===p.live&&prev.rec===p.rec){
+ for(const [k,name] of [['skips','skipped'],['drops','dropped']]){
+ if(ok(p[name])&&ok(prev[name])&&p[name]>=prev[name])p[k]=p[name]-prev[name]
+ }
+ }
+ samples.push(p)
+ while(samples.length>901||samples[0].stamp<h.stamp-900000)samples.shift()
+}
+function historyWindow(){
+ const end=paused?samples.at(-1)?.stamp:Date.now()
+ return samples.filter(p=>p.stamp>=end-Number($('period').value)*1000)
+}
+function metricDef(){const metrics=panels[sectionKey][2];return metrics.find(x=>x[0]===chosenMetric[sectionKey])||metrics[0]}
+function inspectSensor(rows,i){
+ const p=rows[i],def=metricDef()
+ put('seriesAt',cursorTime&&p?sessionTime(p.stamp):'Latest')
+ put('seriesValue',measure(p?.[def[0]],def))
+ $('seriesLive').ariaPressed=String(!cursorTime)
+ $('seriesMarker').hidden=!p||!cursorTime
+ for(const [j,d] of panels[sectionKey][2].entries()){
+ const b=$('activityTiles').children[j]
+ b.ariaPressed=String(d[0]===def[0])
+ b.lastChild.textContent=measure(alive||cursorTime?p?.[d[0]]:null,d)
+ }
+ if(!p)return
+ const span=rows.at(-1).stamp-rows[0].stamp
+ const offset=p.stamp-rows[0].stamp
+ $('seriesSlider').value=offset
+ $('seriesSlider').setAttribute('aria-valuetext',sessionTime(p.stamp)+' '+measure(p[def[0]],def))
+ $('seriesMarker').style.left=(45+($('seriesPlot').clientWidth-48)*(span?offset/span:1))+'px'
+}
+function paintHistory(rows){
+ const def=metricDef(),[k,label,unit]=def
+ const nums=rows.map(p=>p[k]).filter(ok),high=nums.length?Math.max(...nums):null
+ put('seriesName',label)
+ put('seriesState',!alive?'Offline':paused?'Paused':nums.length+' readings')
+ put('seriesMean',measure(nums.reduce((a,b)=>a+b,0)/nums.length,def));put('seriesHigh',measure(high,def))
+ $('seriesEmpty').hidden=!!nums.length
+ $('seriesPeak').disabled=!nums.length
+ $('seriesSlider').disabled=!nums.length
+ $('seriesSlider').max=rows.length?rows.at(-1).stamp-rows[0].stamp:0
+ const el=$('seriesGraph'),w=el.clientWidth,h=el.clientHeight,d=devicePixelRatio
+ el.width=w*d;el.height=h*d
+ const c=el.getContext('2d');c.scale(d,d)
+ const top=unit==='%'?Math.max(100,high):Math.max(1,(high||0)*1.12)
+ const span=rows.length?rows.at(-1).stamp-rows[0].stamp:0
+ put('seriesSpan',rows.length?sessionTime(rows[0].stamp)+' – '+sessionTime(rows.at(-1).stamp):'No samples')
+ c.font='11px Arial';c.fillStyle='#a5a7b8';c.strokeStyle='#272932';c.lineWidth=1
+ for(let i=0;i<=2;i++){
+ const y=8+(h-16)*i/2
+ c.beginPath();c.moveTo(43,y);c.lineTo(w,y);c.stroke()
+ c.fillText(Number((top*(2-i)/2).toFixed(top<10?2:1)).toLocaleString(),0,y+4,39)
+ }
+ const color=panels[sectionKey][0],fade=c.createLinearGradient(0,0,0,h)
+ fade.addColorStop(0,color+'42');fade.addColorStop(1,color+'00')
+ c.strokeStyle=color;c.lineWidth=2;c.lineJoin='round'
+ let line=[]
+ function flush(){
+ if(!line.length)return
+ c.beginPath();for(const [x,y] of line)c.lineTo(x,y)
+ c.stroke()
+ if(line.length===1){c.fillStyle=color;c.fillRect(line[0][0]-2,line[0][1]-2,4,4)}
+ else{c.lineTo(line.at(-1)[0],h);c.lineTo(line[0][0],h);c.fillStyle=fade;c.fill()}
+ line=[]
+ }
+ rows.forEach((p,i)=>{
+ if(!ok(p[k])||i&&p.stamp-rows[i-1].stamp>2500)flush()
+ if(ok(p[k]))line.push([45+(w-48)*(span?(p.stamp-rows[0].stamp)/span:1),h-8-(h-16)*p[k]/top])
+ })
+ flush()
+ let i=rows.findIndex(p=>p.stamp===cursorTime)
+ if(i<0){i=rows.length-1;cursorTime=0}
+ inspectSensor(rows,i)
+}
+function activityExtra(rows){
+ const box=$('activityExtra'),h=current
+ box.replaceChildren()
+ function heading(t){box.append(sessionNode('h3',t))}
+ function item(t,d){
+ const line=sessionNode('div',t,'item')
+ if(d)line.append(sessionNode('small',d))
+ box.append(line)
+ }
+ if(sectionKey==='cpu'&&alive&&liveThreads.length){
+ heading('Logical processors · current load')
+ const grid=sessionNode('div');grid.id='threadMap'
+ liveThreads.forEach((n,i)=>{
+ const cell=sessionNode('div','CPU '+i)
+ cell.style.background='rgba(255,163,91,'+(ok(n) ? .06+.42*clamp(n/100,0,1) : 0)+')'
+ cell.append(sessionNode('b',fmt(n,'%')));grid.append(cell)
+ })
+ box.append(grid)
+ }
+ if(sectionKey==='net'){
+ const size=v=>ok(v)?v>=1e9?fmt(v/1e9,' GB',2):fmt(v/1e6,' MB',1):'—'
+ heading('Since Pulse started')
+ item('Received '+size(h.received)+' · Sent '+size(h.sent))
+ for(const l of h.links||[]){
+ const linkRate=n=>n>0?fmt(n,' Mbps',1):'—'
+ item((l.WiFi?'Wi-Fi':'Ethernet')+' #'+l.Index+' · ↓ '+fmt(l.Download,' Mbps',2)+' · ↑ '+fmt(l.Upload,' Mbps',2),'Link speed · ↓ '+linkRate(l.Receive)+' · ↑ '+linkRate(l.Transmit))
+ }
+ }
+ if(sectionKey==='sl'){
+ const incidents=rows.filter(p=>p.skips>0||p.drops>0)
+ const total=k=>rows.some(p=>ok(p[k]))?rows.reduce((sum,p)=>sum+(p[k]||0),0).toLocaleString():'—'
+ heading('Frame losses in this window')
+ item(total('skips')+' skipped · '+total('drops')+' dropped',incidents.length?'Most recent increases shown below.':'No increases detected in available readings.')
+ for(const p of incidents.slice(-5).reverse())item(sessionTime(p.stamp)+' · '+fmt(p.skips)+' skipped · '+fmt(p.drops)+' dropped','Output '+fmt(p.output,' FPS',1)+' · Upload '+fmt(p.up,' Mbps',2)+' · GPU '+fmt(p.load,'%'))
+ }
+ if(sectionKey==='mem'){
+ const changes=[]
+ for(const [k,title] of [['ramUsed','RAM'],['vramUsed','VRAM']]){
+ const valid=rows.filter(p=>ok(p[k]))
+ if(valid.length<2)continue
+ const delta=valid.at(-1)[k]-valid[0][k]
+ changes.push(title+' '+(delta>0?'+':'')+fmt(delta,' GiB',2))
+ }
+ if(changes.length){heading('Change from first to last reading');item(changes.join(' · '))}
+ }
+}
+function showActivity(){
+ if(!$('activity')?.open)return
+ const [tone,hint,defs]=panels[sectionKey],rows=historyWindow()
+ const meta={gpu:current.gpu,cpu:[current.model,current.sensorSource].filter(Boolean).join(' · '),mem:'System RAM and dedicated GPU memory',sl:$('slStatus').textContent,net:'Ethernet and Wi-Fi · all active links',disk:'All physical disks · combined activity'}
+ put('activityMeta',meta[sectionKey]||'Waiting for readings')
+ put('activityHint',hint+' Select a metric, then drag on the chart to compare cards at the same time. Gaps indicate missing samples.')
+ $('activity').style.setProperty('--tone',tone)
+ const group=$('activityTiles')
+ if(group.dataset.area!==sectionKey){
+ group.dataset.area=sectionKey
+ group.replaceChildren(...defs.map(([k,label])=>{
+ const b=sessionNode('button')
+ b.append(sessionNode('small',label),sessionNode('b'))
+ b.onclick=()=>{chosenMetric[sectionKey]=k;showActivity()}
+ return b
+ }))
+ }
+ paintHistory(rows)
+ activityExtra(rows)
+ $('saveActivity').disabled=!rows.length
+}
+function openActivity(key){
+ sectionKey=key;if(!$('activity').open)cursorTime=0;$('area').value=key
+ if(!$('activity').open)$('activity').showModal()
+ $('activity').scrollTop=0
+ showActivity()
+}
+$('activityClose').onclick=()=>$('activity').close()
+$('area').onchange=()=>openActivity($('area').value)
+$('period').onchange=()=>{cursorTime=0;showActivity()}
+$('seriesPeak').onclick=()=>{
+ const rows=historyWindow(),k=metricDef()[0]
+ let best=-1
+ rows.forEach((p,i)=>{if(ok(p[k])&&(best<0||p[k]>rows[best][k]))best=i})
+ if(best>=0){cursorTime=rows[best].stamp;inspectSensor(rows,best)}
+}
+$('seriesLive').onclick=()=>{cursorTime=0;showActivity()}
+$('seriesSlider').oninput=()=>{
+ const rows=historyWindow()
+ if(!rows.length)return
+ const t=rows[0].stamp+Number($('seriesSlider').value)
+ const i=rows.reduce((best,p,j)=>Math.abs(p.stamp-t)<Math.abs(rows[best].stamp-t)?j:best,0)
+ if(rows[i]){cursorTime=rows[i].stamp;inspectSensor(rows,i)}
+}
+$('seriesSlider').onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
+ e.preventDefault()
+ const rows=historyWindow(),delta=['ArrowLeft','ArrowDown'].includes(e.key)?-1:1
+ const j=cursorTime?rows.findIndex(p=>p.stamp===cursorTime):rows.length-1
+ const i=clamp(j+delta,0,rows.length-1)
+ if(rows[i]){cursorTime=rows[i].stamp;inspectSensor(rows,i)}
+}
+$('saveActivity').onclick=()=>{
+ const defs=panels[sectionKey][2],rows=historyWindow()
+ const csv=[['Time UTC',...defs.map(([,label,u])=>label+(u?' ('+u+')':''))].join(',')]
+ for(const p of rows)csv.push([new Date(p.stamp).toISOString(),...defs.map(([k])=>ok(p[k])?Number(p[k].toFixed(5)):'')].join(','))
+ downloadCSV(csv,'Pulse-'+sectionKey+'-history.csv')
+}
+document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>openActivity(b.dataset.panel))
+
 function render(){
 let a=historyData.slice(-Number($('range').value)-1),h=current,tar=Number($('target').value),games=h.games||{}
 for(const [key,g] of Object.entries(games)){
@@ -346,9 +620,10 @@ $('warning').hidden=!warn.length;put('warning',warn.join(' '));$('vb').style.bac
 stats('net',['Download','Upload'],[fmt(h.down,' Mbps',2),fmt(h.up,' Mbps',2)])
 stats('disk',['Read','Write','Busy'],[fmt(h.read/1e6,' MB/s',1),fmt(h.write/1e6,' MB/s',1),fmt(h.busy,'%')])
 showService(h);streamlabs(h.streamlabs);put('clock',sampleTime);put('cpuInfo',h.cpuInfo||'Starting built-in CPU sensors…');$('cpuActions').hidden=['Built-in','CPU service'].includes(h.sensorSource)&&ok(h.ct)&&ok(h.cw)
+showActivity()
 }
 async function poll(){if(busy)return;busy=true
-try{let resp=await fetch('data',{signal:AbortSignal.timeout(3000)});if(!resp.ok)throw Error();let h=await resp.json();if(!paused&&h){alive=true;current=h;let stamp=Date.now(),gap=Math.min(120,Math.round((stamp-(historyData.at(-1)?.stamp||stamp))/1000)-1);for(let n=0;n<gap;n++)historyData.push({});h.stamp=stamp;historyData.push(h);historyData=historyData.slice(-121);sampleTime=new Date().toLocaleTimeString()}}
+try{let resp=await fetch('data',{signal:AbortSignal.timeout(3000)});if(!resp.ok)throw Error();let h=await resp.json();if(!paused&&h){alive=true;current=h;let stamp=Date.now(),gap=Math.min(120,Math.round((stamp-(historyData.at(-1)?.stamp||stamp))/1000)-1);for(let n=0;n<gap;n++)historyData.push({});h.stamp=stamp;recordSample(h);historyData.push(h);historyData=historyData.slice(-121);sampleTime=new Date().toLocaleTimeString()}}
 catch{if(!paused){alive=false;current={pm:'Collector offline. Restart Pulse.exe.'};historyData=[];sampleTime='Offline'}}
 finally{busy=false}if(!paused)render()}
 $('pause').innerHTML=icon('pause');$('pause').onclick=()=>{paused=!paused;$('pause').innerHTML=icon(paused?'play':'pause');$('pause').ariaLabel=paused?'Resume display':'Pause display';if(!paused){historyData=[];poll()}render()}

@@ -31,6 +31,19 @@ The service runs as LocalSystem for hardware access and keeps sampling when Puls
 
 Use **Uninstall sensor service** in the same panel to stop and remove it for all users before deleting Pulse. Removal requires Windows approval and leaves PawnIO alone. In-app updates replace only the dashboard and its bundled setup. To replace an installed reader, uninstall and reinstall it from Settings. To keep using session mode, skip installation.
 
+## Hardware history on Windows
+
+Open Details on any hardware or Streamlabs card. Select a metric and a 1, 5 or 15 minute window. Drag across the graph, use the arrow keys or choose Go to peak. Switch cards in the dropdown to compare the same moment while it remains in the window. Latest returns to live readings.
+
+- GPU shows NVIDIA clock speeds, fan target, power vs limit and video engine load across applications when supported.
+- CPU shows the busiest thread over time and a live load grid for up to 64 logical processors.
+- Memory shows available RAM and VRAM, usage changes, system commit, cache and page reads.
+- Streamlabs lists the five most recent increases in skipped or dropped frames with upload, output FPS and GPU context. Counts are sampled and exclude resets and gaps.
+- Network shows active Wi-Fi and Ethernet links, including virtual adapters. Transfer totals cover observed traffic since Pulse started. Link speed is the adapter rate.
+- Disk activity shows latency, queue length and operations per second across physical disks. Latency is blank when there are no corresponding operations.
+
+History stays in dashboard memory for up to 15 minutes and clears on reload. Pausing stops history collection. Export CSV saves the selected card's chart metrics and UTC timestamps locally. Missing values are blank.
+
 ## Memory by app
 
 Expand **Memory → Top apps** for up to eight apps ranked by private resident RAM or dedicated GPU memory. The list refreshes every three seconds while expanded and visible. Pause freezes the list. A badge such as ×4 means four processes are grouped. The longest bar is the largest app in the list. Pulse uses game labels when available, familiar app names and cleaned process names. Grouping is approximate, especially for shared launchers and Java.
