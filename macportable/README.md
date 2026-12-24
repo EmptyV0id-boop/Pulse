@@ -1,15 +1,24 @@
-# Pulse for Apple silicon · 1.1 beta 1
+# Pulse for Apple silicon · 1.2 beta 1
 
 Download **Pulse-Mac-arm64.zip**, extract it and drag **Pulse.app** into Applications. Requires an Apple silicon Mac and macOS 14 or later. No developer tools, separate browser or helper service required.
 
 This build has an ad hoc signature. It has no Developer ID or Apple notarization. Review the source and checksum before opening. If macOS blocks the first launch, follow [Apple's guidance](https://support.apple.com/en-us/102445) only if you trust the app.
 
-- Native Mac window with an embedded WebKit dashboard. No network server. Hardware data stays on your Mac. Selecting Updates contacts GitHub only when checking or downloading a release.
+- Native Mac window with an embedded WebKit dashboard. No network server. Hardware data stays on your Mac. Pulse makes read-only requests to Streamlabs Desktop on the local loopback address (127.0.0.1 port 28194). Selecting Updates contacts GitHub only when checking or downloading a release.
 - CPU and GPU charts, estimated unified memory, thermal state, network and disk throughput. Missing driver counters show a dash.
 - Top apps shows main processes by physical memory footprint. Quit asks for confirmation.
 - Storage map reads file sizes in a folder you choose. The animated map shows logical file sizes, which can differ from space used on disk. Links are skipped and inaccessible files may be omitted.
 
-The interface and archive are tested separately. Hardware readings and launch on physical Macs remain unverified. This beta has no Windows-specific sensors, game FPS or Streamlabs integration.
+The interface and archive are tested separately. Hardware readings and launch on physical Macs remain unverified. Game FPS, frame times and separate VRAM readings are unavailable. Streamlabs output FPS measures the stream or recording.
+
+## New in 1.2
+
+- Open **Details** on a card for 1, 5 or 15 minutes of history. Choose a metric, drag across the graph or use **Go to peak**. Switching cards keeps the same moment while monitoring continues. **Set baseline** compares a sample with another moment. **Latest** returns to live data. Closing Details clears the baseline.
+- CPU adds a per-core grid and user and system load. GPU adds renderer and tiler utilization when supported. Memory tracks compressed, wired and swap usage. Battery and cooling add charge, power flow, temperatures and fan histories.
+- Network shows per-interface rates and observed transfer totals. Disk activity adds operations per second and average operation times where supported. Totals can miss traffic during pauses, counter resets or sleep.
+- The Streamlabs Desktop card appears if the local API responds. Select a skipped or dropped frame event to inspect the surrounding readings. Availability depends on the installed Streamlabs version.
+- Choose **Runs** for a 30, 60 or 120 second capture. Compare equal-length runs, inspect their charts or export a CSV. Keep Pulse open and visible while recording. Pausing or a long sampling gap interrupts capture. Up to six runs are held in memory until you quit.
+- **Export CSV** opens the Mac save panel. Chart exports cover the selected card and visible window. Run exports include metrics across cards. Times use UTC. No app names or folder paths are exported.
 
 ## Build
 

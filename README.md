@@ -6,6 +6,12 @@ A portable Windows x64 gaming dashboard with live frame graphs, hardware reading
 
 ## Mac beta
 
+[Download Pulse.app for Apple silicon](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.2.0-beta.1/Pulse-Mac-arm64.zip) · [Mac features and setup](macportable/README.md)
+
+The packaged build requires macOS 14 or later and is ad hoc signed, without Apple notarization. For an existing 1.1 install use Updates → Check for updates → Install and restart.
+
+### Alternate SwiftUI source build
+
 [Mac source and features](mac/README.md) · [Mac build status](https://github.com/EmptyV0id-boop/Pulse/actions/workflows/mac.yml)
 
 To build locally on macOS 14+ with Apple developer tools, run `bash "Build Pulse.command"` from this directory. The script tests the hardware reader, builds a universal application and reveals it in Finder. Drag Pulse.app into Applications.

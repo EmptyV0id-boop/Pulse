@@ -176,6 +176,19 @@ func message(_ id, _ objc.SEL, _ id, msg id) {
 			evaluate("storage(" + *p + ")")
 		}
 	default:
+		if strings.HasPrefix(req, "csv:") && len(req) < 2<<20 {
+			panel := send(class("NSSavePanel"), "savePanel")
+			send(panel, "setNameFieldStringValue:", str("Pulse-"+time.Now().Format("2006-01-02-150405")+".csv"))
+			if send(panel, "runModal") == 1 {
+				url := send(panel, "URL")
+				if send(str(req[4:]), "writeToURL:atomically:encoding:error:", url, true, 4, id(0)) != 0 {
+					evaluate("savedCSV(true)")
+				} else {
+					evaluate("savedCSV(false)")
+				}
+			}
+			return
+		}
 		if strings.HasPrefix(req, "quit:") {
 			pid, _ := strconv.Atoi(req[5:])
 			quitOne(pid)
@@ -187,6 +200,7 @@ func main() {
 	load("Cocoa")
 	load("WebKit")
 	setup()
+	go watchStreamlabs(context.Background())
 	pool := makeObj("NSAutoreleasePool")
 	app = send(class("NSApplication"), "sharedApplication")
 	send(app, "setActivationPolicy:", 0)

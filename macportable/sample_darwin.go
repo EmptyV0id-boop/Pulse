@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/binary"
 	"github.com/ebitengine/purego"
 	"os"
 	"strings"
@@ -15,6 +16,29 @@ type link struct {
 	Addr      *[2]byte
 	Mask, Dst uintptr
 	Data      *syscall.IfData
+}
+
+var processorInfo func(uint32, int32, *uint32, *uintptr, *uint32) int32
+var deallocate func(uint32, uintptr, uintptr) int32
+var copyTicks func(*uint32, uintptr, uintptr) uintptr
+var lastTicks []uint32
+
+func coreTicks() []uint32 {
+	if task == 0 || processorInfo == nil || deallocate == nil || copyTicks == nil {
+		return nil
+	}
+	var cpus, words uint32
+	var addr uintptr
+	if processorInfo(host, 2, &cpus, &addr, &words) != 0 || addr == 0 {
+		return nil
+	}
+	defer deallocate(task, addr, uintptr(words)*4)
+	if cpus == 0 || cpus > 256 || words != 4*cpus {
+		return nil
+	}
+	ticks := make([]uint32, words)
+	copyTicks(&ticks[0], addr, uintptr(words)*4)
+	return ticks
 }
 
 var host uint32
@@ -38,6 +62,11 @@ func setup() {
 		purego.RegisterLibFunc(f, lib, name)
 	}
 	host = self()
+	for name, f := range map[string]any{"host_processor_info": &processorInfo, "vm_deallocate": &deallocate, "memcpy": &copyTicks} {
+		if p, err := purego.Dlsym(lib, name); err == nil && p != 0 {
+			purego.RegisterFunc(f, p)
+		}
+	}
 	io := load("IOKit")
 	setupSMC(lib, io)
 	for name, f := range map[string]any{"IOServiceMatching": &match, "IOServiceGetMatchingServices": &services, "IOIteratorNext": &next, "IOObjectRelease": &release, "IORegistryEntryCreateCFProperty": &property} {
@@ -80,28 +109,28 @@ func counters(service, key string, fields ...string) []int64 {
 	}
 	return out
 }
-func network() (int64, int64) {
+func network() map[string]octets {
 	var head *link
 	if getLinks(&head) != 0 {
-		return -1, -1
+		return nil
 	}
 	defer freeLinks(head)
-	var a, b int64 = -1, -1
+	rows := map[string]octets{}
 	for i := head; i != nil; i = i.Next {
 		if i.Addr == nil || i.Addr[1] != syscall.AF_LINK || i.Flags&1 == 0 || i.Data == nil || i.Name == nil {
 			continue
 		}
 		name := text(send(class("NSString"), "stringWithUTF8String:", i.Name))
 		if strings.HasPrefix(name, "en") {
-			a = max(a, 0) + int64(i.Data.Ibytes)
-			b = max(b, 0) + int64(i.Data.Obytes)
+			rows[name] = octets{i.Data.Ibytes, i.Data.Obytes}
 		}
 	}
-	return a, b
+	return rows
 }
 
 var before time.Time
-var prev [4]int64
+var prev []int64
+var netLog trafficLog
 var ticks [4]uint32
 
 func sample() map[string]any {
@@ -111,6 +140,15 @@ func sample() map[string]any {
 	info := send(class("NSProcessInfo"), "processInfo")
 	out := map[string]any{"total": uint64(send(info, "physicalMemory")), "cores": int(send(info, "activeProcessorCount")), "thermal": int(send(info, "thermalState"))}
 	out["extra"] = extras()
+	out["streamlabs"] = slLatest.Load()
+	cores := coreTicks()
+	if dt > 0 && dt < 6 {
+		out["loads"] = corePercent(lastTicks, cores)
+	}
+	lastTicks = cores
+	if raw, err := syscall.Sysctl("vm.swapusage"); err == nil && len(raw) >= 24 {
+		out["swap"] = binary.LittleEndian.Uint64([]byte(raw[16:24]))
+	}
 	front := send(send(class("NSWorkspace"), "sharedWorkspace"), "frontmostApplication")
 	out["focus"] = text(send(front, "localizedName"))
 	var t [4]uint32
@@ -120,6 +158,8 @@ func sample() map[string]any {
 		all := busy + (t[2] - ticks[2])
 		if all > 0 && dt < 6 {
 			out["cpu"] = 100 * float64(busy) / float64(all)
+			out["user"] = 100 * float64((t[0]-ticks[0])+(t[3]-ticks[3])) / float64(all)
+			out["system"] = 100 * float64(t[1]-ticks[1]) / float64(all)
 		}
 		ticks = t
 	}
@@ -129,19 +169,18 @@ func sample() map[string]any {
 	if vm(host, 4, &v[0], &count) == 0 && count >= 36 {
 		page := uint64(os.Getpagesize())
 		out["compressed"] = uint64(v[32]) * page
+		out["wired"] = uint64(v[3]) * page
 		out["memory"] = uint64(v[3]+v[32]+v[35]-min(v[22], v[35])) * page
 	}
-	gpu := counters("IOAccelerator", "PerformanceStatistics", "Device Utilization %")[0]
-	if gpu >= 0 {
-		out["gpu"] = gpu
-	}
-	disk := counters("IOBlockStorageDriver", "Statistics", "Bytes (Read)", "Bytes (Write)")
-	a, b := network()
-	for i, val := range []int64{a, b, disk[0], disk[1]} {
-		if dt > 0 && dt < 6 && prev[i] >= 0 && val >= prev[i] {
-			out[[]string{"down", "up", "read", "write"}[i]] = float64(val-prev[i]) / dt
+	gpu := counters("IOAccelerator", "PerformanceStatistics", "Device Utilization %", "Renderer Utilization %", "Tiler Utilization %")
+	for i, k := range []string{"gpu", "renderer", "tiler"} {
+		if gpu[i] >= 0 {
+			out[k] = gpu[i]
 		}
-		prev[i] = val
 	}
+	disk := counters("IOBlockStorageDriver", "Statistics", "Bytes (Read)", "Bytes (Write)", "Operations (Read)", "Operations (Write)", "Total Time (Read)", "Total Time (Write)")
+	diskRates(prev, disk, dt, out)
+	prev = disk
+	netLog.observe(network(), dt, out)
 	return out
 }

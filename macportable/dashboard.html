@@ -30,9 +30,75 @@ dialog{width:min(760px,95vw);max-height:92vh}dialog::backdrop{background:#000a}d
 #updates button:disabled{opacity:.55}
 header button{white-space:nowrap}
 @media(max-width:465px){header{flex-wrap:wrap}main{padding:10px}section{padding:14px}}
+#activity{width:min(94vw,680px);max-height:92vh;--tone:var(--a)}
+#activity h3{font-size:15px;margin:0}
+#activity small,#activity p{font-size:13px;color:var(--mut)}
+#activity p{margin:14px 0 0}
+#activity .activityTools{margin:16px 0 10px;justify-content:flex-start;gap:8px}
+.activityTools select,.activityTools button,#seriesBar button{height:32px;font-size:13px;padding:0 10px}
+#saveActivity{margin-left:auto;color:var(--tone)}
+#activityPanel{border-radius:14px;background:#0c0d14;border:1px solid var(--line);margin:14px 0;padding:16px}
+#seriesPlot{position:relative;height:134px;margin:13px 0;overflow:hidden}
+#seriesPlot:focus-within{outline:2px solid var(--tone)}
+#seriesGraph,#seriesSlider,#seriesEmpty{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#seriesSlider{left:45px;right:auto;width:calc(100% - 48px);cursor:crosshair;opacity:0}
+#seriesEmpty{display:grid;place-items:center;color:var(--mut);font-size:14px}
+#seriesMarker{position:absolute;inset-block:0;border-left:1px solid #ffffffaa;pointer-events:none}
+#seriesSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#seriesSummary b{display:block;font-size:18px;margin-top:4px}
+#seriesValue,#seriesLive[aria-pressed=true]{color:var(--tone)}
+#seriesBar{margin-top:12px;flex-wrap:wrap}
+#seriesBar .group{gap:6px}
+#activityTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#activityTiles button{height:auto;min-height:68px;display:block;text-align:left;padding:10px 12px;background:#ffffff03}
+#activityTiles button:hover{background:#ffffff09}
+#activityTiles button[aria-pressed=true]{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 8%,transparent)}
+#activityTiles b{display:block;margin-top:5px;font-size:16px}
+#activityExtra h3{margin:18px 0 10px}
+#activityExtra .item{padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+#activityExtra small{display:block}
+#activityExtra button.item{display:block;width:100%;height:auto;background:none;border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;color:inherit;white-space:normal}
+#activityExtra button.item::after{content:'Inspect →';color:var(--tone);font-size:12px}
+#activityExtra button.item:hover,#activityExtra button.item:focus-visible{background:#ffffff08}
+#activityExtra button.item[aria-pressed=true]::after{content:'Selected'}
+#activity[data-held] #seriesState{color:var(--tone)}
+#threadMap{display:grid;grid-template-columns:repeat(auto-fit,minmax(67px,1fr));gap:5px}
+#threadMap div{padding:8px;border-radius:6px;font-size:13px}
+#threadMap b{display:block;margin-top:4px}
+@media(max-width:520px){#activity{padding:14px}#activityTiles{grid-template-columns:repeat(2,minmax(0,1fr))}#seriesSummary b{font-size:14px}#activityPanel{padding:11px}#activity .activityTools{flex-wrap:wrap}#activity .activityTools>*{flex:auto}#seriesSummary{overflow-wrap:anywhere}#activity .row{flex-wrap:wrap}}
+
+#activity .row{justify-content:space-between}
+#activity select{font:inherit;background:#191a22;color:inherit;border:1px solid var(--line);border-radius:8px}
+#activity .group{display:flex;flex-wrap:wrap;gap:6px}
+#activity button{color:inherit}
+#activity button:disabled{opacity:.55;cursor:default}
+#activity #seriesLive[aria-pressed=true],#activity #saveActivity{color:var(--tone)}
+#activityTiles button{min-width:0;overflow-wrap:anywhere}
+#activityTiles em{display:block;font-size:12px;color:var(--tone);font-style:normal;margin-top:3px}
+#activityTiles em:empty{display:none}
+#seriesBar{gap:5px}
+#seriesBar .group{margin-left:auto}
+#baselineHint{display:block;margin:8px 0}
+#baselineHint:empty{display:none}
+section>.row:first-child{flex-wrap:wrap;gap:8px}
+.detailsBtn{font-size:12px;padding:6px 9px;gap:5px;color:#d3d4df;background:#ffffff04}
+.detailsBtn svg{width:15px;height:15px}
+#streamCard .rates{grid-template-columns:repeat(3,1fr)}
+@media(max-width:840px){.detailsBtn span{display:none}#lowPower{font-size:11px}section{padding:14px}}
+@media(max-width:530px){#streamCard .rates{grid-template-columns:1fr}#streamCard .rates div+div{border:0;padding:6px 0 0}#activityPanel .row{flex-wrap:wrap}}
+#runs .row{flex-wrap:wrap}
+#runs p,#runs table,#runResults{margin:14px 0}
+#runs select{height:32px;background:#191a22;border:1px solid var(--line);border-radius:8px;color:inherit;padding:0 8px;font:inherit}
+#runs table{width:100%;border-collapse:collapse;text-align:right;font-size:13px}
+#runs th{font-weight:500;color:var(--mut)}
+#runs td,#runs th{border-bottom:1px solid var(--line);padding:8px 2px}
+#runs :is(td,th):first-child{text-align:left}
+#runs td:nth-child(2){color:var(--m)}
+@media(max-width:760px){header{flex-wrap:wrap}header small{display:none}}
+@media(max-width:520px){#runs{padding:12px}#runs table{font-size:11px}#runs td{overflow-wrap:anywhere}}
 </style>
 <main>
-<header><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#b878ff"/><stop offset="1" stop-color="#3918cb"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="23" fill="url(#g)"/><path d="M14 53H30L41 23L56 78L68 39L75 53H86" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg><h1>Pulse</h1><small id="chip">Apple silicon</small><span class="push" id="live">Connecting…</span><button id="version" title="Mac updates">Updates</button><button id="pause">Pause</button></header>
+<header><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#b878ff"/><stop offset="1" stop-color="#3918cb"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="23" fill="url(#g)"/><path d="M14 53H30L41 23L56 78L68 39L75 53H86" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg><h1>Pulse</h1><small id="chip">Apple silicon</small><span class="push" id="live">Connecting…</span><button id="runsBtn">Runs</button><button id="version" title="Mac updates">Updates</button><button id="pause">Pause</button></header>
 <div class="row info"><small>In focus</small><b id="focus">—</b><small class="push">Thermal state</small><b id="thermal">—</b></div>
 <div class="grid" id="grid">
 <section id="power" style="--c:var(--m)">
@@ -51,10 +117,39 @@ header button{white-space:nowrap}
 <div id="panel" inert><div><div id="apps"></div><p>Main app processes only. Helper memory is excluded.</p></div></div></section>
 <section style="--c:var(--m)"><div class="row"><svg viewBox="0 0 24 24"><path d="M2 8Q12 0 22 8M5 12Q12 6 19 12M8 16Q12 12 16 16M12 19v1"/></svg><h2>Network</h2></div><div class="rates"><div><small>Download</small><b id="down">—</b></div><div><small>Upload</small><b id="up">—</b></div></div></section>
 <section><div class="row"><svg viewBox="0 0 24 24"><path d="M2 13l4-8h12l4 8v6H2zM2 13h20M6 16h1m3 0h1"/></svg><h2>Disk activity</h2><button class="push" id="storage">Storage map</button></div><div class="rates"><div><small>Read</small><b id="read">—</b></div><div><small>Write</small><b id="write">—</b></div></div></section>
+<section class="wide" id="streamCard" hidden style="--c:var(--m)"><div class="row"><svg viewBox="0 0 24 24"><path d="M3 4h18v13h-7l-4 4v-4H3zM9 8v5m6-5v5"/></svg><h2>Streamlabs Desktop</h2><small class="push" id="slStatus"></small></div><div class="rates"><div><small>Output</small><b id="slFPS"></b></div><div><small>Bitrate</small><b id="slRate"></b></div><div><small>Skipped / dropped</small><b id="slLoss"></b></div></div></section>
 </div><footer>Temperatures average available chip sensors. Battery power measures flow at the battery. Memory use is estimated. A dash means a reading isn’t available.</footer>
 </main>
+<dialog id="runs" aria-labelledby="runsTitle">
+<div class="row"><h2 id="runsTitle">Hardware runs</h2><button class="push" id="runsDone">Done</button></div>
+<p>Start a capture, then switch to your game or stream. Pulse keeps the last six runs in memory until you quit. Pausing or sleeping interrupts a run.</p>
+<div class="row"><select id="duration" aria-label="Run length"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="120">2 minutes</option></select><button id="startRun">Start capture</button><small role="status" id="runState"></small></div>
+<div id="runResults" hidden>
+<div class="row"><label for="whichRun">Run</label><select id="whichRun"></select><label for="reference">Compare to</label><select id="reference"></select></div>
+<table><thead><tr><th>Metric</th><th>Run</th><th>Baseline</th><th>Change</th></tr></thead><tbody id="runTable"></tbody></table>
+<div class="row"><button id="viewRun">Inspect charts</button><button id="exportRun">Export run CSV</button><small id="runSave" role="status"></small></div>
+<p>Changes use the selected run minus the baseline. Load changes are percentage points. Averages use available samples.</p>
+</div>
+</dialog>
+<dialog id=activity aria-labelledby=activityTitle>
+<div class=row><h2 id=activityTitle>Hardware history</h2><button id=activityClose aria-label="Close hardware history" >Done</button></div>
+<div class="row activityTools">
+<select id=area aria-label="Dashboard card"><option value=gpu>GPU</option><option value=cpu>CPU</option><option value=power>Battery</option><option value=fans>Cooling</option><option value=mem>Memory</option><option value=sl>Streamlabs</option><option value=net>Network</option><option value=disk>Disk activity</option></select>
+<select id=period aria-label="History window"><option value=60>1 minute</option><option value=300 selected>5 minutes</option><option value=900>15 minutes</option></select>
+<button id=saveActivity>Export CSV</button></div>
+<small id=activityMeta></small>
+<div id=activityPanel>
+<div class=row><h3 id=seriesName></h3><small id=seriesState></small></div>
+<div id=seriesPlot><canvas id=seriesGraph></canvas><i id=seriesMarker></i><span id=seriesEmpty>No readings in this window</span><input type=range id=seriesSlider min=0 step=1 aria-label="Inspect history"></div>
+<div class=row id=seriesSummary><div><small id=seriesAt>Latest</small><b id=seriesValue></b></div><div><small>Average</small><b id=seriesMean></b></div><div><small>Peak</small><b id=seriesHigh></b></div></div>
+<div class=row id=seriesBar><small id=seriesSpan></small><div class=group><button id=compare>Set baseline</button><button id=seriesPeak>Go to peak</button><button id=seriesLive>Latest</button></div></div>
+</div>
+<small id=baselineHint></small><div id=activityTiles></div>
+<div id=activityExtra></div>
+<p id=activityHint></p>
+</dialog>
 <dialog id="updates"><div class="row"><h2>Pulse for Mac</h2><button class="push" id="dismissUpdate">Done</button></div>
-<p>Apple silicon · 1.1.0 beta 1</p>
+<p>Apple silicon · 1.2.0 beta 1</p>
 <p id="notice" role="status">Check GitHub for a new Mac beta. You choose when to install.</p>
 <div class="row"><button id="checkUpdate">Check for updates</button><button id="installUpdate" hidden>Install and restart</button></div></dialog>
 <dialog id="sheet"><div class="row"><h2>Storage map</h2><button class="push" id="choose">Choose folder…</button><button id="stop" hidden>Stop</button><button id="done">Done</button></div><p id="where" style="margin:12px 0">Choose a folder to see how its space is divided.</p><p id="state"></p><div id="results" hidden><div id="map"></div><div id="legend"></div><div class="row" style="margin-top:20px"><h2 id="largest">Largest folders</h2><button class="push" id="all">All categories</button></div><div id="places"></div></div><p style="margin-top:13px">Read-only scan of logical sizes. Folder totals exclude subfolders. Links and inaccessible paths are skipped.</p></dialog>
@@ -102,9 +197,392 @@ function updateStatus(s){
  $('installUpdate').hidden=!s.Ready
  put('version',s.Ready?'Update available':'Updates')
 }
+const ok=Number.isFinite,clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
+function fmt(v,u='',d=0){return ok(v)?v.toFixed(d)+u:'—'}
+function sessionTime(t){return new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function sessionNode(tag,label,cls){const el=node(tag,label);if(cls)el.className=cls;return el}
+const panels={
+ cpu:['#ffaf73','Each square shows one CPU core at the selected time.',[
+ ['cpu','CPU load','%',1],['ct','CPU temperature','°C',1],['busiest','Busiest core','%',1],['hot','Cores ≥ 90%',''],['user','User load','%',1],['system','System load','%',1]]],
+ gpu:['#58dcc9','Renderer and tiler counters depend on the GPU driver. CPU and GPU share unified memory.',[
+ ['load','GPU load','%',1],['gt','GPU temperature','°C',1],['renderer','Renderer','%',1],['tiler','Tiler','%',1],['cpu','CPU load','%',1],['ramLoad','Memory use','%',1]]],
+ power:['#58dcc9','Input and output measure power at the battery. Health compares estimated full capacity to design capacity.',[
+ ['level','Charge','%'],['outW','Discharging','W',2],['inW','Charging','W',2],['bt','Battery temp','°C',1],['health','Health','%'],['cycles','Cycle count','']]],
+ fans:['#79b6ff','Temperatures average available chip sensors. Zero RPM indicates a reported stop. A dash indicates no reading.',[
+ ['ct','CPU temperature','°C',1],['gt','GPU temperature','°C',1],['bt','Battery temp','°C',1],['fan0','Fan 1','RPM'],['fan1','Fan 2','RPM'],['cpu','CPU load','%',1],['load','GPU load','%',1]]],
+ mem:['#b29aff','Used memory and remaining capacity are estimates. Compressed memory is included in use.',[
+ ['ramLoad','Memory use','%',1],['ramUsed','In use','GiB',2],['ramFree','Remaining','GiB',2],['compressed','Compressed','GiB',2],['swap','Swap used','GiB',2],['wired','Wired','GiB',2]]],
+ net:['#58dcc9','Includes active en interfaces. Transfer totals exclude gaps and periods when monitoring was paused.',[
+ ['down','Download','Mbps',2],['up','Upload','Mbps',2],['combined','Combined','Mbps',2],['downMB','Download','MB/s',2],['upMB','Upload','MB/s',2],['bitrate','Stream bitrate','Mbps',2]]],
+ disk:['#b29aff','Combined disk activity. Average operation times require driver timing counters and completed operations.',[
+ ['readMB','Read','MB/s',2],['writeMB','Write','MB/s',2],['reads','Reads','/s',1],['writes','Writes','/s',1],['readMS','Read time','ms',2],['writeMS','Write time','ms',2]]],
+ sl:['#58dcc9','Requires the local Streamlabs Desktop API. Losses count observed increases between samples. Select an event to inspect it.',[
+ ['bitrate','Live bitrate','Mbps',2],['output','Output rate','FPS',1],['up','Total upload','Mbps',2],['skips','New skipped',''],['drops','New dropped',''],['load','GPU load','%',1]]]
+}
+let samples=[],sectionKey='gpu',chosenMetric={},cursorTime=0,heldRows=null,baseline=null
+const measure=(v,[,,unit,d=0])=>fmt(v,unit&&unit!=='%'&&unit!=='/s'?' '+unit:unit,d)
+const scale=(n,x)=>ok(n)?n/x:undefined
+function recordSample(s){
+ const stamp=Date.now(),e=s.extra||{},b=e.battery||{},sl=s.streamlabs||{},prev=samples.at(-1),threadLoads=s.loads||[]
+ const p={stamp,cpu:s.cpu,user:s.user,system:s.system,ct:e.cpuTemp,gt:e.gpuTemp,load:s.gpu,renderer:s.renderer,tiler:s.tiler,threadLoads,
+ level:b.level,bt:b.temp,health:b.health,cycles:b.cycles,charge:b.state,thermal:$('thermal').textContent,lowPower:e.lowPower,
+ ramUsed:scale(s.memory,2**30),compressed:scale(s.compressed,2**30),swap:scale(s.swap,2**30),wired:scale(s.wired,2**30),
+ down:scale(s.down,125000),up:scale(s.up,125000),downMB:scale(s.down,1e6),upMB:scale(s.up,1e6),received:s.received,sent:s.sent,links:s.links,
+ readMB:scale(s.read,1e6),writeMB:scale(s.write,1e6),reads:s.reads,writes:s.writes,readMS:s.readMS,writeMS:s.writeMS,
+ streamStatus:sl.State,rec:sl.Recording==='recording',output:sl.FPS,bitrate:scale(sl.Kbps,1000),skipped:sl.Skipped,dropped:sl.Dropped}
+ if(ok(s.memory)&&s.total>0){p.ramLoad=100*s.memory/s.total;p.ramFree=Math.max(0,s.total-s.memory)/2**30}
+ if(ok(b.watts)){p.inW=Math.max(0,b.watts);p.outW=Math.max(0,-b.watts)}
+ if(ok(p.down)&&ok(p.up))p.combined=p.down+p.up
+ const loads=threadLoads.filter(ok)
+ if(loads.length){p.busiest=Math.max(...loads);p.hot=loads.filter(n=>n>=90).length}
+ for(let i=0;i<4;i++){
+ const key='fan'+i
+ p[key]=e[key]
+ if(i>=2&&ok(p[key])&&!panels.fans[2].some(d=>d[0]===key)){
+ panels.fans[2].push([key,'Fan '+(i+1),'RPM'])
+ $('activityTiles').dataset.area=''
+ }
+ }
+ if(prev&&stamp>prev.stamp&&stamp-prev.stamp<2500&&prev.streamStatus===p.streamStatus&&prev.rec===p.rec){
+ for(const [k,name] of [['skips','skipped'],['drops','dropped']]){
+ if(ok(p[name])&&ok(prev[name])&&p[name]>=prev[name])p[k]=p[name]-prev[name]
+ }
+ }
+ capture(p)
+ samples.push(p)
+ while(samples.length>901||samples[0]?.stamp<stamp-900000)samples.shift()
+ $('streamCard').hidden=!sl.State||sl.State==='unavailable'
+ put('slStatus',streamLabel(p))
+ put('slRate',fmt(p.bitrate,' Mbps',2))
+ put('slFPS',fmt(p.output,' FPS',1))
+ put('slLoss',fmt(p.skipped)+' / '+fmt(p.dropped))
+ if(!heldRows)showActivity()
+}
+function streamLabel(p){
+ return ({live:'Live',offline:'Idle',starting:'Starting',reconnecting:'Reconnecting',ending:'Ending',unavailable:'Unavailable'}[p?.streamStatus]||'Offline')+(p?.rec?' · REC':'')
+}
+function savedCSV(success){
+ if($('runs').open){put('runSave',success?'Saved ✓':'Save failed');return}
+ put('saveActivity',success?'Saved ✓':'Save failed')
+ setTimeout(()=>put('saveActivity','Export CSV'),2300)
+}
+// Hold references to one window while the rolling buffer keeps collecting.
+function releaseMoment(){
+ heldRows=null
+ cursorTime=0
+ $('activity').removeAttribute('data-held')
+}
+function holdMoment(rows,i,redraw=false){
+ if(!rows[i])return
+ heldRows=rows
+ cursorTime=rows[i].stamp
+ $('activity').setAttribute('data-held','')
+ if(redraw)showActivity()
+ else inspectSensor(rows,i)
+}
+function historyWindow(){
+ if(heldRows)return heldRows
+ const end=paused?samples.at(-1)?.stamp:Date.now()
+ return samples.filter(p=>p.stamp>=end-Number($('period').value)*1000)
+}
+function metricDef(){const metrics=panels[sectionKey][2];return metrics.find(x=>x[0]===chosenMetric[sectionKey])||metrics[0]}
+function inspectSensor(rows,i){
+ const p=rows[i],def=metricDef()
+ put('seriesAt',cursorTime&&p?sessionTime(p.stamp):'Latest')
+ put('seriesValue',measure(p?.[def[0]],def))
+ $('seriesLive').ariaPressed=String(!cursorTime)
+ $('seriesMarker').hidden=!p||!cursorTime
+ for(const [j,d] of panels[sectionKey][2].entries()){
+ const b=$('activityTiles').children[j]
+ b.ariaPressed=String(d[0]===def[0])
+ const v=p?.[d[0]],ref=baseline?.[d[0]]
+ b.children[1].textContent=measure(v,d)
+ const delta=ok(v)&&ok(ref)?v-ref:null
+ b.lastChild.textContent=!ok(delta)?'':(delta>0?'+':'')+measure(delta,d).replace('%',' pp')
+ }
+ if(cursorTime)put('seriesState','Held · '+rows.filter(r=>ok(r[def[0]])).length+' readings')
+ const meta={gpu:'Apple silicon GPU',cpu:$('chip').textContent,mem:'Unified memory',sl:streamLabel(p),net:'Network interfaces',disk:'All disks',power:p?.charge||'Battery unavailable',fans:'Thermal state · '+(p?.thermal||'—')+(p?.lowPower?' · Low Power Mode':'')}
+ put('activityMeta',meta[sectionKey])
+ put('baselineHint',baseline?'Change from '+sessionTime(baseline.stamp)+' · percentage changes shown in points':'')
+ put('compare',baseline?'Clear baseline':'Set baseline')
+ $('compare').disabled=!p&&!baseline
+ activityExtra(rows,p)
+ if(!p)return
+ const span=rows.at(-1).stamp-rows[0].stamp
+ const offset=p.stamp-rows[0].stamp
+ $('seriesSlider').value=offset
+ $('seriesSlider').setAttribute('aria-valuetext',sessionTime(p.stamp)+' '+measure(p[def[0]],def))
+ $('seriesMarker').style.left=(45+($('seriesPlot').clientWidth-48)*(span?offset/span:1))+'px'
+}
+function paintHistory(rows){
+ const def=metricDef(),[k,label,unit]=def
+ const nums=rows.map(p=>p[k]).filter(ok),high=nums.length?Math.max(...nums):null
+ put('seriesName',label)
+ put('seriesState',cursorTime?'Held · '+nums.length+' readings':paused?'Paused':nums.length+' readings')
+ put('seriesMean',measure(nums.reduce((a,b)=>a+b,0)/nums.length,def));put('seriesHigh',measure(high,def))
+ $('seriesEmpty').hidden=!!nums.length
+ $('seriesPeak').disabled=!nums.length
+ $('seriesSlider').disabled=!nums.length
+ $('seriesSlider').max=rows.length?rows.at(-1).stamp-rows[0].stamp:0
+ const el=$('seriesGraph'),w=el.clientWidth,h=el.clientHeight,d=devicePixelRatio
+ el.width=w*d;el.height=h*d
+ const c=el.getContext('2d');c.scale(d,d)
+ const top=unit==='%'?Math.max(100,high):Math.max(1,(high||0)*1.12)
+ const span=rows.length?rows.at(-1).stamp-rows[0].stamp:0
+ put('seriesSpan',rows.length?sessionTime(rows[0].stamp)+' – '+sessionTime(rows.at(-1).stamp):'No samples')
+ c.font='11px Arial';c.fillStyle='#a5a7b8';c.strokeStyle='#272932';c.lineWidth=1
+ for(let i=0;i<=2;i++){
+ const y=8+(h-16)*i/2
+ c.beginPath();c.moveTo(43,y);c.lineTo(w,y);c.stroke()
+ c.fillText(Number((top*(2-i)/2).toFixed(top<10?2:1)).toLocaleString(),0,y+4,39)
+ }
+ const color=panels[sectionKey][0],fade=c.createLinearGradient(0,0,0,h)
+ fade.addColorStop(0,color+'42');fade.addColorStop(1,color+'00')
+ c.strokeStyle=color;c.lineWidth=2;c.lineJoin='round'
+ let line=[]
+ function flush(){
+ if(!line.length)return
+ c.beginPath();for(const [x,y] of line)c.lineTo(x,y)
+ c.stroke()
+ if(line.length===1){c.fillStyle=color;c.fillRect(line[0][0]-2,line[0][1]-2,4,4)}
+ else{c.lineTo(line.at(-1)[0],h);c.lineTo(line[0][0],h);c.fillStyle=fade;c.fill()}
+ line=[]
+ }
+ rows.forEach((p,i)=>{
+ if(!ok(p[k])||i&&p.stamp-rows[i-1].stamp>2500)flush()
+ if(ok(p[k]))line.push([45+(w-48)*(span?(p.stamp-rows[0].stamp)/span:1),h-8-(h-16)*p[k]/top])
+ })
+ flush()
+ let i=rows.findIndex(p=>p.stamp===cursorTime)
+ if(i<0){i=rows.length-1;cursorTime=0}
+ inspectSensor(rows,i)
+}
+function activityExtra(rows,h){
+ const box=$('activityExtra')
+ // Preserve keyboard focus while the live list refreshes.
+ const focused=box.contains(document.activeElement)?document.activeElement.dataset.time:null
+ const threads=h?.threadLoads||[]
+ const when=cursorTime?' · '+sessionTime(cursorTime):''
+ box.replaceChildren()
+ function heading(t){box.append(sessionNode('h3',t))}
+ function item(t,d){
+ const line=sessionNode('div',t,'item')
+ if(d)line.append(sessionNode('small',d))
+ box.append(line)
+ }
+ if(sectionKey==='cpu'&&threads.length){
+ heading('CPU cores'+(when||' · current load'))
+ const grid=sessionNode('div');grid.id='threadMap'
+ threads.forEach((n,i)=>{
+ const cell=sessionNode('div','Core '+(i+1))
+ cell.style.background='rgba(255,163,91,'+(ok(n) ? .06+.42*clamp(n/100,0,1) : 0)+')'
+ cell.append(sessionNode('b',fmt(n,'%')));grid.append(cell)
+ })
+ box.append(grid)
+ }
+ if(sectionKey==='net'&&h){
+ const size=v=>ok(v)?v>=1e9?fmt(v/1e9,' GB',2):fmt(v/1e6,' MB',1):'—'
+ heading('Since Pulse started'+when)
+ item('Received '+size(h.received)+' · Sent '+size(h.sent))
+ for(const l of h.links||[]){
+ item(l.Name+' · ↓ '+fmt(scale(l.Download,125000),' Mbps',2)+' · ↑ '+fmt(scale(l.Upload,125000),' Mbps',2))
+ }
+ }
+ if(sectionKey==='sl'){
+ const incidents=rows.filter(p=>p.skips>0||p.drops>0)
+ const total=k=>rows.some(p=>ok(p[k]))?rows.reduce((sum,p)=>sum+(p[k]||0),0).toLocaleString():'—'
+ heading('Frame losses in this window')
+ item(total('skips')+' skipped · '+total('drops')+' dropped',incidents.length?'Most recent increases shown below.':'No increases detected in available readings.')
+ for(const p of incidents.slice(-5).reverse()){
+ const b=sessionNode('button',sessionTime(p.stamp)+' · '+fmt(p.skips)+' skipped · '+fmt(p.drops)+' dropped','item')
+ b.append(sessionNode('small','Output '+fmt(p.output,' FPS',1)+' · Upload '+fmt(p.up,' Mbps',2)+' · GPU '+fmt(p.load,'%')))
+ b.ariaPressed=String(p.stamp===cursorTime)
+ b.dataset.time=p.stamp
+ b.onclick=()=>{
+ chosenMetric.sl=p.drops>0?'drops':'skips'
+ holdMoment(rows,rows.indexOf(p),true)
+ $('activity').scrollTop=0
+ $('seriesSlider').focus({preventScroll:true})
+ }
+ box.append(b)
+ if(focused===b.dataset.time)b.focus({preventScroll:true})
+ }
+ }
+ if(sectionKey==='mem'){
+ const changes=[]
+ for(const [k,title] of [['ramUsed','Memory'],['swap','Swap'],['compressed','Compressed']]){
+ const valid=rows.filter(p=>ok(p[k]))
+ if(valid.length<2)continue
+ const delta=valid.at(-1)[k]-valid[0][k]
+ changes.push(title+' '+(delta>0?'+':'')+fmt(delta,' GiB',2))
+ }
+ if(changes.length){heading('Change from first to last reading');item(changes.join(' · '))}
+ }
+}
+function showActivity(){
+ if(!$('activity')?.open)return
+ const [tone,hint,defs]=panels[sectionKey],rows=historyWindow()
+ put('activityHint',hint+' Drag on the chart to hold this window across cards. Latest resumes live history.')
+ $('activity').style.setProperty('--tone',tone)
+ const group=$('activityTiles')
+ if(group.dataset.area!==sectionKey){
+ group.dataset.area=sectionKey
+ group.replaceChildren(...defs.map(([k,label])=>{
+ const b=sessionNode('button')
+ b.append(sessionNode('small',label),sessionNode('b'),sessionNode('em'))
+ b.onclick=()=>{chosenMetric[sectionKey]=k;showActivity()}
+ return b
+ }))
+ }
+ paintHistory(rows)
+ $('saveActivity').disabled=!rows.length
+}
+function openActivity(key){
+ sectionKey=key;if(!$('activity').open)releaseMoment();$('area').value=key
+ if(!$('activity').open)$('activity').showModal()
+ $('activity').scrollTop=0
+ showActivity()
+}
+$('activity').onclose=()=>{releaseMoment();baseline=null}
+$('compare').onclick=()=>{
+ const rows=historyWindow()
+ baseline=baseline?null:cursorTime?rows.find(p=>p.stamp===cursorTime):rows.at(-1)
+ showActivity()
+}
+$('activityClose').onclick=()=>$('activity').close()
+$('area').onchange=()=>openActivity($('area').value)
+$('period').onchange=()=>{releaseMoment();showActivity()}
+$('seriesPeak').onclick=()=>{
+ const rows=historyWindow(),k=metricDef()[0]
+ let best=-1
+ rows.forEach((p,i)=>{if(ok(p[k])&&(best<0||p[k]>rows[best][k]))best=i})
+ holdMoment(rows,best)
+}
+$('seriesLive').onclick=()=>{releaseMoment();showActivity()}
+$('seriesSlider').oninput=()=>{
+ const rows=historyWindow()
+ if(!rows.length)return
+ const t=rows[0].stamp+Number($('seriesSlider').value)
+ const i=rows.reduce((best,p,j)=>Math.abs(p.stamp-t)<Math.abs(rows[best].stamp-t)?j:best,0)
+ holdMoment(rows,i)
+}
+$('seriesSlider').onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
+ e.preventDefault()
+ const rows=historyWindow(),delta=['ArrowLeft','ArrowDown'].includes(e.key)?-1:1
+ const j=cursorTime?rows.findIndex(p=>p.stamp===cursorTime):rows.length-1
+ const i=clamp(j+delta,0,rows.length-1)
+ holdMoment(rows,i)
+}
+$('saveActivity').onclick=()=>{
+ const defs=panels[sectionKey][2],rows=historyWindow()
+ exportHistory(defs,rows)
+}
+function exportHistory(defs,rows){
+ const csv=[['Time UTC',...defs.map(([,label,u])=>label+(u?' ('+u+')':''))].join(',')]
+ for(const p of rows)csv.push([new Date(p.stamp).toISOString(),...defs.map(([k])=>ok(p[k])?Number(p[k].toFixed(5)):'')].join(','))
+ post('csv:'+csv.join('\r\n'))
+}
+for(const [key,id] of Object.entries({gpu:'gpu',cpu:'cpu',mem:'topApps',net:'down',disk:'storage',power:'level',fans:'lowPower',sl:'slStatus'})){
+ const row=$(id).closest('section').firstElementChild
+ const b=node('button')
+ b.className='detailsBtn'
+ b.dataset.panel=key
+ b.title=row.querySelector('h2').textContent+' details'
+ b.setAttribute('aria-label',b.title)
+ b.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 4 6-8"/></svg><span>Details</span>'
+ if(key==='mem'||key==='disk'){b.classList.add('push');$(id).classList.remove('push');row.insertBefore(b,$(id))}
+ else{if(!row.querySelector('.push'))b.classList.add('push');row.append(b)}
+}
+window.addEventListener('resize',showActivity)
+document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>openActivity(b.dataset.panel))
+
+
+const runFields=[
+ ['cpu','CPU average','%',1],['load','GPU average','%',1],['ct','Peak CPU','°C',1,'max'],['gt','Peak GPU','°C',1,'max'],
+ ['ramUsed','Peak memory','GiB',2,'max'],['swap','Peak swap','GiB',2,'max'],['outW','Battery draw avg','W',2],
+ ['up','Upload average','Mbps',2],['down','Download average','Mbps',2],['readMB','Read average','MB/s',2],['writeMB','Write average','MB/s',2],
+ ['output','Stream output avg','FPS',1],['drops','Dropped frames','',0,'sum'],['skips','Skipped frames','',0,'sum']]
+const runsLog=[]
+let running=null,runNumber=0
+function stopRun(msg){
+ running=null
+ $('duration').disabled=false
+ put('startRun','Start capture')
+ put('runsBtn','Runs')
+ put('runState',msg)
+}
+function capture(p){
+ if(!running)return
+ const r=running,last=r.rows.at(-1)
+ if(p.stamp-(last?.stamp??r.start)>3000||last&&p.stamp<=last.stamp){stopRun('Interrupted by a sampling gap');return}
+ r.rows.push(p)
+ const left=Math.ceil((r.start+r.seconds*1000-p.stamp)/1000)
+ if(left>0){put('runsBtn','Runs · '+left+'s');put('runState',left+' seconds left');return}
+ r.title='#'+(++runNumber)+' · '+sessionTime(r.start)+' · '+r.seconds+'s'
+ r.values=runFields.map(([k,,,,op])=>{
+ const a=r.rows.slice(op==='sum'?1:0).map(x=>x[k]).filter(ok)
+ if(!a.length)return null
+ if(op==='max')return Math.max(...a)
+ return a.reduce((x,y)=>x+y,0)/(op==='sum'?1:a.length)
+ })
+ runsLog.unshift(r)
+ if(runsLog.length>6)runsLog.pop()
+ stopRun('Capture complete')
+ put('runsBtn','Runs ✓')
+ $('whichRun').replaceChildren(...runsLog.map((x,i)=>new Option(x.title,i)))
+ selectRun()
+}
+function selectRun(){
+ const i=Number($('whichRun').value)
+ const peers=runsLog.flatMap((r,j)=>j!==i&&r.seconds===runsLog[i].seconds?[new Option(r.title,j)]:[])
+ $('reference').replaceChildren(...peers,new Option('None',''))
+ $('reference').disabled=!peers.length
+ drawRun()
+}
+function drawRun(){
+ const r=runsLog[$('whichRun').value],ref=runsLog[$('reference').value]
+ $('runResults').hidden=false
+ put('runSave','')
+ $('runTable').replaceChildren()
+ runFields.forEach((d,i)=>{
+ const a=r.values[i],b=ref?.values[i]
+ if(!ok(a)&&!ok(b))return
+ const tr=node('tr')
+ const diff=ok(a)&&ok(b)?(a>b?'+':'')+measure(a-b,d).replace('%',' pp'):'—'
+ for(const text of [d[1],measure(a,d),measure(b,d),diff])tr.append(node('td',text))
+ $('runTable').append(tr)
+ })
+}
+$('runsBtn').onclick=()=>{if(!running)put('runsBtn','Runs');$('runs').showModal()}
+$('runsDone').onclick=()=>$('runs').close()
+$('whichRun').onchange=selectRun
+$('reference').onchange=drawRun
+$('startRun').onclick=()=>{
+ if(running){stopRun('Capture canceled');return}
+ if(paused){put('runState','Resume monitoring first');return}
+ const seconds=Number($('duration').value)
+ running={start:Date.now(),seconds,rows:[]}
+ $('duration').disabled=true
+ put('startRun','Cancel')
+ put('runState','Recording…')
+ put('runsBtn','Runs · '+seconds+'s')
+}
+$('viewRun').onclick=()=>{
+ const rows=runsLog[$('whichRun').value].rows
+ $('runs').close()
+ openActivity('cpu')
+ holdMoment(rows,rows.length-1,true)
+}
+$('exportRun').onclick=()=>{
+ const defs=Array.from(new Map(Object.values(panels).flatMap(a=>a[2]).map(d=>[d[0],d])).values())
+ exportHistory(defs,runsLog[$('whichRun').value].rows)
+}
+
 function update(s){
  if(paused)return
  sensors(s.extra||{});put('live','●  Live');put('chip','Apple silicon  ·  '+s.cores+' CPU cores');put('focus',s.focus||'—');put('thermal',['Nominal','Fair','Serious','Critical'][s.thermal]||'—')
+ recordSample(s)
  for(const id of Object.keys(series)){
  const v=s[id],a=series[id];put(id,v==null?'—':Math.round(v)+'%')
  if(v==null)a.length=0;else a.push(v)
@@ -124,7 +602,7 @@ function updateApps(rows){
  for(const r of rows){const d=item(r.Name,r.Bytes);if(r.PID){const b=node('button','Quit');b.onclick=()=>post('quit:'+r.PID);d.append(b)}root.append(d,line(100*r.Bytes/rows[0].Bytes))}
 }
 $('topApps').onclick=()=>{expanded=!expanded;$('panel').inert=!expanded;$('panel').classList.toggle('open',expanded);$('topApps').setAttribute('aria-expanded',expanded);put('topApps',expanded?'Top apps ⌃':'Top apps ⌄');if(expanded){put('apps',paused?'Resume to refresh':'Reading…');post('apps')}}
-$('pause').onclick=()=>{paused=!paused;put('pause',paused?'Resume':'Pause');put('live',paused?'Paused':'Connecting…');$('apps').inert=paused;last=0;poll()}
+$('pause').onclick=()=>{paused=!paused;if(paused&&running)stopRun("Paused · capture canceled");put('pause',paused?'Resume':'Pause');put('live',paused?'Paused':'Connecting…');$('apps').inert=paused;last=0;poll()}
 $('storage').onclick=()=>{$('sheet').showModal();if(report)paint()}
 $('done').onclick=()=>$('sheet').close()
 $('choose').onclick=()=>{selected='';post('choose')}
