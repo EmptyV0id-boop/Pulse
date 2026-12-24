@@ -202,6 +202,9 @@ html{scrollbar-gutter:stable}
 #desktopPanel label{display:flex;justify-content:space-between;gap:10px;margin:10px 0}
 #desktopPanel p{margin:12px 0 0;color:var(--mut);font-size:13px;line-height:1.45}
 #desktopPanel input{width:18px;height:18px;accent-color:var(--a)}
+
+.appGlyph{display:inline-grid;place-items:center;flex:0 0 auto;width:19px;height:19px;vertical-align:middle;font:700 11px system-ui;border-radius:5px;background:#34324b;color:#d4cdff}
+img.appGlyph{background:none;object-fit:contain}
 </style>
 <main>
 <header><div class=group><img id=logo src="brand.png" alt=""><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" data-i=settings></button></div></header>
@@ -1167,6 +1170,19 @@ function moveLegend(legend,positions){
  b.animate([start,{opacity:1,transform:'none'}],glide)
  }
 }
+
+function appGlyph(name,icons){
+ const badge=document.createElement('div')
+ badge.className='appGlyph';badge.setAttribute('aria-hidden','true')
+ badge.textContent=Array.from(name.trim())[0]?.toUpperCase()||'•'
+ const id=icons?.[name]
+ if(typeof id!=='string'||!/^([a-f0-9]{64})$/.test(id))return badge
+ const icon=new Image(19,19)
+ icon.alt='';icon.className='appGlyph'
+ icon.onerror=()=>icon.replaceWith(badge)
+ icon.src='app-icon?id='+id
+ return icon
+}
 function drawApps(){
  const gpu=appMetric==='vram',rows=usageSnapshot?.[appMetric]||[]
  $('appPanel').className=gpu?'vram':''
@@ -1177,7 +1193,7 @@ function drawApps(){
  const li=sessionNode('li'),label=sessionNode('div',undefined,'appLabel')
  const name=sessionNode('span',Name)
  name.title=Name
- label.append(name)
+ label.append(appGlyph(Name,usageSnapshot.icons),name)
  if(Processes>1){
  const count=sessionNode('small','×'+Processes)
  count.title=Processes+' processes grouped'

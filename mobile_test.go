@@ -96,18 +96,25 @@ func TestMobile(t *testing.T) {
 		}
 		return cookie
 	}
+	h.artwork = func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) }
+	if req("GET", "/app-icon?id=abc", "", nil).Code != 401 {
+		t.Fatal("unpaired artwork")
+	}
 	calls := 0
 	h.apps = func() M {
 		calls++
-		return M{"ram": []appMemory{{"Steam", 1234, 2}}, "vram": make([]appMemory, 10), "closable": "SECRET", "pid": 42, "vramReason": "SECRET"}
+		return M{"ram": []appMemory{{"Steam", 1234, 2}}, "vram": make([]appMemory, 10), "icons": map[string]string{"Steam": strings.Repeat("a", 64), "SECRET": strings.Repeat("b", 64)}, "closable": "SECRET", "pid": 42, "vramReason": "SECRET"}
 	}
 	if req("GET", "/top-apps", "", nil).Code != 401 || calls != 0 {
 		t.Fatal("unpaired apps")
 	}
 	c := pair(pin)
+	if req("GET", "/app-icon?id=abc", "", c).Code != 204 {
+		t.Fatal("paired artwork")
+	}
 	apps := req("GET", "/top-apps", "", c)
 	body := apps.Body.String()
-	if apps.Code != 200 || !strings.Contains(body, "Steam") || strings.Contains(body, "SECRET") || strings.Contains(body, "pid") || strings.Count(body, "Processes") != 9 || calls != 1 {
+	if apps.Code != 200 || !strings.Contains(body, strings.Repeat("a", 64)) || !strings.Contains(body, "Steam") || strings.Contains(body, "SECRET") || strings.Contains(body, "pid") || strings.Count(body, "Processes") != 9 || calls != 1 {
 		t.Fatal(body)
 	}
 	if req("POST", "/close-app", "", c).Code != 404 {

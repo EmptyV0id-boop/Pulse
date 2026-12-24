@@ -374,6 +374,8 @@ func main() {
 			desktop.endpoint(w, r)
 		case "mobile":
 			phone.desktop(w, r)
+		case "app-icon":
+			serveAppIcon(w, r)
 		case "brand.png":
 			w.Header().Set("Content-Type", "image/png")
 			w.Write(logo)

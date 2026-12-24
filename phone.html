@@ -128,6 +128,23 @@ article .expand{position:absolute;inset:0;width:100%;height:100%;background:tran
  #ranking{margin:6px 0}
  .tabs{margin-bottom:8px}
 }
+
+.appGlyph{display:inline-grid;place-items:center;flex:0 0 auto;width:19px;height:19px;vertical-align:middle;font:700 11px system-ui;border-radius:5px;background:#34324b;color:#d4cdff}
+img.appGlyph{background:none;object-fit:contain}
+
+#ranking span{flex:1}
+#ranking .split{gap:7px}
+@media(max-height:620px){
+ #ranking .appGlyph{width:17px;height:17px}
+ #ranking .track{margin-top:5px}
+}
+.expand{-webkit-tap-highlight-color:transparent}
+@media(prefers-reduced-motion:no-preference){
+ #board article{transition:transform .16s ease-out}
+ #board article:has(.expand:active){transform:scale(.967);transition-duration:75ms}
+ #metrics button,.tabs button{transition:transform .14s ease-out,background .14s}
+ #metrics button:active,.tabs button:active{transform:scale(.95)}
+}
 </style>
 <header><span class="brand"><img src="/icon.png" alt="">Pulse</span><span id="state" role="status">Connecting</span><button id="awake" hidden aria-pressed="false">Keep awake</button></header>
 <form id="pair" hidden>
@@ -256,6 +273,19 @@ async function loadApps(){
   if(task===request){request=null;if(wantsApps())refresh=setTimeout(loadApps,3000)}
  }
 }
+
+function appGlyph(name,icons){
+ const badge=document.createElement('div')
+ badge.className='appGlyph';badge.setAttribute('aria-hidden','true')
+ badge.textContent=Array.from(name.trim())[0]?.toUpperCase()||'•'
+ const id=icons?.[name]
+ if(typeof id!=='string'||!/^([a-f0-9]{64})$/.test(id))return badge
+ const icon=new Image(19,19)
+ icon.alt='';icon.className='appGlyph'
+ icon.onerror=()=>icon.replaceWith(badge)
+ icon.src='app-icon?id='+id
+ return icon
+}
 function showApps(){
  const gpu=tab==='vram',rows=usage?.[tab]||[]
  $('ranking').replaceChildren(...rows.map(({Name,Processes,Bytes})=>{
@@ -263,7 +293,7 @@ function showApps(){
   line.className='split';name.textContent=Name
   if(Processes>1){const n=document.createElement('small');n.textContent='  ×'+Processes;name.append(n)}
   value.textContent=Bytes>=2**30?fmt(Bytes/2**30,' GiB',2):fmt(Bytes/2**20,' MiB')
-  line.append(name,value)
+  line.append(appGlyph(Name,usage.icons),name,value)
   const bar=document.createElement('div'),fill=document.createElement('i')
   bar.className='track';fill.style.width=100*Bytes/Math.max(1,rows[0].Bytes)+'%';bar.append(fill)
   li.append(line,bar);return li
@@ -311,12 +341,28 @@ function switchTab(next){
  showDetails()
 }
 for(const b of $('tabs').children)b.onclick=()=>switchTab(b.dataset.tab)
+let opening=false
+const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)')
 for(const [id,[title,,defs]] of Object.entries(panels)){
  const button=document.createElement('button')
  button.className='expand';button.setAttribute('aria-label',title+(id==='memCard'?' top apps and details':' details'))
  button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','sheet')
  $(id).append(button)
- button.onclick=()=>{
+ button.onclick=async()=>{
+  if(opening||sheet.open)return
+  if(!reduceMotion.matches&&$(id).animate){
+   opening=true
+   const card=$(id)
+   card.animate([
+    {transform:getComputedStyle(card).transform},
+    {transform:'scale(.967)',offset:.32},
+    {transform:'scale(1.006)',offset:.78},
+    {transform:'scale(1)'}
+   ],{duration:235,easing:'ease-out'})
+   await new Promise(resolve=>setTimeout(resolve,85))
+   opening=false
+   if($('board').hidden||document.hidden)return
+  }
   current=id;selected=0
   put('sheetTitle',id==='memCard'?'Memory · Top apps':title)
   $('tabs').hidden=id!=='memCard'

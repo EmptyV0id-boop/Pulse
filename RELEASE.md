@@ -1,7 +1,5 @@
-Tap any phone dashboard card for live details. Choose a metric to see a chart, average and peak over the last 60 readings. The dashboard stays in place behind the panel.
+Tap a phone dashboard card for a small press and spring-back animation. Pulse respects Reduce Motion.
 
-Memory opens Top apps with RAM and VRAM tabs. The paired phone can request the eight largest apps, their grouped process counts and memory use. The list refreshes every three seconds while visible. App controls remain on Windows.
+Top apps now shows Windows application icons in both RAM and VRAM lists on your PC and phone. Pulse uses a small initial when an icon is unavailable. The phone receives images without executable paths.
 
-CPU includes a thread grid. GPU includes encoder and decoder usage where available. Explore Streamlabs frames, network totals, disk latency and game frame times.
-
-Update Pulse on Windows and reopen the phone dashboard. Existing pairings carry over.
+Update Pulse on Windows and reopen your phone dashboard.

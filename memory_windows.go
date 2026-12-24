@@ -90,6 +90,7 @@ func measureApps(desktop bool) M {
 	result := gpuApps(pids, titles, local, dedicated)
 	out["vram"], out["filtered"] = result.rows, result.filtered
 	out["vramSource"], out["vramReason"] = result.source, result.reason
+	out["icons"] = rankedIcons(out, pids, titles)
 	if desktop {
 		out["closable"] = windowActions(rows, pids, titles)
 	}
