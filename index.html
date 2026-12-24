@@ -35,7 +35,7 @@
 html{scrollbar-gutter:stable}
 #deviceGrid{position:relative;overflow-anchor:none}
 #deviceGrid.gliding>section{position:absolute;top:0;left:0;overflow:clip}
-#deviceGrid.gliding>section:nth-child(3){z-index:1;box-shadow:0 4px 16px #0003}
+#deviceGrid.gliding>#networkCard{z-index:1;box-shadow:0 4px 16px #0003}
 #memoryCard>.bar{margin-bottom:0}
 #appToggle{font-size:13px;height:32px;padding:0 11px;gap:7px;color:#cccddd}
 #appToggle[aria-expanded=true]{color:var(--a);border-color:color-mix(in srgb,var(--a) 40%,transparent)}
@@ -56,7 +56,10 @@ html{scrollbar-gutter:stable}
 #appList small{font-size:11px;color:var(--mut);background:#252632;padding:1px 6px;border-radius:5px}
 #appList .meter{grid-column:span 2;background:#252631;border-radius:5px;height:4px}
 #appList .meter i{display:block;background:var(--usage);height:100%;border-radius:inherit}
-@media(min-width:701px){#memoryCard.expanded{grid-row:span 3}}
+@media(min-width:701px){
+ #memoryCard.expanded{grid-row:span 3}
+ #memoryCard.expanded~#networkCard{order:1}
+}
 #storageButton,#allSpace,#placeMode{height:32px;font-size:13px;color:var(--a)}
 #storageView{width:min(94vw,780px);max-height:91vh}
 #storageView h3{font-size:16px;margin:0}
@@ -143,7 +146,7 @@ html{scrollbar-gutter:stable}
 </div>
 </section>
 <section><div class=row><div class=group><i style="color:#72e7cb" data-i=sl></i><h2>Streamlabs Desktop</h2></div><small id=slStatus>Offline</small></div><div class="row line"><span>Output FPS</span><b id=slFps>—</b></div><div class="row line"><span>Stream bitrate</span><b id=rate>—</b></div><div class="row line"><span>Skipped / dropped frames</span><b id=drop>—</b></div><p id=slHint></p></section>
-<section><div class=group><i class=accent data-i=wifi></i><h2>Network</h2></div><div class="stats foot" id=net></div></section>
+<section id=networkCard><div class=group><i class=accent data-i=wifi></i><h2>Network</h2></div><div class="stats foot" id=net></div></section>
 <section><div class=row><div class=group><i class=accent data-i=disk></i><h2>Disk activity</h2></div><button id=storageButton>Storage map</button></div><div class="stats foot" id=disk></div></section>
 </div><footer class=row><span>Local readings · 1 second</span><span id=clock></span></footer>
 </main>

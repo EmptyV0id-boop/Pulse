@@ -1,1 +1,1 @@
-Top apps now moves the surrounding dashboard cards and footer smoothly on expand and collapse. Rapid toggles and delayed readings continue from the current position. Reduced motion stays supported.
+When Top apps expands in the two-column dashboard, Network now slides below Disk activity. Closing Top apps returns Network to the left.
