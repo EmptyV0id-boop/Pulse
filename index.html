@@ -178,6 +178,11 @@ html{scrollbar-gutter:stable}
 #activityExtra h3{margin:18px 0 10px}
 #activityExtra .item{padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
 #activityExtra small{display:block}
+#activityExtra button.item{display:block;width:100%;height:auto;background:none;border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;color:inherit;white-space:normal}
+#activityExtra button.item::after{content:'Inspect →';color:var(--tone);font-size:12px}
+#activityExtra button.item:hover,#activityExtra button.item:focus-visible{background:#ffffff08}
+#activityExtra button.item[aria-pressed=true]::after{content:'Selected'}
+#activity[data-held] #seriesState{color:var(--tone)}
 #threadMap{display:grid;grid-template-columns:repeat(auto-fit,minmax(67px,1fr));gap:5px}
 #threadMap div{padding:8px;border-radius:6px;font-size:13px}
 #threadMap b{display:block;margin-top:4px}
@@ -365,7 +370,7 @@ function gameTitle(key,saved){
 const panels={
  gpu:['#54e3d2','Fan speed is the NVIDIA target percentage. Encoder and decoder load depend on driver support.',[
  ['load','GPU load','%'],['gt','Temperature','°C'],['watts','Board power','W',1],['clock','Core clock','MHz'],['memClock','Memory clock','MHz'],['fan','Fan speed','%'],['encoder','Video encoder','%'],['decoder','Video decoder','%'],['powerLimit','Power limit','W'],['vramUsed','VRAM used','GiB',2],['vramFree','VRAM free','GiB',2],['powerShare','Power vs limit','%',1]]],
- cpu:['#ffaf73','The grid shows current load by logical processor. Thread numbers follow Windows numbering, up to 64.',[
+ cpu:['#ffaf73','The grid follows the selected time. Thread numbers follow Windows numbering, up to 64.',[
  ['cpu','CPU load','%',1],['ct','Temperature','°C'],['cw','Package power','W',1],['freq','Clock','MHz'],['busiest','Busiest thread','%'],['hotThreads','Threads ≥ 90%','']]],
  mem:['#ae97ff','Committed memory is backed by RAM or the paging file. Page reads can include mapped files. They don’t necessarily mean you’re out of RAM.',[
  ['ramLoad','RAM usage','%',1],['ramUsed','RAM used','GiB',2],['ramFree','RAM available','GiB',2],['vramLoad','VRAM usage','%',1],['vramUsed','VRAM used','GiB',2],['vramFree','VRAM free','GiB',2],['committed','Committed','GiB',2],['limit','Commit limit','GiB',2],['cacheGiB','System cache','GiB',2],['pagesIn','Pages read','/s',1]]],
@@ -378,7 +383,7 @@ const panels={
 }
 const meters=Object.values(panels).flatMap(p=>p[2])
 const measure=(v,[,,unit,d=0])=>fmt(v,unit&&unit!=='%'&&unit!=='/s'?' '+unit:unit,d)
-let samples=[],sectionKey='gpu',chosenMetric={},cursorTime=0,liveThreads=[]
+let samples=[],sectionKey='gpu',chosenMetric={},cursorTime=0,heldRows=null
 function recordSample(h){
  const prev=samples.at(-1),s=h.streamlabs||{},p={stamp:h.stamp}
  for(const [k] of meters)if(ok(h[k]))p[k]=h[k]
@@ -391,7 +396,12 @@ function recordSample(h){
  if(ok(h.ram)&&h.memory>=h.ram)p.ramFree=(h.memory-h.ram)/2**30
  p.cacheGiB=divide(h.cache,2**30);p.committed=divide(h.commit,2**30);p.limit=divide(h.commitLimit,2**30)
  p.powerShare=ratio(h.watts,h.powerLimit)
- liveThreads=Array.from({length:Math.min(64,h.threads||0)},(_,i)=>h['thread'+i])
+ const liveThreads=p.threadLoads=Array.from({length:Math.min(64,h.threads||0)},(_,i)=>h['thread'+i])
+ p.links=h.links
+ p.received=h.received
+ p.sent=h.sent
+ p.streamStatus=s.State
+ p.sensorSource=h.sensorSource
  const vals=liveThreads.filter(ok)
  if(vals.length){p.busiest=Math.max(...vals);p.hotThreads=vals.filter(n=>n>=90).length}
  p.readMB=divide(h.read,1e6);p.writeMB=divide(h.write,1e6);p.ops=sum(h.reads,h.writes)
@@ -409,7 +419,22 @@ function recordSample(h){
  samples.push(p)
  while(samples.length>901||samples[0].stamp<h.stamp-900000)samples.shift()
 }
+// Hold references to one window while the rolling buffer keeps collecting.
+function releaseMoment(){
+ heldRows=null
+ cursorTime=0
+ $('activity').removeAttribute('data-held')
+}
+function holdMoment(rows,i,redraw=false){
+ if(!rows[i])return
+ heldRows=rows
+ cursorTime=rows[i].stamp
+ $('activity').setAttribute('data-held','')
+ if(redraw)showActivity()
+ else inspectSensor(rows,i)
+}
 function historyWindow(){
+ if(heldRows)return heldRows
  const end=paused?samples.at(-1)?.stamp:Date.now()
  return samples.filter(p=>p.stamp>=end-Number($('period').value)*1000)
 }
@@ -425,6 +450,12 @@ function inspectSensor(rows,i){
  b.ariaPressed=String(d[0]===def[0])
  b.lastChild.textContent=measure(alive||cursorTime?p?.[d[0]]:null,d)
  }
+ if(cursorTime)put('seriesState','Held · '+rows.filter(r=>ok(r[def[0]])).length+' readings')
+ const status=p?.streamStatus
+ const streamLabel=status?status.charAt(0).toUpperCase()+status.slice(1):'Offline'
+ const meta={gpu:current.gpu,cpu:[current.model,p?.sensorSource].filter(Boolean).join(' · '),mem:'System RAM and dedicated GPU memory',sl:cursorTime?(streamLabel+(p.rec?' + REC':'')):$('slStatus').textContent,net:'Ethernet and Wi-Fi · all active links',disk:'All physical disks · combined activity'}
+ put('activityMeta',meta[sectionKey]||'Waiting for readings')
+ activityExtra(rows,p)
  if(!p)return
  const span=rows.at(-1).stamp-rows[0].stamp
  const offset=p.stamp-rows[0].stamp
@@ -436,7 +467,7 @@ function paintHistory(rows){
  const def=metricDef(),[k,label,unit]=def
  const nums=rows.map(p=>p[k]).filter(ok),high=nums.length?Math.max(...nums):null
  put('seriesName',label)
- put('seriesState',!alive?'Offline':paused?'Paused':nums.length+' readings')
+ put('seriesState',cursorTime?'Held · '+nums.length+' readings':!alive?'Offline':paused?'Paused':nums.length+' readings')
  put('seriesMean',measure(nums.reduce((a,b)=>a+b,0)/nums.length,def));put('seriesHigh',measure(high,def))
  $('seriesEmpty').hidden=!!nums.length
  $('seriesPeak').disabled=!nums.length
@@ -475,8 +506,12 @@ function paintHistory(rows){
  if(i<0){i=rows.length-1;cursorTime=0}
  inspectSensor(rows,i)
 }
-function activityExtra(rows){
- const box=$('activityExtra'),h=current
+function activityExtra(rows,h){
+ const box=$('activityExtra')
+ // Preserve keyboard focus while the live list refreshes.
+ const focused=box.contains(document.activeElement)?document.activeElement.dataset.time:null
+ const threads=h?.threadLoads||[]
+ const when=cursorTime?' · '+sessionTime(cursorTime):''
  box.replaceChildren()
  function heading(t){box.append(sessionNode('h3',t))}
  function item(t,d){
@@ -484,19 +519,19 @@ function activityExtra(rows){
  if(d)line.append(sessionNode('small',d))
  box.append(line)
  }
- if(sectionKey==='cpu'&&alive&&liveThreads.length){
- heading('Logical processors · current load')
+ if(sectionKey==='cpu'&&(alive||cursorTime)&&threads.length){
+ heading('Logical processors'+(when||' · current load'))
  const grid=sessionNode('div');grid.id='threadMap'
- liveThreads.forEach((n,i)=>{
+ threads.forEach((n,i)=>{
  const cell=sessionNode('div','CPU '+i)
  cell.style.background='rgba(255,163,91,'+(ok(n) ? .06+.42*clamp(n/100,0,1) : 0)+')'
  cell.append(sessionNode('b',fmt(n,'%')));grid.append(cell)
  })
  box.append(grid)
  }
- if(sectionKey==='net'){
+ if(sectionKey==='net'&&h&&(alive||cursorTime)){
  const size=v=>ok(v)?v>=1e9?fmt(v/1e9,' GB',2):fmt(v/1e6,' MB',1):'—'
- heading('Since Pulse started')
+ heading('Since Pulse started'+when)
  item('Received '+size(h.received)+' · Sent '+size(h.sent))
  for(const l of h.links||[]){
  const linkRate=n=>n>0?fmt(n,' Mbps',1):'—'
@@ -508,7 +543,20 @@ function activityExtra(rows){
  const total=k=>rows.some(p=>ok(p[k]))?rows.reduce((sum,p)=>sum+(p[k]||0),0).toLocaleString():'—'
  heading('Frame losses in this window')
  item(total('skips')+' skipped · '+total('drops')+' dropped',incidents.length?'Most recent increases shown below.':'No increases detected in available readings.')
- for(const p of incidents.slice(-5).reverse())item(sessionTime(p.stamp)+' · '+fmt(p.skips)+' skipped · '+fmt(p.drops)+' dropped','Output '+fmt(p.output,' FPS',1)+' · Upload '+fmt(p.up,' Mbps',2)+' · GPU '+fmt(p.load,'%'))
+ for(const p of incidents.slice(-5).reverse()){
+ const b=sessionNode('button',sessionTime(p.stamp)+' · '+fmt(p.skips)+' skipped · '+fmt(p.drops)+' dropped','item')
+ b.append(sessionNode('small','Output '+fmt(p.output,' FPS',1)+' · Upload '+fmt(p.up,' Mbps',2)+' · GPU '+fmt(p.load,'%')))
+ b.ariaPressed=String(p.stamp===cursorTime)
+ b.dataset.time=p.stamp
+ b.onclick=()=>{
+ chosenMetric.sl=p.drops>0?'drops':'skips'
+ holdMoment(rows,rows.indexOf(p),true)
+ $('activity').scrollTop=0
+ $('seriesSlider').focus({preventScroll:true})
+ }
+ box.append(b)
+ if(focused===b.dataset.time)b.focus({preventScroll:true})
+ }
  }
  if(sectionKey==='mem'){
  const changes=[]
@@ -524,9 +572,7 @@ function activityExtra(rows){
 function showActivity(){
  if(!$('activity')?.open)return
  const [tone,hint,defs]=panels[sectionKey],rows=historyWindow()
- const meta={gpu:current.gpu,cpu:[current.model,current.sensorSource].filter(Boolean).join(' · '),mem:'System RAM and dedicated GPU memory',sl:$('slStatus').textContent,net:'Ethernet and Wi-Fi · all active links',disk:'All physical disks · combined activity'}
- put('activityMeta',meta[sectionKey]||'Waiting for readings')
- put('activityHint',hint+' Select a metric, then drag on the chart to compare cards at the same time. Gaps indicate missing samples.')
+ put('activityHint',hint+' Drag on the chart to hold this window across cards. Latest resumes live history.')
  $('activity').style.setProperty('--tone',tone)
  const group=$('activityTiles')
  if(group.dataset.area!==sectionKey){
@@ -539,31 +585,31 @@ function showActivity(){
  }))
  }
  paintHistory(rows)
- activityExtra(rows)
  $('saveActivity').disabled=!rows.length
 }
 function openActivity(key){
- sectionKey=key;if(!$('activity').open)cursorTime=0;$('area').value=key
+ sectionKey=key;if(!$('activity').open)releaseMoment();$('area').value=key
  if(!$('activity').open)$('activity').showModal()
  $('activity').scrollTop=0
  showActivity()
 }
+$('activity').onclose=releaseMoment
 $('activityClose').onclick=()=>$('activity').close()
 $('area').onchange=()=>openActivity($('area').value)
-$('period').onchange=()=>{cursorTime=0;showActivity()}
+$('period').onchange=()=>{releaseMoment();showActivity()}
 $('seriesPeak').onclick=()=>{
  const rows=historyWindow(),k=metricDef()[0]
  let best=-1
  rows.forEach((p,i)=>{if(ok(p[k])&&(best<0||p[k]>rows[best][k]))best=i})
- if(best>=0){cursorTime=rows[best].stamp;inspectSensor(rows,best)}
+ holdMoment(rows,best)
 }
-$('seriesLive').onclick=()=>{cursorTime=0;showActivity()}
+$('seriesLive').onclick=()=>{releaseMoment();showActivity()}
 $('seriesSlider').oninput=()=>{
  const rows=historyWindow()
  if(!rows.length)return
  const t=rows[0].stamp+Number($('seriesSlider').value)
  const i=rows.reduce((best,p,j)=>Math.abs(p.stamp-t)<Math.abs(rows[best].stamp-t)?j:best,0)
- if(rows[i]){cursorTime=rows[i].stamp;inspectSensor(rows,i)}
+ holdMoment(rows,i)
 }
 $('seriesSlider').onkeydown=e=>{
  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
@@ -571,7 +617,7 @@ $('seriesSlider').onkeydown=e=>{
  const rows=historyWindow(),delta=['ArrowLeft','ArrowDown'].includes(e.key)?-1:1
  const j=cursorTime?rows.findIndex(p=>p.stamp===cursorTime):rows.length-1
  const i=clamp(j+delta,0,rows.length-1)
- if(rows[i]){cursorTime=rows[i].stamp;inspectSensor(rows,i)}
+ holdMoment(rows,i)
 }
 $('saveActivity').onclick=()=>{
  const defs=panels[sectionKey][2],rows=historyWindow()
@@ -620,7 +666,7 @@ $('warning').hidden=!warn.length;put('warning',warn.join(' '));$('vb').style.bac
 stats('net',['Download','Upload'],[fmt(h.down,' Mbps',2),fmt(h.up,' Mbps',2)])
 stats('disk',['Read','Write','Busy'],[fmt(h.read/1e6,' MB/s',1),fmt(h.write/1e6,' MB/s',1),fmt(h.busy,'%')])
 showService(h);streamlabs(h.streamlabs);put('clock',sampleTime);put('cpuInfo',h.cpuInfo||'Starting built-in CPU sensors…');$('cpuActions').hidden=['Built-in','CPU service'].includes(h.sensorSource)&&ok(h.ct)&&ok(h.cw)
-showActivity()
+if(!heldRows)showActivity()
 }
 async function poll(){if(busy)return;busy=true
 try{let resp=await fetch('data',{signal:AbortSignal.timeout(3000)});if(!resp.ok)throw Error();let h=await resp.json();if(!paused&&h){alive=true;current=h;let stamp=Date.now(),gap=Math.min(120,Math.round((stamp-(historyData.at(-1)?.stamp||stamp))/1000)-1);for(let n=0;n<gap;n++)historyData.push({});h.stamp=stamp;recordSample(h);historyData.push(h);historyData=historyData.slice(-121);sampleTime=new Date().toLocaleTimeString()}}
@@ -646,7 +692,7 @@ put('slHint',!s.State?'Open Streamlabs Desktop to connect automatically.':s.Stat
 $('slHint').hidden=!$('slHint').textContent
 }
 $('quit').onclick=async()=>{if(benchData.active&&!confirm('Quit Pulse and discard the active benchmark?'))return;await saveChain;clearInterval(interval);try{await fetch('quit',{method:'POST'})}catch{}$('modal').close();document.querySelector('main').textContent='Pulse stopped. You can close this window.';window.close()}
-put('rate','—');window.onresize=render;render();poll();const interval=setInterval(poll,1000)
+put('rate','—');window.onresize=()=>{render();if(heldRows)showActivity()};render();poll();const interval=setInterval(poll,1000)
 async function retryCPU(admin){
  if(admin&&!confirm('Request administrator access for the bundled PulseSensors.exe reader for this session? No drivers will be installed.'))return
  try{const r=await fetch(admin?'sensor-approve':'sensor-retry',{method:'POST',headers:{'X-Pulse':'1'}});if(!r.ok)throw Error();put('cpuInfo','Restarting…')}catch{put('cpuInfo','Could not restart. Try again.')}

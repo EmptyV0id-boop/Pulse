@@ -33,16 +33,16 @@ Use **Uninstall sensor service** in the same panel to stop and remove it for all
 
 ## Hardware history on Windows
 
-Open Details on any hardware or Streamlabs card. Select a metric and a 1, 5 or 15 minute window. Drag across the graph, use the arrow keys or choose Go to peak. Switch cards in the dropdown to compare the same moment while it remains in the window. Latest returns to live readings.
+Open Details on any hardware or Streamlabs card. Select a metric and a 1, 5 or 15 minute window. Drag across the graph, use the arrow keys or choose Go to peak. Selecting a moment holds the displayed window across cards while new readings continue in the background. CPU thread loads and network adapter readings follow your selection. Select a Streamlabs loss entry to jump to its sample. CSV exports the displayed window. Choose Latest, change the time range or close Details to release the held window.
 
 - GPU shows NVIDIA clock speeds, fan target, power vs limit and video engine load across applications when supported.
-- CPU shows the busiest thread over time and a live load grid for up to 64 logical processors.
+- CPU shows the busiest thread over time and a load grid for up to 64 logical processors.
 - Memory shows available RAM and VRAM, usage changes, system commit, cache and page reads.
 - Streamlabs lists the five most recent increases in skipped or dropped frames with upload, output FPS and GPU context. Counts are sampled and exclude resets and gaps.
 - Network shows active Wi-Fi and Ethernet links, including virtual adapters. Transfer totals cover observed traffic since Pulse started. Link speed is the adapter rate.
 - Disk activity shows latency, queue length and operations per second across physical disks. Latency is blank when there are no corresponding operations.
 
-History stays in dashboard memory for up to 15 minutes and clears on reload. Pausing stops history collection. Export CSV saves the selected card's chart metrics and UTC timestamps locally. Missing values are blank.
+The dashboard keeps 15 minutes of rolling history in memory. A held window can stay available longer, until released. Reloading clears both. Pausing stops history collection. Export CSV saves the selected card's chart metrics and UTC timestamps locally. Missing values are blank.
 
 ## Memory by app
 

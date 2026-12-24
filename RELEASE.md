@@ -1,10 +1,5 @@
-Open Details on any of six cards to explore up to 15 minutes of history. Choose Go to peak or drag on a chart, then switch cards to compare that same moment. Export readings as CSV.
+Select a Streamlabs frame loss to jump to the sample when Pulse observed it. Switch to CPU, GPU or Network to see what else was happening.
 
-- GPU shows fan target, memory clock, power limit and video engine load where supported.
-- CPU adds a live thread grid and busiest-thread history.
-- Memory tracks RAM and VRAM headroom, changes and system commit.
-- Streamlabs highlights recent frame losses alongside upload speed and GPU load.
-- Network shows adapter speeds and transfer totals since launch.
-- Disk activity adds latency, queue length and operations per second.
+Dragging on a chart or choosing Go to peak now holds the displayed window while live collection continues. CPU thread loads and network adapter readings follow the selected time. Export CSV saves the window you’re inspecting. Choose Latest to catch up.
 
-History stays in dashboard memory and clears on reload.
+The main dashboard layout is unchanged.
