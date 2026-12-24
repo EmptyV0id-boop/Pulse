@@ -220,16 +220,36 @@ func main() {
 	send(sub, "addItemWithTitle:action:keyEquivalent:", str("Hide Pulse"), sel("hide:"), str("h"))
 	send(sub, "addItemWithTitle:action:keyEquivalent:", str("Quit Pulse"), sel("terminate:"), str("q"))
 	send(app, "setMainMenu:", menu)
+	// Let the window background extend behind the native traffic lights.
+	const fullSizeContentView = 1 << 15
 	frame := rect{0, 0, 930, 695}
-	window = send(send(class("NSWindow"), "alloc"), "initWithContentRect:styleMask:backing:defer:", frame, 15, 2, false)
+	window = send(send(class("NSWindow"), "alloc"), "initWithContentRect:styleMask:backing:defer:", frame, 15|fullSizeContentView, 2, false)
 	send(window, "setTitle:", str("Pulse"))
+	send(window, "setTitleVisibility:", 1) // Keep the window name for Mission Control.
+	send(window, "setTitlebarAppearsTransparent:", true)
+	send(window, "setTitlebarSeparatorStyle:", 1) // NSTitlebarSeparatorStyleNone
+	background := send(class("NSColor"), "colorWithSRGBRed:green:blue:alpha:", 9.0/255, 10.0/255, 15.0/255, 1.0)
+	send(window, "setBackgroundColor:", background)
 	send(window, "setDelegate:", handler)
 	send(window, "setReleasedWhenClosed:", false)
 	send(window, "setAppearance:", send(class("NSAppearance"), "appearanceNamed:", str("NSAppearanceNameDarkAqua")))
 	config := makeObj("WKWebViewConfiguration")
 	send(send(config, "userContentController"), "addScriptMessageHandler:name:", handler, str("pulse"))
 	view = send(send(class("WKWebView"), "alloc"), "initWithFrame:configuration:", frame, config)
-	send(window, "setContentView:", view)
+	send(view, "setUnderPageBackgroundColor:", background)
+	// Keep WebKit below the draggable title area even while scrolling. AppKit
+	// updates the guide when the window is resized or enters full screen.
+	root := send(window, "contentView")
+	guide := send(window, "contentLayoutGuide")
+	send(view, "setTranslatesAutoresizingMaskIntoConstraints:", false)
+	send(root, "addSubview:", view)
+	const (
+		left, right, top, bottom = 1, 2, 3, 4
+	)
+	for _, edge := range []int{left, right, top, bottom} {
+		constraint := send(class("NSLayoutConstraint"), "constraintWithItem:attribute:relatedBy:toItem:attribute:multiplier:constant:", view, edge, 0, guide, edge, 1.0, 0.0)
+		send(constraint, "setActive:", true)
+	}
 	send(view, "loadHTMLString:baseURL:", str(html), id(0))
 	send(window, "center")
 	send(window, "makeKeyAndOrderFront:", id(0))

@@ -10,7 +10,7 @@ exe.parent.mkdir(exist_ok=True,parents=True)
 env=dict(os.environ, CGO_ENABLED="0",GOOS="darwin",GOARCH="arm64")
 subprocess.run(["go","build","-buildvcs=false","-trimpath","-ldflags=-s -w","-o",str(exe),"."],env=env,check=True)
 info=plistlib.loads(Path("../mac/build.sh").read_text().split("<<'PLIST'\n")[1].split("\nPLIST")[0].encode())
-info.update(CFBundleVersion="5",CFBundleShortVersionString="1.2.0",NSPrincipalClass="NSApplication")
+info.update(CFBundleVersion="6",CFBundleShortVersionString="1.2.1",NSPrincipalClass="NSApplication")
 (contents/"Info.plist").write_bytes(plistlib.dumps(info))
 (res/"purego-LICENSE.txt").write_bytes(Path("purego-LICENSE").read_bytes())
 def section(tag,data):
