@@ -62,7 +62,10 @@ func processNames() map[uint32]string {
 	}
 	return out
 }
-func appUsage() M {
+func appUsage() M { return measureApps(true) }
+
+// Only the local Windows UI can mint window action tokens.
+func measureApps(desktop bool) M {
 	titles := map[string]string{}
 	pids := processNames()
 	out := M{}
@@ -87,7 +90,9 @@ func appUsage() M {
 	result := gpuApps(pids, titles, local, dedicated)
 	out["vram"], out["filtered"] = result.rows, result.filtered
 	out["vramSource"], out["vramReason"] = result.source, result.reason
-	out["closable"] = windowActions(rows, pids, titles)
+	if desktop {
+		out["closable"] = windowActions(rows, pids, titles)
+	}
 	return out
 }
 

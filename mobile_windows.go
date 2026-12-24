@@ -35,6 +35,13 @@ func makePhone() *phoneHub {
 		lock.Unlock()
 		return mobileData(h, key)
 	}
+	p.apps = func() M {
+		if !memoryLock.TryLock() {
+			return nil
+		}
+		defer memoryLock.Unlock()
+		return measureApps(false)
+	}
 	p.launch = p.servePrivate
 	p.restore()
 	return p

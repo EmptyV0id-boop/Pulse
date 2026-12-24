@@ -42,16 +42,23 @@ type phoneHub struct {
 	cancel           context.CancelFunc
 	workers          sync.WaitGroup
 	launch           func(context.Context)
-	sample           func() M
+	sample, apps     func() M
 	icon, touch, app []byte
 }
 
 func mobileData(h M, chosen string) M {
 	m := M{}
-	for _, k := range strings.Fields("load gt watts clock cpu ct cw freq ram memory vram total down up read write busy") {
+	for _, k := range strings.Fields("load gt watts clock cpu ct cw freq ram memory vram total down up read write busy fan memClock encoder decoder powerLimit cache commit commitLimit pagesIn reads writes queue readDelay writeDelay received sent") {
 		if v, ok := h[k]; ok {
 			m[k] = v
 		}
+	}
+	if count, ok := h["threads"].(int); ok && count > 0 {
+		loads := make([]any, min(count, 64))
+		for i := range loads {
+			loads[i] = h[fmt.Sprintf("thread%d", i)]
+		}
+		m["loads"] = loads
 	}
 	if s, ok := h["streamlabs"].(slSample); ok {
 		m["sl"] = s
@@ -249,7 +256,7 @@ func (p *phoneHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/manifest+json")
 			io.WriteString(w, `{"name":"Pulse","short_name":"Pulse","start_url":"/","display":"standalone","background_color":"#090a10","theme_color":"#090a10","icons":[{"src":"/app-131.png","type":"image/png","sizes":"512x512"}]}`)
 			return
-		case "/stats":
+		case "/stats", "/top-apps":
 			c, e := r.Cookie(phoneCookie)
 			p.mu.Lock()
 			authorized := e == nil && p.enabled && p.hash != "" && subtle.ConstantTimeCompare([]byte(phoneDigest(c.Value)), []byte(p.hash)) == 1
@@ -262,6 +269,27 @@ func (p *phoneHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			w.Header().Set("Content-Type", "application/json")
+			if r.URL.Path == "/top-apps" {
+				if p.apps == nil || r.Header.Get("X-Pulse") != "1" || (r.Header.Get("Origin") != "" && r.Header.Get("Origin") != origin) {
+					http.Error(w, "Forbidden", 403)
+					return
+				}
+				usage := p.apps()
+				if usage == nil {
+					http.Error(w, "Busy", 409)
+					return
+				}
+				// Keep desktop-only fields out even if the desktop response grows.
+				result := M{}
+				for _, key := range []string{"ram", "vram"} {
+					rows, _ := usage[key].([]appMemory)
+					result[key] = rows[:min(len(rows), 8)]
+				}
+				result["filtered"], _ = usage["filtered"].(bool)
+				result["source"], _ = usage["vramSource"].(string)
+				json.NewEncoder(w).Encode(result)
+				return
+			}
 			data := p.sample()
 			if data == nil {
 				http.Error(w, "Waiting for PC readings", 503)

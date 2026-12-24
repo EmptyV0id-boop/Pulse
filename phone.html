@@ -89,6 +89,45 @@ html.liveView,html.liveView body{overflow:hidden;overscroll-behavior:none}
 .liveView body{position:fixed;inset:0;width:100%}
 .liveView main{overflow-y:auto;overscroll-behavior:none}
 .liveView article{min-height:min-content}
+article h2:after{content:"";display:inline-block;width:.39em;height:.39em;transform:rotate(45deg);border:solid currentColor;border-width:0 1.6px 1.6px 0;opacity:.62;vertical-align:.21em;margin-left:.65em}
+article .expand{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;border-radius:inherit;z-index:2}
+.expand:focus-visible{outline:2px solid var(--c);outline-offset:-3px}
+.expand:active{background:#ffffff09}
+#sheet{width:min(490px,calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-width:none;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:0;border:1px solid #353544;border-radius:22px;background:#14151e;color:inherit;overscroll-behavior:contain;box-shadow:0 20px 70px #0009}
+#sheet::backdrop{background:#04050bb8;backdrop-filter:blur(5px)}
+@media(prefers-reduced-motion:no-preference){
+ #sheet[open]{animation:reveal .22s ease-out}
+ @keyframes reveal{from{opacity:0;transform:translateY(18px) scale(.98)}}
+}
+#sheetHead,.split,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#sheetHead{position:sticky;top:0;background:#14151efa;z-index:1;padding:12px 18px;border-bottom:1px solid #ffffff10}
+#sheetTitle{font-size:19px;letter-spacing:-.4px;color:var(--tone)}
+#sheetBody{padding:16px 18px 20px}
+#done{color:var(--tone);min-height:40px}
+.tabs{background:#0c0d14;border-radius:13px;padding:4px;gap:3px;margin-bottom:14px}
+.tabs button{flex:1;background:transparent;border:none;font-size:14px;color:#afafc1;padding:11px 4px}
+.tabs button[aria-pressed=true]{color:white;background:#2a2b39}
+#sheet small{font-size:12px;line-height:1.45}
+#ranking{padding:0;list-style:none;margin:10px 0;font-size:14px}
+#ranking li{padding:7px 0}
+#ranking span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#ranking b{white-space:nowrap;font-size:13px}
+.track{background:#2a2b38;border-radius:6px;margin-top:7px;overflow:hidden;height:4px}
+.track i{display:block;height:100%;background:var(--tone);border-radius:inherit}
+#trend{height:86px;display:block;margin:12px 0}
+#metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+#metrics button{padding:11px;text-align:left;font-weight:500;color:#bdbed1;background:#1c1d29;overflow-wrap:anywhere}
+#metrics button[aria-pressed=true]{border-color:var(--tone)}
+#metrics b{display:block;font-size:17px;color:white;margin-top:5px}
+#threads{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;font-size:12px;margin-top:10px}
+#threads span{padding:7px 0;text-align:center;border-radius:6px}
+@media(max-height:620px){
+ #sheetHead{padding-block:7px}
+ #sheetBody{padding-block:10px}
+ #ranking li{padding-block:4px}
+ #ranking{margin:6px 0}
+ .tabs{margin-bottom:8px}
+}
 </style>
 <header><span class="brand"><img src="/icon.png" alt="">Pulse</span><span id="state" role="status">Connecting</span><button id="awake" hidden aria-pressed="false">Keep awake</button></header>
 <form id="pair" hidden>
@@ -100,11 +139,28 @@ html.liveView,html.liveView body{overflow:hidden;overscroll-behavior:none}
 <article id="game"><h2 id="gameName"><span id="gameLabel">Waiting for game</span></h2><div class="row"><div><span class="val" id="fps">—</span> <small>FPS</small></div><canvas id="fpsChart"></canvas></div><small id="idleNote">FPS starts when you play</small><div id="lows" class="sub"></div></article>
 <article id="gpuCard"><h2>GPU</h2><div class="val" id="gpu"></div><canvas id="gpuChart"></canvas><div class="sub" id="gpuInfo"></div><div class="sub deskStats" id="gpuStats"></div></article>
 <article id="cpuCard"><h2>CPU</h2><div class="val" id="cpu"></div><canvas id="cpuChart"></canvas><div class="sub" id="cpuInfo"></div><div class="sub deskStats" id="cpuStats"></div></article>
-<article class="minor"><h2>Memory</h2><div id="ram" class="val"></div><div id="memory" class="sub"></div></article>
+<article class="minor" id="memCard"><h2>Memory</h2><div id="ram" class="val"></div><div id="memory" class="sub"></div></article>
 <article class="minor" id="slCard"><h2>Streamlabs</h2><div id="sl" class="val"></div><div class="sub" id="stream"></div></article>
 <article class="minor" id="netCard"><h2>Network</h2><div id="down" class="val"></div><div id="net" class="sub"></div><canvas class="widePlot" id="netChart"></canvas><div class="sub deskStats" id="netStats"></div></article>
 <article class="minor" id="diskCard"><h2>Disk activity</h2><div id="busy" class="val"></div><div id="disk" class="sub"></div><canvas class="widePlot" id="diskChart"></canvas><div class="sub deskStats" id="diskStats"></div></article>
 </main>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+ <div id="sheetHead"><strong id="sheetTitle"></strong><button id="done" autofocus>Done</button></div>
+ <div id="sheetBody">
+  <div class="tabs" id="tabs"><button data-tab="ram">RAM</button><button data-tab="vram">VRAM</button><button data-tab="usage">Details</button></div>
+  <div id="topApps">
+   <div class="split"><strong id="capacity"></strong><small>Top 8 · 3s refresh</small></div>
+   <ol id="ranking"></ol><small id="appNote"></small>
+  </div>
+  <div id="history">
+   <div class="split"><strong id="metricName"></strong><small id="samples"></small></div>
+   <canvas id="trend"></canvas>
+   <div class="split"><small id="average"></small><small id="peak"></small></div>
+   <div id="metrics"></div><p id="hint"></p><div id="threads"></div>
+  </div>
+ </div>
+</dialog>
+
 <script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/phone-worker.js',{updateViaCache:'none'}).catch(()=>{})
 </script>
@@ -157,9 +213,130 @@ function chart(id,k,color,limit){
  })
  ctx.stroke()
 }
+const sheet=$('sheet'),panels={
+ game:['Performance','#af97ff',[['fps','Frame rate','FPS'],['100','1% low','FPS'],['1000','0.1% low','FPS'],['ms','Frame time','ms',2]]],
+ gpuCard:['GPU','#59dfcd',[['load','GPU load','%'],['gt','Temperature','°C'],['watts','Board power','W'],['clock','Core clock','MHz'],['memClock','Memory clock','MHz'],['fan','Fan target','%'],['encoder','Video encoder','%'],['decoder','Video decoder','%'],['powerLimit','Power limit','W'],['video','VRAM used','GiB',2]]],
+ cpuCard:['CPU','#ffb47a',[['cpu','CPU load','%'],['ct','Temperature','°C'],['cw','Package power','W'],['freq','Clock','MHz'],['maxThread','Busiest thread','%'],['hot','Threads ≥ 90%','']]],
+ memCard:['Memory','#af97ff',[['used','RAM used','GiB',2],['free','RAM available','GiB',2],['video','VRAM used','GiB',2],['vfree','VRAM free','GiB',2],['committed','Committed','GiB',2],['limit','Commit limit','GiB',2],['cached','System cache','GiB',2],['pagesIn','Pages read','/s']]],
+ slCard:['Streamlabs','#70dfb2',[['output','Output','FPS',1],['rate','Live bitrate','Mbps',2],['skips','Skipped frames',''],['drops','Dropped frames',''],['up','PC upload','Mbps',2],['encoder','Video encoder','%']]],
+ netCard:['Network','#86bcff',[['down','Download','Mbps',2],['up','Upload','Mbps',2],['downMB','Download','MB/s',2],['upMB','Upload','MB/s',2],['rx','Received','GiB',2],['tx','Sent','GiB',2]]],
+ diskCard:['Disk activity','#f2adce',[['busy','Active time','%'],['queue','Queue length','',1],['readMB','Read','MB/s',2],['writeMB','Write','MB/s',2],['rms','Read latency','ms',2],['wms','Write latency','ms',2],['reads','Reads','/s'],['writes','Writes','/s']]]
+}
+function derive(p){
+ const s=p.sl||{},loads=(p.loads||[]).filter(ok)
+ const free=(a,b,d)=>ok(a)&&ok(b)&&a>=b?(a-b)/d:undefined
+ Object.assign(p,{
+  used:div(p.ram,2**30),free:free(p.memory,p.ram,2**30),video:div(p.vram,1024),vfree:free(p.total,p.vram,1024),
+  cached:div(p.cache,2**30),committed:div(p.commit,2**30),limit:div(p.commitLimit,2**30),
+  maxThread:loads.length?Math.max(...loads):undefined,hot:loads.length?loads.filter(v=>v>=90).length:undefined,
+  output:s.FPS,rate:s.State==='live'?div(s.Kbps,1000):undefined,skips:s.Skipped,drops:s.Dropped,
+  downMB:div(p.down,8),upMB:div(p.up,8),rx:div(p.received,2**30),tx:div(p.sent,2**30),
+  readMB:div(p.read,1e6),writeMB:div(p.write,1e6),
+  rms:p.reads>0?div(p.readDelay,.001):undefined,wms:p.writes>0?div(p.writeDelay,.001):undefined
+ })
+}
+let current,tab,selected,request,refresh,usage
+const wantsApps=()=>sheet.open&&current==='memCard'&&tab!=='usage'&&!document.hidden
+function stopApps(){
+ clearTimeout(refresh);request?.abort();request=null;usage=null
+ $('ranking').replaceChildren()
+}
+async function loadApps(){
+ if(!wantsApps()||request)return
+ const task=request=new AbortController(),deadline=setTimeout(()=>task.abort(),8000)
+ try{
+  const r=await fetch('/top-apps',{headers:{'X-Pulse':'1'},cache:'no-store',signal:task.signal})
+  if(!r.ok)throw Error()
+  const data=await r.json()
+  if(task===request){usage=data;showApps()}
+ }catch{
+  if(task===request){usage=null;$('ranking').replaceChildren();put('appNote','Readings unavailable. Retrying…')}
+ }finally{
+  clearTimeout(deadline)
+  if(task===request){request=null;if(wantsApps())refresh=setTimeout(loadApps,3000)}
+ }
+}
+function showApps(){
+ const gpu=tab==='vram',rows=usage?.[tab]||[]
+ $('ranking').replaceChildren(...rows.map(({Name,Processes,Bytes})=>{
+  const li=document.createElement('li'),line=document.createElement('div'),name=document.createElement('span'),value=document.createElement('b')
+  line.className='split';name.textContent=Name
+  if(Processes>1){const n=document.createElement('small');n.textContent='  ×'+Processes;name.append(n)}
+  value.textContent=Bytes>=2**30?fmt(Bytes/2**30,' GiB',2):fmt(Bytes/2**20,' MiB')
+  line.append(name,value)
+  const bar=document.createElement('div'),fill=document.createElement('i')
+  bar.className='track';fill.style.width=100*Bytes/Math.max(1,rows[0].Bytes)+'%';bar.append(fill)
+  li.append(line,bar);return li
+ }))
+ put('appNote',!usage?'Loading top apps…':!rows.length?'No reliable per-app readings yet.':gpu?
+ (usage.source==='Direct'?'Direct GPU readings. ':'Windows estimate. ')+'Shared allocations can overlap.'+(usage.filtered?' Inconsistent readings hidden.':''):
+ 'Private RAM only. Shared memory and system caches are excluded.')
+}
+function showDetails(){
+ if(!sheet.open)return
+ const p=points.at(-1)
+ if(!p)return
+ if(!$('topApps').hidden){
+  const gpu=tab==='vram'
+  put('capacity',fmt(gpu?p.video:p.used,'',1)+' / '+fmt(gpu?div(p.total,1024):div(p.memory,2**30),' GiB',1))
+  return
+ }
+ const [,tone,defs]=panels[current]
+ defs.forEach(([key,,unit,d],i)=>{
+  const btn=$('metrics').children[i]
+  btn.setAttribute('aria-pressed',i===selected)
+  btn.lastChild.textContent=fmt(p[key],unit&&unit!=='%'&&unit!=='/s'?' '+unit:unit,d)
+ })
+ const [key,label,unit,d]=defs[selected],values=points.map(x=>x[key]).filter(ok)
+ const measure=v=>fmt(v,unit?' '+unit:'',d)
+ put('metricName',label);put('samples',values.length?values.length+' samples':'No data')
+ put('average','Avg  '+measure(values.length?values.reduce((a,b)=>a+b,0)/values.length:undefined))
+ put('peak','Peak  '+measure(values.length?Math.max(...values):undefined))
+ chart('trend',key,tone,unit==='%'?100:0)
+ const loads=current==='cpuCard'?p.loads||[]:[]
+ put('hint',loads.length?'Live load by logical processor':current==='netCard'?'Transfer totals since Pulse started.':current==='slCard'?$('sl').textContent:current==='game'?$('gameLabel').textContent:'')
+ $('threads').replaceChildren(...loads.map((v,i)=>{
+  const el=document.createElement('span');el.textContent=i+' · '+fmt(v,'%')
+  el.style.background='rgba(255,160,78,'+(.07+(v||0)/230)+')';return el
+ }))
+}
+function switchTab(next){
+ tab=next
+ const apps=tab!=='usage'
+ $('topApps').hidden=!apps;$('history').hidden=apps
+ sheet.style.setProperty('--tone',apps&&tab==='ram'?'#79baff':panels[current][1])
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.tab===tab)
+ sheet.scrollTop=0
+ if(apps){showApps();if(!usage&&!request){clearTimeout(refresh);loadApps()}}else stopApps()
+ showDetails()
+}
+for(const b of $('tabs').children)b.onclick=()=>switchTab(b.dataset.tab)
+for(const [id,[title,,defs]] of Object.entries(panels)){
+ const button=document.createElement('button')
+ button.className='expand';button.setAttribute('aria-label',title+(id==='memCard'?' top apps and details':' details'))
+ button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','sheet')
+ $(id).append(button)
+ button.onclick=()=>{
+  current=id;selected=0
+  put('sheetTitle',id==='memCard'?'Memory · Top apps':title)
+  $('tabs').hidden=id!=='memCard'
+  $('metrics').replaceChildren(...defs.map(([,label],i)=>{
+   const btn=document.createElement('button');btn.append(label,document.createElement('b'))
+   btn.onclick=()=>{selected=i;showDetails()}
+   return btn
+  }))
+  sheet.showModal();switchTab(id==='memCard'?'ram':'usage')
+ }
+}
+$('done').onclick=()=>sheet.close()
+sheet.onclick=e=>{if(e.target===sheet)sheet.close()}
+sheet.onclose=()=>{if(!sheet.open)stopApps()}
+window.addEventListener('resize',showDetails)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopApps();else if(wantsApps()){showApps();loadApps()}})
 function render(p){
+ derive(p)
  if(Date.now()-lastTime>3500)points=[]
- if(lastGame!==p.title)points.forEach(a=>delete a.fps)
+ if(lastGame!==p.title)points.forEach(a=>{for(const [key] of panels.game[2])delete a[key]})
  lastGame=p.title;lastTime=Date.now();points.push(p);points=points.slice(-60)
  if(ok(p.fps))lastFrames=lastTime
  $('board').classList.toggle('idle',lastTime-lastFrames>3000)
@@ -184,7 +361,7 @@ function render(p){
  put('busy',fmt(p.busy,'%'));details('disk',[['Read',fmt(div(p.read,1e6),' MB/s',1)],['Write',fmt(div(p.write,1e6),' MB/s',1)]])
  details('netStats',[['↓ Down',fmt(div(p.down,8),' MB/s',1)],['↑ Up',fmt(p.up,' Mbps',1)]])
  details('diskStats',[['Read',fmt(div(p.read,1e6),' MB/s',1)],['Write',fmt(div(p.write,1e6),' MB/s',1)]])
- drawCharts()
+ drawCharts();showDetails()
 }
 function drawCharts(){
  chart('netChart','down','#86bcff');chart('diskChart','busy','#f2adce',100)
@@ -192,6 +369,7 @@ function drawCharts(){
 }
 window.addEventListener('resize',drawCharts)
 function mode(id,label){
+ if(id!=='board'&&sheet.open){sheet.close();stopApps()}
  document.documentElement.classList.toggle('liveView',id==='board')
  for(const k of ['board','pair','more'])$(k).hidden=k!==id
  put('state',label);$('state').className=id==='board'?'live':''

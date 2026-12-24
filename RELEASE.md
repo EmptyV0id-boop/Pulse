@@ -1,3 +1,7 @@
-The phone dashboard stays in place while live readings fit on screen. Pairing and shorter screens still allow scrolling when needed.
+Tap any phone dashboard card for live details. Choose a metric to see a chart, average and peak over the last 60 readings. The dashboard stays in place behind the panel.
 
-Pulse now supplies an opaque, edge-to-edge Home Screen icon. If your phone keeps the old icon, add Pulse to the Home Screen again from Safari.
+Memory opens Top apps with RAM and VRAM tabs. The paired phone can request the eight largest apps, their grouped process counts and memory use. The list refreshes every three seconds while visible. App controls remain on Windows.
+
+CPU includes a thread grid. GPU includes encoder and decoder usage where available. Explore Streamlabs frames, network totals, disk latency and game frame times.
+
+Update Pulse on Windows and reopen the phone dashboard. Existing pairings carry over.

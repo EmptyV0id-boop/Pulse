@@ -96,7 +96,24 @@ func TestMobile(t *testing.T) {
 		}
 		return cookie
 	}
+	calls := 0
+	h.apps = func() M {
+		calls++
+		return M{"ram": []appMemory{{"Steam", 1234, 2}}, "vram": make([]appMemory, 10), "closable": "SECRET", "pid": 42, "vramReason": "SECRET"}
+	}
+	if req("GET", "/top-apps", "", nil).Code != 401 || calls != 0 {
+		t.Fatal("unpaired apps")
+	}
 	c := pair(pin)
+	apps := req("GET", "/top-apps", "", c)
+	body := apps.Body.String()
+	if apps.Code != 200 || !strings.Contains(body, "Steam") || strings.Contains(body, "SECRET") || strings.Contains(body, "pid") || strings.Count(body, "Processes") != 9 || calls != 1 {
+		t.Fatal(body)
+	}
+	if req("POST", "/close-app", "", c).Code != 404 {
+		t.Fatal("phone controls")
+	}
+
 	if req("POST", "/pair", pin, nil).Code != 403 {
 		t.Fatal("replay")
 	}
