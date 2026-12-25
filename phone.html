@@ -4,7 +4,13 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/touch-131.png"><link rel="manifest" href="/app.webmanifest?v=131"><title>Pulse</title>
 <style>
 *{box-sizing:border-box}html{background:#090a10;color:#f6f5ff;color-scheme:dark;font:15px -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
-body{--pad:clamp(10px,2vmin,22px);margin:0 auto;max-width:1280px;padding:max(env(safe-area-inset-top),var(--pad)) max(env(safe-area-inset-right),var(--pad)) max(env(safe-area-inset-bottom),var(--pad)) max(env(safe-area-inset-left),var(--pad));height:100dvh;display:flex;flex-direction:column;gap:var(--pad)}
+html{--safeTop:env(safe-area-inset-top)}
+/* The unfolded status strip is beside the dashboard. Do not also
+   reserve a stale portrait inset above it after resume or a fold. */
+@media (orientation:landscape) and (min-width:600px) and (min-height:450px){
+ html.sideStatus{--safeTop:0px}
+}
+body{--pad:clamp(10px,2vmin,22px);margin:0 auto;max-width:1280px;padding:max(var(--safeTop),var(--pad)) max(env(safe-area-inset-right),var(--pad)) max(env(safe-area-inset-bottom),var(--pad)) max(env(safe-area-inset-left),var(--pad));height:100dvh;display:flex;flex-direction:column;gap:var(--pad)}
 [hidden]{display:none!important}header,.row,.brand{display:flex;align-items:center;gap:9px}header{min-height:36px}.brand{font-weight:700;font-size:23px;letter-spacing:-1px}.brand img{width:32px;border-radius:9px}#state{margin-left:auto;font-size:13px;color:#ffbb85}#state:before{content:'●';margin-right:6px;font-size:11px}#state.live{color:#58dfc6}
 button,input{font:inherit;color:inherit;border:1px solid #313140;background:#191a25;border-radius:11px;padding:10px 13px}button{font-weight:600;font-size:13px;cursor:pointer;touch-action:manipulation}button[aria-pressed=true]{background:#292041;color:#c1aaff;border-color:#755ebb}
 form,article{background:linear-gradient(130deg,#181922,#101117);border:1px solid #292a37;border-radius:18px;padding:clamp(13px,2.3vmin,25px);min-width:0}
@@ -84,16 +90,19 @@ h2 svg,.widePlot,#idleNote,.deskStats{display:none}
  #lows b{display:inline;margin-left:6px;font-size:1.1em}
  }
 }
-/* Keep the live view stationary. Only the grid can scroll if space runs out. */
-html.liveView,html.liveView body{overflow:hidden;overscroll-behavior:none}
-.liveView body{position:fixed;inset:0 0 auto;margin:0 auto;width:100%;height:var(--viewHeight,100dvh)}
-.liveView main{overflow-y:auto;overscroll-behavior:none}
-.liveView article{min-height:min-content}
+/* Keep the same anchor through reconnects. Allow content to scroll
+   inside its panel on short displays and while the keyboard is up. */
+#more,#pair{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+header{flex-shrink:0}
+html,html body{overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0 0 auto;margin:0 auto;width:100%;height:var(--viewHeight,100dvh)}
+main{overflow-y:auto;overscroll-behavior:none}
+article{min-height:min-content}
 article h2:after{content:"";display:inline-block;width:.39em;height:.39em;transform:rotate(45deg);border:solid currentColor;border-width:0 1.6px 1.6px 0;opacity:.62;vertical-align:.21em;margin-left:.65em}
 article .expand{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;border-radius:inherit;z-index:2}
 .expand:focus-visible{outline:2px solid var(--c);outline-offset:-3px}
 .expand:active{background:#ffffff09}
-#devices,#sheet{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);margin:auto;width:min(490px,calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-width:none;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:0;border:1px solid #353544;border-radius:22px;background:#14151e;color:inherit;overscroll-behavior:contain;box-shadow:0 20px 70px #0009}
+#devices,#sheet{position:fixed;inset:var(--safeTop) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);margin:auto;width:min(490px,calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-width:none;max-height:calc(100dvh - 24px - var(--safeTop) - env(safe-area-inset-bottom));padding:0;border:1px solid #353544;border-radius:22px;background:#14151e;color:inherit;overscroll-behavior:contain;box-shadow:0 20px 70px #0009}
 #devices::backdrop,#sheet::backdrop{background:#04050bb8;backdrop-filter:blur(5px)}
 @media(prefers-reduced-motion:no-preference){
  #sheet[open]{animation:reveal .22s ease-out}
@@ -407,20 +416,30 @@ pcHeading()
 
 // WebKit can report a temporary viewport during resume or orientation changes.
 if('scrollRestoration' in history)history.scrollRestoration='manual'
-let resizeFrame,settle
+let resizeFrame,settle,lateFit
+function syncInsets(){
+ const css=getComputedStyle(document.body)
+ const side=Math.max(parseFloat(css.paddingLeft),parseFloat(css.paddingRight))
+ document.documentElement.classList.toggle('sideStatus',side>=48)
+}
+syncInsets()
+// Safe-area changes can arrive after the last visualViewport event.
+if(window.ResizeObserver)new ResizeObserver(syncInsets).observe(document.body)
 function fitView(){
- if(!document.documentElement.classList.contains('liveView')||document.hidden)return
+ if(document.hidden)return
+ syncInsets()
  const v=window.visualViewport
  if(v&&Math.abs(v.scale-1)>.01)return
- if(chooser.open&&document.activeElement?.tagName==='INPUT')return
+ if(document.activeElement?.matches('input,textarea,[contenteditable]')&&$('pair').hidden)return
  if(window.scrollY||window.scrollX)window.scrollTo(0,0)
- document.documentElement.style.setProperty('--viewHeight',Math.round(v?.height||innerHeight)+'px')
+ document.documentElement.style.setProperty('--viewHeight',Math.round(Math.min(v?.height||innerHeight,innerHeight))+'px')
  if(!$('board').hidden){drawCharts();showDetails()}
 }
 function settleView(){
  cancelAnimationFrame(resizeFrame);clearTimeout(settle)
  resizeFrame=requestAnimationFrame(fitView)
  settle=setTimeout(fitView,400)
+ clearTimeout(lateFit);lateFit=setTimeout(fitView,1200)
 }
 for(const event of ['pageshow','resize','orientationchange','focus'])window.addEventListener(event,settleView)
 window.visualViewport?.addEventListener('resize',settleView)
@@ -434,6 +453,8 @@ document.addEventListener('visibilitychange',resumeLayout)
 window.addEventListener('pageshow',resumeLayout)
 window.addEventListener('orientationchange',resumeLayout)
 chooser.addEventListener('close',settleView)
+document.addEventListener('focusout',settleView)
+settleView()
 function details(id,rows){
  $(id).replaceChildren(...rows.map(([name,v])=>{
  const span=document.createElement('span'),b=document.createElement('b')
@@ -846,9 +867,7 @@ function drawCharts(){
 window.addEventListener('resize',drawCharts)
 function mode(id,label){
  if(id!=='board'&&sheet.open){sheet.close();stopApps()}
- const entering=id==='board'&&$('board').hidden
- document.documentElement.classList.toggle('liveView',id==='board')
- if(entering)settleView()
+ if($(id).hidden)settleView()
  for(const k of ['board','pair','more'])$(k).hidden=k!==id
  put('state',label);$('state').className=id==='board'?'live':''
  $('awake').hidden=id!=='board'||!navigator.wakeLock

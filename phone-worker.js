@@ -1,5 +1,5 @@
 // Only the static HTML shell is cached. No pairing or sensor responses.
-const shell='pulse-shell-1'
+const shell='pulse-shell-1' // Preserve offline fallback during the layout upgrade.
 async function remember(response){
  if(!response.ok||response.headers.get('X-Pulse-Page')!=='mobile')return
  try{const cache=await caches.open(shell);await cache.put('/',response.clone())}catch{}
