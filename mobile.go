@@ -30,24 +30,27 @@ var recoveryWorker []byte
 
 // The phone has a separate listener. Only the desktop can authorize pairing.
 type phoneHub struct {
-	widgetHash, ticket string
-	ticketUntil        time.Time
-	mu                 sync.Mutex
-	file               string
-	enabled            bool
-	hash               string
-	pin                string
-	expires            time.Time
-	tries              int
-	address, notice    string
-	connected          time.Time
-	cancel             context.CancelFunc
-	workers            sync.WaitGroup
-	launch             func(context.Context)
-	artwork            http.HandlerFunc
-	disk               func(http.ResponseWriter, *http.Request, string, string)
-	sample, apps       func() M
-	icon, touch, app   []byte
+	viewerOrigin, viewerHash, viewerPin string
+	viewerExpiry                        time.Time
+	viewerTries                         int
+	widgetHash, ticket                  string
+	ticketUntil                         time.Time
+	mu                                  sync.Mutex
+	file                                string
+	enabled                             bool
+	hash                                string
+	pin                                 string
+	expires                             time.Time
+	tries                               int
+	address, notice                     string
+	connected                           time.Time
+	cancel                              context.CancelFunc
+	workers                             sync.WaitGroup
+	launch                              func(context.Context)
+	artwork                             http.HandlerFunc
+	disk                                func(http.ResponseWriter, *http.Request, string, string)
+	sample, apps                        func() M
+	icon, touch, app                    []byte
 }
 
 func mobileData(h M, chosen string) M {
@@ -113,8 +116,11 @@ func (p *phoneHub) savePair(hash, widget string) error {
 		return e
 	}
 	defer os.Remove(f.Name())
-	if widget != "" {
+	if widget != "" || p.viewerHash != "" {
 		hash += "\n" + widget
+	}
+	if p.viewerHash != "" {
+		hash += "\n" + p.viewerOrigin + "\n" + p.viewerHash
 	}
 	_, e = f.WriteString("on\n" + hash)
 	closeErr := f.Close()
@@ -129,7 +135,14 @@ func (p *phoneHub) savePair(hash, widget string) error {
 func (p *phoneHub) restore() {
 	data, e := os.ReadFile(p.file)
 	if e == nil && strings.HasPrefix(string(data), "on\n") {
-		p.hash, p.widgetHash, _ = strings.Cut(string(data[3:]), "\n")
+		parts := strings.Split(string(data[3:]), "\n")
+		p.hash = parts[0]
+		if len(parts) > 1 {
+			p.widgetHash = parts[1]
+		}
+		if len(parts) == 4 {
+			p.viewerOrigin, p.viewerHash = parts[2], parts[3]
+		}
 		p.enabled = true
 		p.start()
 	}
@@ -182,19 +195,33 @@ func (p *phoneHub) desktop(w http.ResponseWriter, r *http.Request) {
 			p.cancel()
 		}
 		p.enabled = false
+		p.viewerOrigin, p.viewerHash, p.viewerPin = "", "", ""
 		p.hash = ""
 		p.widgetHash, p.ticket = "", ""
 		p.address = ""
 		p.pin = ""
 		p.notice = ""
 		p.connected = time.Time{}
-	case "code":
+	case "revoke-viewer":
+		if p.enabled && !p.changeViewer("", "") {
+			w.WriteHeader(500)
+			return
+		}
+	case "code", "viewer-code":
 		if p.enabled && p.address != "" {
 			n, e := rand.Int(rand.Reader, big.NewInt(1000000))
 			if e != nil {
 				http.Error(w, "Try again", 500)
 				return
 			}
+			if r.URL.Query().Get("action") == "viewer-code" {
+				p.viewerPin = fmt.Sprintf("%06d", n.Int64())
+				p.viewerExpiry = time.Now().Add(3 * time.Minute)
+				p.viewerTries = 5
+				p.pin = ""
+				break
+			}
+			p.viewerPin = ""
 			p.pin = fmt.Sprintf("%06d", n.Int64())
 			p.tries = 5
 			p.expires = time.Now().Add(3 * time.Minute)
@@ -221,7 +248,10 @@ func (p *phoneHub) desktop(w http.ResponseWriter, r *http.Request) {
 		p.pin = ""
 	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(M{"on": p.enabled, "url": p.address, "notice": p.notice, "code": p.pin, "paired": p.hash != "", "live": time.Since(p.connected) < 6*time.Second})
+	if !time.Now().Before(p.viewerExpiry) || p.viewerTries == 0 {
+		p.viewerPin = ""
+	}
+	json.NewEncoder(w).Encode(M{"viewerCode": p.viewerPin, "viewer": p.viewerOrigin, "on": p.enabled, "url": p.address, "notice": p.notice, "code": p.pin, "paired": p.hash != "", "live": time.Since(p.connected) < 6*time.Second})
 }
 
 const phoneCookie = "__Host-PulseMobile"
@@ -245,7 +275,7 @@ func (p *phoneHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Referrer-Policy", "no-referrer")
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; img-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; img-src 'self' blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://*.ts.net:8443; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 	p.mu.Lock()
 	active := p.enabled && p.address != ""
 	origin := strings.TrimSuffix(p.address, "/")
@@ -253,6 +283,16 @@ func (p *phoneHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if !active {
 		http.Error(w, "Offline", 503)
 		return
+	}
+	viewer := false
+	switch r.URL.Path {
+	case "/viewer/pair", "/stats", "/top-apps", "/app-icon":
+		if r.URL.Path == "/viewer/pair" || r.Method == "OPTIONS" || r.Header.Get("X-Pulse-Viewer") != "" {
+			if !p.viewerAccess(w, r) {
+				return
+			}
+			viewer = true
+		}
 	}
 	if strings.HasPrefix(r.URL.Path, "/widget/") {
 		p.widgetRequest(w, r, origin)
@@ -319,7 +359,7 @@ func (p *phoneHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			io.WriteString(w, `{"name":"Pulse","short_name":"Pulse","start_url":"/","display":"standalone","background_color":"#090a10","theme_color":"#090a10","icons":[{"src":"/app-131.png","type":"image/png","sizes":"512x512"}]}`)
 			return
 		case "/stats", "/top-apps", "/app-icon":
-			if p.session(r) == "" {
+			if !viewer && p.session(r) == "" {
 				http.Error(w, "Pair this phone", 401)
 				return
 			}
@@ -333,7 +373,7 @@ func (p *phoneHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if r.URL.Path == "/top-apps" {
-				if p.apps == nil || r.Header.Get("X-Pulse") != "1" || (r.Header.Get("Origin") != "" && r.Header.Get("Origin") != origin) {
+				if p.apps == nil || r.Header.Get("X-Pulse") != "1" || (!viewer && r.Header.Get("Origin") != "" && r.Header.Get("Origin") != origin) {
 					http.Error(w, "Forbidden", 403)
 					return
 				}

@@ -321,6 +321,9 @@ img.appGlyph{background:none;object-fit:contain}
 <p id=phoneURL></p>
 <p>Scan the QR in Camera. In Safari, choose Share → Add to Home Screen, then open Pulse from that icon. Choose New code here and enter it on the phone. Pairing replaces the previous session.</p>
 <div id=pairPin></div>
+<p>To view this PC from another Pulse dashboard, choose Device code. In the other dashboard tap the device name → Add device. Enter this URL and the device code. This shares readings and top apps with one additional dashboard. A new link replaces the previous one.</p>
+<div class=row><button id=viewerCode>Device code</button><button id=viewerOff hidden>Revoke device</button></div>
+<p id=viewerStatus></p>
 <p id=pairLimit hidden>Valid for 3 minutes or 5 attempts. Keep this code private.</p>
 </div>
 <div class=row><button id=phoneStart>Enable mobile</button><button id=phoneCode hidden>New code</button><button id=phoneOff hidden>Disable &amp; unpair</button></div>
@@ -737,6 +740,8 @@ async function showPhone(action='status'){
  $('phoneCode').hidden=$('phoneLink').hidden=!d.url
  put('phoneURL',d.url)
  put('pairPin',d.code)
+ $('viewerOff').hidden=!d.viewer&&!d.viewerCode
+ put('viewerStatus',d.viewerCode?'Device code '+d.viewerCode+' · Valid for 3 minutes or 5 attempts':d.viewer?'Linked to '+d.viewer:'')
  $('pairLimit').hidden=!d.code
  if(phoneSite!==d.url){
  if(phoneImageURL)URL.revokeObjectURL(phoneImageURL)
@@ -759,6 +764,8 @@ async function showPhone(action='status'){
  }
 }
 $('phoneStart').onclick=()=>showPhone('on')
+$('viewerCode').onclick=()=>showPhone('viewer-code')
+$('viewerOff').onclick=()=>showPhone('revoke-viewer')
 $('phoneCode').onclick=()=>showPhone('code')
 $('phoneOff').onclick=()=>showPhone('off')
 $('phonePanel').ontoggle=()=>{clearTimeout(phoneTimer);if($('phonePanel').open)showPhone()}

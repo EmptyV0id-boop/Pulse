@@ -1,9 +1,9 @@
-Add Pulse snapshots to your iPhone Home Screen or Lock Screen using Scriptable.
+Pulse anchors the mobile dashboard to the top and recalculates the available height after a fold, rotation or return to the app.
 
-1. Install Scriptable, then reopen your paired phone dashboard.
-2. Tap the FPS or Waiting for game card. Scroll down and expand iPhone widgets.
-3. Tap Generate script, then Copy script. Keep the setup script private.
-4. In Scriptable, tap +, paste, name the script Pulse and run it within five minutes. Save the script.
-5. Add a Scriptable widget on your Home Screen (small or medium) or Lock Screen (rectangular recommended). Edit the widget and select Pulse.
+Switch Windows PCs from one phone dashboard. Update Pulse on all PCs and connect them to Tailscale.
 
-Keep Tailscale connected and Pulse running on the PC. iOS decides when snapshots refresh. Open your dashboard for live readings. Lock Screen stats can be visible to others. Revoke widget in the same panel disconnects the widget without unpairing the dashboard.
+1. On the additional PC, open Settings → Mobile dashboard, enable mobile and select Device code. Leave the original dashboard paired.
+2. In the original phone dashboard, tap Pulse at the top left → Add device. Enter a nickname, the additional PC’s Pulse URL and the six-digit Device code. You can copy the QR link using the iPhone Camera.
+3. Tap the device name to switch. Repeat for more PCs. Edit lets you rename, reconnect or forget a device.
+
+Only the selected PC is polled. Additional links share readings and Top apps. Scans and widget setup stay on the main dashboard. The phone stores each link in this dashboard. Choose Revoke device on the additional PC to withdraw access. Each PC accepts one extra viewing dashboard at a time.

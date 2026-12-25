@@ -1,6 +1,13 @@
-// Never cache the dashboard, pairing request, or readings. Provide a small
-// recovery page only when an installed shortcut can't reach its own PC.
-self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
+// Only the static HTML shell is cached. No pairing or sensor responses.
+const shell='pulse-shell-1'
+async function remember(response){
+ if(!response.ok||response.headers.get('X-Pulse-Page')!=='mobile')return
+ try{const cache=await caches.open(shell);await cache.put('/',response.clone())}catch{}
+}
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ await self.skipWaiting()
+ try{await remember(await fetch('/',{cache:'no-store',signal:AbortSignal.timeout(5000)}))}catch{}
+})()))
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',event=>{
  const r=event.request,url=new URL(r.url)
@@ -12,8 +19,9 @@ async function openPulse(request){
  const deadline=setTimeout(()=>controller.abort(),5000)
  try{
   const response=await fetch(request,{signal:controller.signal})
-  if(response.ok&&response.headers.get('X-Pulse-Page')==='mobile')return response
+  if(response.ok&&response.headers.get('X-Pulse-Page')==='mobile'){await remember(response);return response}
  }catch{}finally{clearTimeout(deadline)}
+ try{const cached=await (await caches.open(shell)).match('/');if(cached)return cached}catch{}
  return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pulse</title><style>
 body{background:#090a10;color:#faf9ff;margin:0;min-height:100dvh;display:grid;place-items:center;text-align:center;font:16px -apple-system,system-ui,sans-serif}
