@@ -87,8 +87,10 @@ func phoneAction(op string) {
 		d["folder"] = folder.root
 	}
 	folder.Unlock()
-	d["background"] = background()
-	d["login"] = loginEnabled()
+	d["background"] = statusItem != 0
+	status := loginStatus()
+	d["login"] = status == 1
+	d["pending"] = status == 2
 	b, _ := json.Marshal(d)
 	evaluate("phoneStatus(" + string(b) + ")")
 }
@@ -110,11 +112,11 @@ func servicePhone() {
 	phone.mu.Lock()
 	enabled := phone.enabled
 	phone.mu.Unlock()
+	if shouldCollect(enabled, statusItem != 0, send(window, "isVisible") != 0, time.Since(lastTick)) {
+		takeSample()
+	}
 	if !enabled {
 		return
-	}
-	if time.Since(lastTick) > 900*time.Millisecond {
-		takeSample()
 	}
 	if appsUntil.Load() >= time.Now().Unix() {
 		if old := topApps.Load(); old == nil || time.Since(old.at) > 2600*time.Millisecond {

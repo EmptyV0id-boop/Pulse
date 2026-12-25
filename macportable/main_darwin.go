@@ -162,6 +162,9 @@ func message(_ id, _ objc.SEL, _ id, msg id) {
 		case "background":
 			changeBackground(!background())
 			op = "status"
+		case "settings":
+			send(class("SMAppService"), "openSystemSettingsLoginItems")
+			return
 		case "login":
 			toggleLogin()
 			op = "status"
@@ -304,8 +307,10 @@ func main() {
 	}
 	send(view, "loadHTMLString:baseURL:", str(html), id(0))
 	send(window, "center")
-	send(window, "makeKeyAndOrderFront:", id(0))
-	send(app, "activateIgnoringOtherApps:", true)
+	// Never hide the only way to reach Pulse if the status item failed.
+	if !startInMenu(loginStatus(), statusItem != 0) {
+		showPulse(0, sel("showPulse:"), 0)
+	}
 	send(pool, "drain")
 	send(app, "run")
 }

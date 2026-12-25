@@ -44,11 +44,20 @@ func loginService() id {
 	}
 	return send(c, "mainAppService")
 }
-func loginEnabled() bool { return send(loginService(), "status") == 1 }
+
+// SMAppService is authoritative even when changed outside Pulse.
+func loginStatus() int { return int(send(loginService(), "status")) }
 func toggleLogin() {
 	svc := loginService()
 	if svc == 0 {
 		evaluate("loginNote('Login items unavailable.')")
+		return
+	}
+	status := loginStatus()
+	if status == 1 || status == 2 {
+		if send(svc, "unregisterAndReturnError:", id(0)) == 0 {
+			evaluate("loginNote('Could not remove Pulse. Check Login Items in System Settings.')")
+		}
 		return
 	}
 	exe, _ := os.Executable()
@@ -56,12 +65,16 @@ func toggleLogin() {
 		evaluate("loginNote('Move Pulse to Applications and reopen it first.')")
 		return
 	}
-	if loginEnabled() {
-		send(svc, "unregisterAndReturnError:", id(0))
+	ok := send(svc, "registerAndReturnError:", id(0)) != 0
+	status = loginStatus()
+	if status == 1 || status == 2 || ok {
+		changeBackground(true)
+		if statusItem == 0 {
+			evaluate("loginNote('Menu bar unavailable. Pulse will open its window instead.')")
+		}
 	} else {
-		send(svc, "registerAndReturnError:", id(0))
+		evaluate("loginNote('Registration failed. Open Login Items and add Pulse.app under Open at Login.')")
 	}
-	evaluate("loginNote('If needed, approve Pulse in System Settings → General → Login Items.')")
 }
 
 // Render a small copy on the AppKit thread. Cache encoded pixels only.

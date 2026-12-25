@@ -136,7 +136,8 @@ header{flex-wrap:wrap}
 <div class="row"><h2>Devices &amp; background</h2><button class="push" id="mobileDone">Done</button></div>
 <div class="row"><b>Keep running in the menu bar</b><button class="push" data-phone="background">Off</button></div>
 <div class="row"><b>Open at login</b><button class="push" data-phone="login">Off</button></div>
-<p id="loginNote">When background mode is on, closing this window keeps monitoring active. Use Pulse in the menu bar to reopen or quit.</p>
+<p id="startupHelp">Open at login also enables background monitoring. With both on, Pulse starts in the menu bar.</p>
+<div class="row"><button data-phone="settings">Open Login Items…</button><span id="loginNote" role="status"></span></div>
 <h2>Mobile dashboard</h2>
 <p>Connect your Mac and phone to Tailscale. Sharing is off by default. Enabling it uses private HTTPS on port 8443. The Mac’s Tailscale DNS name can appear in public certificate logs.</p>
 <p id="mobileState" role="status"></p>
@@ -198,6 +199,8 @@ function phoneStatus(d){
  for(const key of ['login','background']){
   const b=mobileButton(key);b.textContent=d[key]?'On':'Off';b.setAttribute('aria-pressed',!!d[key])
  }
+ if(d.pending)mobileButton('login').textContent='Cancel request'
+ put('startupHelp',d.pending?'macOS approval needed. Open Login Items and allow Pulse.':d.background?(d.login?'Pulse starts in the menu bar. Choose Show Pulse to open the dashboard.':'Closing this window keeps Pulse running. Turn on Open at login to start in the menu bar.'):(d.login?'Pulse opens its window at login. Turn on background monitoring to start in the menu bar.':'Open at login also enables background monitoring. With both on, Pulse starts in the menu bar.'))
  put('mobileState',!d.on?'Sharing is off':d.live?'Phone connected':d.notice)
  mobileButton('on').textContent=d.on?'Restart link':'Enable mobile'
  mobileButton('off').hidden=!d.on
@@ -214,7 +217,7 @@ function phoneStatus(d){
 $('devicesBtn').onclick=()=>{$('mobile').showModal();post('phone:status')}
 $('mobileDone').onclick=()=>$('mobile').close()
 $('mobile').onclose=()=>put('pin','')
-for(const b of document.querySelectorAll('[data-phone]'))b.onclick=()=>post('phone:'+b.dataset.phone)
+for(const b of document.querySelectorAll('[data-phone]'))b.onclick=()=>{loginNote('');post('phone:'+b.dataset.phone)}
 setInterval(()=>{if($('mobile').open)post('phone:status')},2000)
 function node(tag,label){const n=document.createElement(tag);if(label!=null)n.textContent=label;return n}
 function bytes(n){if(n==null)return '—';let i=0;while(n>=1000&&i<4){n/=1000;i++}return Number(n.toFixed(n<10?2:1))+' '+['B','KB','MB','GB','TB'][i]}
