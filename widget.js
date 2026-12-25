@@ -31,7 +31,7 @@ widget.refreshAfterDate = new Date(now.getTime()+15*60000)
 const num = (x,suffix="") => Number.isFinite(x) ? Math.round(x)+suffix : "—"
 const pct = (x,total) => Number.isFinite(x)&&total>0 ? num(x/total*100,"%") : "—"
 const s = stats || {}
-const fps = num(s.fps," FPS"), gpu = num(s.load,"%"), cpu = num(s.cpu,"%")
+const fps = s.mac ? num(s.batterylevel,"% battery") : num(s.fps," FPS"), gpu = num(s.load,"%"), cpu = num(s.cpu,"%")
 const ram = pct(s.ram,s.memory), vram = pct(s.vram,s.total)
 const clock = now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})
 function label(parent,text,size,color,bold=true){
@@ -46,7 +46,7 @@ if (accessory) {
   if (family === "accessoryInline") {
     widget.addText(stats ? "Pulse · "+fps+" · "+clock : "Pulse · Offline")
   } else if (family === "accessoryCircular") {
-    label(widget,stats ? num(s.fps) : "—",19).centerAlignText()
+    label(widget,stats ? (s.mac?num(s.cpu,"%"):num(s.fps)) : "—",19).centerAlignText()
     label(widget,stats ? clock : "Offline",9).centerAlignText()
   } else {
     label(widget,stats ? "Pulse  ·  "+clock : "Pulse offline",12)
@@ -76,7 +76,7 @@ if (accessory) {
     const msg=label(widget,problem,13,"#d1cce2",false)
     msg.lineLimit=2
   } else {
-    label(widget,Number.isFinite(s.fps)?fps:"No frames",small?22:26)
+    label(widget,s.mac?(Number.isFinite(s.batterylevel)?fps:"Apple silicon"):Number.isFinite(s.fps)?fps:"No frames",small?22:26)
     widget.addSpacer()
     for(const [name,value,temp,color] of [["GPU",gpu,s.gt,"#67dfca"],["CPU",cpu,s.ct,"#ffb47c"]]){
       const row=widget.addStack()
@@ -86,6 +86,7 @@ if (accessory) {
       if(!small) row.addSpacer()
       if(!small){
         const video=name==="GPU"
+        if(s.mac&&video){label(row,"Mac",13,"#c5aeff");continue}
         label(row,(video?"VRAM   ":"RAM   ")+(video?vram:ram),13,"#c5aeff")
       }
       widget.addSpacer(3)

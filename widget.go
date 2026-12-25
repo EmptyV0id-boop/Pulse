@@ -86,7 +86,7 @@ func (p *phoneHub) widgetRequest(w http.ResponseWriter, r *http.Request, origin 
 		return
 	}
 	out := M{}
-	for _, field := range []string{"fps", "cpu", "ct", "load", "gt", "ram", "memory", "vram", "total"} {
+	for _, field := range []string{"mac","batterylevel","fps", "cpu", "ct", "load", "gt", "ram", "memory", "vram", "total"} {
 		if v, found := snap[field]; found {
 			out[field] = v
 		}

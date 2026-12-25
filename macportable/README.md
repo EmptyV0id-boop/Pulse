@@ -1,15 +1,24 @@
-# Pulse for Apple silicon · 1.2.1 beta 1
+# Pulse for Apple silicon · 1.3.0 beta 1
 
 Download **Pulse-Mac-arm64.zip**, extract it and drag **Pulse.app** into Applications. Requires an Apple silicon Mac and macOS 14 or later. No developer tools, separate browser or helper service required.
 
 This build has an ad hoc signature. It has no Developer ID or Apple notarization. Review the source and checksum before opening. If macOS blocks the first launch, follow [Apple's guidance](https://support.apple.com/en-us/102445) only if you trust the app.
 
-- Native Mac window with an embedded WebKit dashboard. No network server. Hardware data stays on your Mac. Pulse makes read-only requests to Streamlabs Desktop on the local loopback address (127.0.0.1 port 28194). Selecting Updates contacts GitHub only when checking or downloading a release.
+- Native Mac window with an embedded WebKit dashboard. Phone sharing is optional and off by default. Pulse makes read-only requests to Streamlabs Desktop on the local loopback address (127.0.0.1 port 28194). Selecting Updates contacts GitHub only when checking or downloading a release.
 - CPU and GPU charts, estimated unified memory, thermal state, network and disk throughput. Missing driver counters show a dash.
 - Top apps shows main processes by physical memory footprint. Quit asks for confirmation.
 - Storage map reads file sizes in a folder you choose. The animated map shows logical file sizes, which can differ from space used on disk. Links are skipped and inaccessible files may be omitted.
 
 The interface and archive are tested separately. Hardware readings and launch on physical Macs remain unverified. Game FPS, frame times and separate VRAM readings are unavailable. Streamlabs output FPS measures the stream or recording.
+
+## New in 1.3.0
+
+- Open **Devices** to turn on **Keep running in the menu bar**. Close the window to continue serving readings while your Mac is awake. Use the Pulse menu to show the dashboard or quit. **Open at login** may require approval under System Settings → General → Login Items.
+- Top apps now includes Mac app icons. Paired viewers can see app names, icons and memory usage. Quitting apps remains a desktop action.
+- Connect your Mac and phone to Tailscale. Select **Devices → Enable mobile** and follow any Serve approval prompt. Pulse uses private HTTPS on port 8443. The Mac’s Tailscale DNS name may appear in public certificate logs.
+- Already have a phone dashboard? Update its host to Windows 1.19 or Mac 1.3 and reopen the dashboard. On the Mac select **Device code**. On the phone tap **Switch device → Add device** and enter a nickname, the Mac’s Pulse address and the code. This grants read-only access to an additional dashboard. **Revoke device** removes that link.
+- For a new primary dashboard, scan the QR code, add the page to your Home Screen, then use **Phone code** in that app. This replaces any previous primary pairing. The Mac dashboard shows battery, cooling, core loads, unified memory, network, disk and Streamlabs readings as available. A directly paired phone can also set up the optional Scriptable widget.
+- **Choose folder** lets your directly paired phone request scans and see folder names and sizes within your selection. Access ends when you stop sharing, change pairing or quit. **Disable & unpair** turns off mobile access.
 
 ## New in 1.2.1
 

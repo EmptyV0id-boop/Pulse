@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-const current = "mac-v1.2.1-beta.1"
+const current = "mac-v1.3.0-beta.1"
 const assetName = "Pulse-Mac-arm64.zip"
 const baseURL = "https://github.com/EmptyV0id-boop/Pulse/releases/download/"
 const api = "https://api.github.com/repos/EmptyV0id-boop/Pulse/releases?per_page=100"

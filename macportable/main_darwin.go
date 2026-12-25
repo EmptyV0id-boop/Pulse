@@ -77,15 +77,19 @@ func choose() {
 }
 
 type row struct {
-	Name  string
-	PID   int
-	Bytes uint64
+	Name   string
+	Icon   string
+	appRef id
+	PID    int
+	Bytes  uint64
 }
 
-func apps() []row {
-	for pid, o := range targets {
-		send(o, "release")
-		delete(targets, pid)
+func listApps(desktop bool) []row {
+	if desktop {
+		for pid, o := range targets {
+			send(o, "release")
+			delete(targets, pid)
+		}
 	}
 	list := send(send(class("NSWorkspace"), "sharedWorkspace"), "runningApplications")
 	n := int(send(list, "count"))
@@ -107,16 +111,26 @@ func apps() []row {
 		if name == "" {
 			continue
 		}
-		if pid != os.Getpid() && text(send(a, "bundleIdentifier")) != "com.apple.finder" {
+		if desktop && pid != os.Getpid() && text(send(a, "bundleIdentifier")) != "com.apple.finder" {
 			targets[pid] = send(a, "retain")
 		} else {
 			pid = 0
 		}
-		rows = append(rows, row{name, pid, usage[9]})
+		rows = append(rows, row{Name: name, PID: pid, Bytes: usage[9], appRef: a})
 	}
-	sort.Slice(rows, func(i, j int) bool { return rows[i].Bytes > rows[j].Bytes })
+	sort.Slice(rows, func(i, j int) bool {
+		for i := range rows {
+			rows[i].Icon = appPNG(rows[i].appRef)
+			rows[i].appRef = 0
+		}
+		return rows[i].Bytes > rows[j].Bytes
+	})
 	if len(rows) > 8 {
 		rows = rows[:8]
+	}
+	for i := range rows {
+		rows[i].Icon = appPNG(rows[i].appRef)
+		rows[i].appRef = 0
 	}
 	return rows
 }
@@ -142,6 +156,22 @@ func message(_ id, _ objc.SEL, _ id, msg id) {
 		return
 	}
 	req := text(send(msg, "body"))
+	if strings.HasPrefix(req, "phone:") {
+		op := strings.TrimPrefix(req, "phone:")
+		switch op {
+		case "background":
+			changeBackground(!background())
+			op = "status"
+		case "login":
+			toggleLogin()
+			op = "status"
+		case "status", "on", "off", "code", "viewer-code", "revoke-viewer", "clear", "share":
+		default:
+			return
+		}
+		phoneAction(op)
+		return
+	}
 	switch req {
 	case "checkUpdate":
 		checkForUpdates()
@@ -154,13 +184,15 @@ func message(_ id, _ objc.SEL, _ id, msg id) {
 			cancel()
 		}
 	case "apps":
-		b, _ := json.Marshal(apps())
+		b, _ := json.Marshal(listApps(true))
 		evaluate("updateApps(" + string(b) + ")")
 	case "tick", "storage":
 		pollUpdates()
-		if req == "tick" && time.Since(lastTick) > 450*time.Millisecond {
-			lastTick = time.Now()
-			b, err := json.Marshal(sample())
+		if req == "tick" {
+			if time.Since(lastTick) > 800*time.Millisecond {
+				takeSample()
+			}
+			b, err := json.Marshal(lastSample)
 			if err == nil {
 				evaluate("update(" + string(b) + ")")
 			}
@@ -199,6 +231,7 @@ func init() { runtime.LockOSThread() }
 func main() {
 	load("Cocoa")
 	load("WebKit")
+	load("ServiceManagement")
 	setup()
 	go watchStreamlabs(context.Background())
 	pool := makeObj("NSAutoreleasePool")
@@ -206,7 +239,20 @@ func main() {
 	send(app, "setActivationPolicy:", 0)
 	bridge, err := objc.RegisterClass("PulseBridge", objc.GetClass("NSObject"), nil, nil, []objc.MethodDef{
 		{Cmd: sel("userContentController:didReceiveScriptMessage:"), Fn: message},
-		{Cmd: sel("windowWillClose:"), Fn: func(_ id, _ objc.SEL, _ id) { send(app, "terminate:", id(0)) }},
+		{Cmd: sel("showPulse:"), Fn: showPulse},
+		{Cmd: sel("mobileTick:"), Fn: func(_ id, _ objc.SEL, _ id) { servicePhone() }},
+		{Cmd: sel("applicationShouldHandleReopen:hasVisibleWindows:"), Fn: func(_ id, _ objc.SEL, _ id, visible bool) bool {
+			if !visible {
+				showPulse(0, sel("showPulse:"), 0)
+			}
+			return true
+		}},
+		{Cmd: sel("applicationWillTerminate:"), Fn: func(_ id, _ objc.SEL, _ id) { phone.stop(); folder.grant("", "") }},
+		{Cmd: sel("windowWillClose:"), Fn: func(_ id, _ objc.SEL, _ id) {
+			if statusItem == 0 {
+				send(app, "terminate:", id(0))
+			}
+		}},
 	})
 	if err != nil {
 		panic(err)
@@ -228,15 +274,21 @@ func main() {
 	send(window, "setTitleVisibility:", 1) // Keep the window name for Mission Control.
 	send(window, "setTitlebarAppearsTransparent:", true)
 	send(window, "setTitlebarSeparatorStyle:", 1) // NSTitlebarSeparatorStyleNone
-	background := send(class("NSColor"), "colorWithSRGBRed:green:blue:alpha:", 9.0/255, 10.0/255, 15.0/255, 1.0)
-	send(window, "setBackgroundColor:", background)
+	surfaceColor := send(class("NSColor"), "colorWithSRGBRed:green:blue:alpha:", 9.0/255, 10.0/255, 15.0/255, 1.0)
+	send(window, "setBackgroundColor:", surfaceColor)
 	send(window, "setDelegate:", handler)
+	setupPhone()
+	send(app, "setDelegate:", handler)
+	if background() {
+		changeBackground(true)
+	}
+	send(class("NSTimer"), "scheduledTimerWithTimeInterval:target:selector:userInfo:repeats:", 1.0, handler, sel("mobileTick:"), id(0), true)
 	send(window, "setReleasedWhenClosed:", false)
 	send(window, "setAppearance:", send(class("NSAppearance"), "appearanceNamed:", str("NSAppearanceNameDarkAqua")))
 	config := makeObj("WKWebViewConfiguration")
 	send(send(config, "userContentController"), "addScriptMessageHandler:name:", handler, str("pulse"))
 	view = send(send(class("WKWebView"), "alloc"), "initWithFrame:configuration:", frame, config)
-	send(view, "setUnderPageBackgroundColor:", background)
+	send(view, "setUnderPageBackgroundColor:", surfaceColor)
 	// Keep WebKit below the draggable title area even while scrolling. AppKit
 	// updates the guide when the window is resized or enters full screen.
 	root := send(window, "contentView")

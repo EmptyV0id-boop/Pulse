@@ -242,12 +242,12 @@ header .brand{min-width:0;gap:8px}
  <button id="awake" title="Keep awake" hidden aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span id="awakeLabel">Keep awake</span></button>
 </header>
 <form id="pair" hidden>
-<h1>Pair with your PC</h1><p>In Pulse on Windows, open Settings → Mobile dashboard → New code.</p>
+<h1>Pair with your PC</h1><p>On Mac, open Devices → Phone code. On Windows, open Settings → Mobile dashboard → New code.</p>
 <input id="number" aria-label="Six-digit pairing code" inputmode="numeric" pattern="[0-9]{6}" required maxlength="6" autocomplete="one-time-code" placeholder="000000">
 <button>Pair this phone</button><p id="error" role="status"></p><p>For a Home Screen shortcut, add this page in Safari first, then enter the code from the shortcut.</p></form>
-<div id="more"><h1 id="moreTitle">Looking for your PC</h1><p>Keep Pulse open and Tailscale connected on both devices. Reconnecting automatically…</p><button onclick="location.reload()">Try again</button></div>
+<div id="more"><h1 id="moreTitle">Looking for your computer</h1><p>Keep Pulse open and Tailscale connected on both devices. Reconnecting automatically…</p><button onclick="location.reload()">Try again</button></div>
 <main id="board" hidden>
-<article id="game"><h2 id="gameName"><span id="gameLabel">Waiting for game</span><span id="backgroundBadge" hidden>Background</span></h2><div class="row"><div><span class="val" id="fps">—</span> <small>FPS</small></div><canvas id="fpsChart"></canvas></div><small id="idleNote">FPS starts when you play</small><div id="lows" class="sub"></div></article>
+<article id="game"><h2 id="gameName"><span id="gameLabel">Waiting for game</span><span id="backgroundBadge" hidden>Background</span></h2><div class="row"><div><span class="val" id="fps">—</span> <small id="mainUnit">FPS</small></div><canvas id="fpsChart"></canvas></div><small id="idleNote">FPS starts when you play</small><div id="lows" class="sub"></div></article>
 <article id="gpuCard"><h2>GPU</h2><div class="val" id="gpu"></div><canvas id="gpuChart"></canvas><div class="sub" id="gpuInfo"></div><div class="sub deskStats" id="gpuStats"></div></article>
 <article id="cpuCard"><h2>CPU</h2><div class="val" id="cpu"></div><canvas id="cpuChart"></canvas><div class="sub" id="cpuInfo"></div><div class="sub deskStats" id="cpuStats"></div></article>
 <article class="minor" id="memCard"><h2>Memory</h2><div id="ram" class="val"></div><div id="memory" class="sub"></div></article>
@@ -260,7 +260,7 @@ header .brand{min-width:0;gap:8px}
  <div id="pcList"></div><button id="addPC">＋ Add device</button>
  <form id="editPC" hidden>
  <label>Device name<input id="pcLabel" maxlength="24" required placeholder="Gaming PC"></label>
- <div id="linkFields"><p>On the other Windows PC, open Pulse → Settings → Mobile dashboard. Enable mobile, copy the QR link and choose Device code. Keep Tailscale connected.</p>
+ <div id="linkFields"><p>On the other device, open Pulse → Devices on Mac or Settings → Mobile dashboard on Windows. Enable mobile, copy the QR link and choose Device code. Keep Tailscale connected.</p>
  <label>Pulse address<input id="pcAddress" placeholder="https://pc.example.ts.net:8443/" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
  <label>Device code<input id="pcCode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Only needed to link or reconnect"></label>
  <small>Readings and top apps only. Scans and widget setup stay on the main dashboard.</small></div>
@@ -488,7 +488,34 @@ const sheet=$('sheet'),panels={
  netCard:['Network','#86bcff',[['down','Download','Mbps',2],['up','Upload','Mbps',2],['downMB','Download','MB/s',2],['upMB','Upload','MB/s',2],['rx','Received','GiB',2],['tx','Sent','GiB',2]]],
  diskCard:['Disk activity','#f2adce',[['busy','Active time','%'],['queue','Queue length','',1],['readMB','Read','MB/s',2],['writeMB','Write','MB/s',2],['rms','Read latency','ms',2],['wms','Write latency','ms',2],['reads','Reads','/s'],['writes','Writes','/s']]]
 }
+const macMetrics={
+ game:['Power & cooling',[['batterylevel','Battery','%'],['batterywatts','Battery flow','W',1],['batterytemp','Battery temp','°C',1],['batteryhealth','Health','%'],['batterycycles','Cycles',''],['fan0','Fan 1','RPM'],['fan1','Fan 2','RPM'],['ct','CPU temp','°C'],['gt','GPU temp','°C']]],
+ gpuCard:['GPU',[['load','GPU load','%'],['gt','Temperature','°C'],['renderer','Renderer','%'],['tiler','Tiler','%']]],
+ cpuCard:['CPU',[['cpu','CPU load','%'],['ct','Temperature','°C'],['user','User','%'],['system','System','%'],['maxThread','Busiest core','%'],['hot','Cores ≥ 90%','']]],
+ memCard:['Unified memory',[['used','In use','GiB',2],['free','Available','GiB',2],['compression','Compressed','GiB',2],['wire','Wired','GiB',2],['swapUsed','Swap','GiB',2]]],
+ slCard:['Streamlabs',panels.slCard[2].slice(0,5)],
+ diskCard:['Disk activity',[['readMB','Read','MB/s',2],['writeMB','Write','MB/s',2],['readMS','Read latency','ms',2],['writeMS','Write latency','ms',2],['reads','Reads','/s'],['writes','Writes','/s']]]
+}
+const macMode=()=>!!points.at(-1)?.mac
+function cardInfo(id){
+ const mac=macMode()&&macMetrics[id]
+ return mac?[mac[0],panels[id][1],mac[1]]:panels[id]
+}
+function macCards(p){
+ const battery=ok(p.batterylevel),thermal=['Nominal','Fair','Serious','Critical'][p.thermal]||'—'
+ put('gameLabel',battery?'Battery':'Cooling')
+ put('fps',fmt(battery?p.batterylevel:p.ct))
+ put('mainUnit',battery?'%':'°C')
+ details('lows',[['Thermal',thermal],['Fan 1',fmt(p.fan0)],['Fan 2',fmt(p.fan1)]])
+ for(const suffix of ['Info','Stats']){
+  details('gpu'+suffix,[['Temp',fmt(p.gt,' °C')],['Render',fmt(p.renderer,'%')],['Tiler',fmt(p.tiler,'%')]])
+  details('cpu'+suffix,[['Temp',fmt(p.ct,' °C')],['User',fmt(p.user,'%')],['System',fmt(p.system,'%')]])
+ }
+ details('memory',[['Used',fmt(p.used,' GiB',1)],['Total',fmt(div(p.memory,2**30),' GiB',1)]])
+ put('busy',fmt(ok(p.readMB)&&ok(p.writeMB)?p.readMB+p.writeMB:null,' MB/s',1))
+}
 function derive(p){
+ if(p.mac){p.compression=div(p.compressed,2**30);p.wire=div(p.wired,2**30);p.swapUsed=div(p.swap,2**30)}
  const s=p.sl||{},loads=(p.loads||[]).filter(ok)
  const free=(a,b,d)=>ok(a)&&ok(b)&&a>=b?(a-b)/d:undefined
  Object.assign(p,{
@@ -556,7 +583,7 @@ function showApps(){
  }))
  put('appNote',!usage?'Loading top apps…':!rows.length?'No reliable per-app readings yet.':gpu?
  (usage.source==='Direct'?'Direct GPU readings. ':'Windows estimate. ')+'Shared allocations can overlap.'+(usage.filtered?' Inconsistent readings hidden.':''):
- 'Private RAM only. Shared memory and system caches are excluded.')
+ macMode()?'Main app processes only. Helper memory is excluded.':'Private RAM only. Shared memory and system caches are excluded.')
 }
 function showDetails(){
  if(!sheet.open||tab==='storage')return
@@ -567,7 +594,7 @@ function showDetails(){
   put('capacity',fmt(gpu?p.video:p.used,'',1)+' / '+fmt(gpu?div(p.total,1024):div(p.memory,2**30),' GiB',1))
   return
  }
- const [,tone,defs]=panels[current]
+ const [,tone,defs]=cardInfo(current)
  defs.forEach(([key,,unit,d],i)=>{
   const btn=$('metrics').children[i]
   btn.setAttribute('aria-pressed',i===selected)
@@ -580,7 +607,7 @@ function showDetails(){
  put('peak','Peak  '+measure(values.length?Math.max(...values):undefined))
  chart('trend',key,tone,unit==='%'?100:0)
  const loads=current==='cpuCard'?p.loads||[]:[]
- put('hint',loads.length?'Live load by logical processor':current==='netCard'?'Transfer totals since Pulse started.':current==='slCard'?$('sl').textContent:current==='game'?$('gameLabel').textContent:'')
+ put('hint',loads.length?(macMode()?'Live load by core':'Live load by logical processor'):current==='netCard'?'Transfer totals since Pulse started.':current==='slCard'?$('sl').textContent:current==='game'?(macMode()?(p.batterystate||'Cooling')+' · Fan speeds in RPM':$('gameLabel').textContent):'')
  $('threads').replaceChildren(...loads.map((v,i)=>{
   const el=document.createElement('span');el.textContent=i+' · '+fmt(v,'%')
   el.style.background='rgba(255,160,78,'+(.07+(v||0)/230)+')';return el
@@ -598,8 +625,8 @@ function paintDisk(){
  const locked=report?.Busy||report?.Running
  selector.disabled=!!locked||!drive
  $('driveAction').disabled=!!report?.Busy||(!drive&&!report?.Running)
- put('driveAction',report?.Running?'Cancel scan':'Scan drive')
- put('spaceLeft',drive?sizeText(drive.Free)+' free of '+sizeText(drive.Total):'No local drives available')
+ put('driveAction',report?.Running?'Cancel scan':macMode()?'Scan folder':'Scan drive')
+ put('spaceLeft',macMode()?(drive?.Folder||'On your Mac, open Devices → Choose folder to allow scans.'):(drive?sizeText(drive.Free)+' free of '+sizeText(drive.Total):'No local drives available'))
  const data=report?.Drive===selector.value?report:null
  $('mapResult').hidden=!data
  if(!data){
@@ -736,7 +763,7 @@ $('copyWidget').onclick=async()=>{
 }
 let opening=false
 const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)')
-for(const [id,[title,,defs]] of Object.entries(panels)){
+for(const [id,[title]] of Object.entries(panels)){
  const button=document.createElement('button')
  button.className='expand';button.setAttribute('aria-label',title+(id==='memCard'?' top apps and details':' details'))
  button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','sheet')
@@ -756,7 +783,9 @@ for(const [id,[title,,defs]] of Object.entries(panels)){
    opening=false
    if($('board').hidden||document.hidden)return
   }
+  const [title,,defs]=cardInfo(id)
   current=id;selected=0
+  document.querySelector('#tabs [data-tab=vram]').hidden=macMode()
   clearWidget()
   $('widgetSetup').hidden=id!=='game'||pc.url!==home
   put('sheetTitle',id==='memCard'?'Memory · Top apps':title)
@@ -780,7 +809,7 @@ function render(p){
  if(Date.now()-lastTime>3500)points=[]
  if(lastGame!==p.title)points.forEach(a=>{for(const [key] of panels.game[2])delete a[key]})
  lastGame=p.title;lastTime=Date.now();points.push(p);points=points.slice(-60)
- if(ok(p.fps))lastFrames=lastTime
+ if(p.mac||ok(p.fps))lastFrames=lastTime
  $('board').classList.toggle('idle',lastTime-lastFrames>3000)
  $('backgroundBadge').hidden=!p.background
  put('gameLabel',p.title||(p.waiting?'Waiting for frames':ok(p.fps)?'Performance':'Waiting for game'))
@@ -805,11 +834,14 @@ function render(p){
  put('busy',fmt(p.busy,'%'));details('disk',[['Read',fmt(div(p.read,1e6),' MB/s',1)],['Write',fmt(div(p.write,1e6),' MB/s',1)]])
  details('netStats',[['↓ Down',fmt(div(p.down,8),' MB/s',1)],['↑ Up',fmt(p.up,' Mbps',1)]])
  details('diskStats',[['Read',fmt(div(p.read,1e6),' MB/s',1)],['Write',fmt(div(p.write,1e6),' MB/s',1)]])
+ if(p.mac)macCards(p);else put('mainUnit','FPS')
+ if(pc.url===home&&pc.name==='My PC')put('pcName',p.mac?'My Mac':'My PC')
+ $('game').querySelector('.expand').setAttribute('aria-label',p.mac?'Power and cooling details':'Performance details')
  drawCharts();showDetails()
 }
 function drawCharts(){
- chart('netChart','down','#86bcff');chart('diskChart','busy','#f2adce',100)
- chart('fpsChart','fps','#b299ff');chart('gpuChart','load','#59dfcd',100);chart('cpuChart','cpu','#ffb47a',100)
+ chart('netChart','down','#86bcff');chart('diskChart',macMode()?'readMB':'busy','#f2adce',macMode()?0:100)
+ chart('fpsChart',macMode()?(ok(points.at(-1)?.batterylevel)?'batterylevel':'ct'):'fps','#b299ff',macMode()?100:0);chart('gpuChart','load','#59dfcd',100);chart('cpuChart','cpu','#ffb47a',100)
 }
 window.addEventListener('resize',drawCharts)
 function mode(id,label){

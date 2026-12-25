@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Pulse</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#090a0f;color:#f7f7ff;font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums;--a:#b29aff;--m:#58dcc9;--mut:#a4a5b9;--line:#282935;color-scheme:dark}
@@ -96,9 +96,21 @@ section>.row:first-child{flex-wrap:wrap;gap:8px}
 #runs td:nth-child(2){color:var(--m)}
 @media(max-width:760px){header{flex-wrap:wrap}header small{display:none}}
 @media(max-width:520px){#runs{padding:12px}#runs table{font-size:11px}#runs td{overflow-wrap:anywhere}}
+#mobile{width:min(580px,96vw);overflow-wrap:anywhere}
+#mobile .row{flex-wrap:wrap;margin-bottom:10px}
+#mobile h2{margin:10px 0}
+#mobile p{line-height:1.5;user-select:text}
+#mobileURL,#pin,#mobileState{color:#c4afff;user-select:text}
+#links{border-top:1px solid var(--line);padding-top:14px}
+#qr{float:right;margin:0 0 12px 14px;border-radius:10px}
+#links .row{clear:both}
+#mobile [aria-pressed=true]{color:#6ce3c6;background:#14312c}
+header{flex-wrap:wrap}
+@media(max-width:855px){header #chip{display:none}}
+@media(prefers-reduced-motion:no-preference){button{transition:transform .14s,background .15s}button:active{transform:scale(.96)}}
 </style>
 <main>
-<header><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#b878ff"/><stop offset="1" stop-color="#3918cb"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="23" fill="url(#g)"/><path d="M14 53H30L41 23L56 78L68 39L75 53H86" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg><h1>Pulse</h1><small id="chip">Apple silicon</small><span class="push" id="live">Connecting…</span><button id="runsBtn">Runs</button><button id="version" title="Mac updates">Updates</button><button id="pause">Pause</button></header>
+<header><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#b878ff"/><stop offset="1" stop-color="#3918cb"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="23" fill="url(#g)"/><path d="M14 53H30L41 23L56 78L68 39L75 53H86" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg><h1>Pulse</h1><small id="chip">Apple silicon</small><span class="push" id="live">Connecting…</span><button id="devicesBtn">Devices</button><button id="runsBtn">Runs</button><button id="version" title="Mac updates">Updates</button><button id="pause">Pause</button></header>
 <div class="row info"><small>In focus</small><b id="focus">—</b><small class="push">Thermal state</small><b id="thermal">—</b></div>
 <div class="grid" id="grid">
 <section id="power" style="--c:var(--m)">
@@ -120,6 +132,29 @@ section>.row:first-child{flex-wrap:wrap;gap:8px}
 <section class="wide" id="streamCard" hidden style="--c:var(--m)"><div class="row"><svg viewBox="0 0 24 24"><path d="M3 4h18v13h-7l-4 4v-4H3zM9 8v5m6-5v5"/></svg><h2>Streamlabs Desktop</h2><small class="push" id="slStatus"></small></div><div class="rates"><div><small>Output</small><b id="slFPS"></b></div><div><small>Bitrate</small><b id="slRate"></b></div><div><small>Skipped / dropped</small><b id="slLoss"></b></div></div></section>
 </div><footer>Temperatures average available chip sensors. Battery power measures flow at the battery. Memory use is estimated. A dash means a reading isn’t available.</footer>
 </main>
+<dialog id="mobile">
+<div class="row"><h2>Devices &amp; background</h2><button class="push" id="mobileDone">Done</button></div>
+<div class="row"><b>Keep running in the menu bar</b><button class="push" data-phone="background">Off</button></div>
+<div class="row"><b>Open at login</b><button class="push" data-phone="login">Off</button></div>
+<p id="loginNote">When background mode is on, closing this window keeps monitoring active. Use Pulse in the menu bar to reopen or quit.</p>
+<h2>Mobile dashboard</h2>
+<p>Connect your Mac and phone to Tailscale. Sharing is off by default. Enabling it uses private HTTPS on port 8443. The Mac’s Tailscale DNS name can appear in public certificate logs.</p>
+<p id="mobileState" role="status"></p>
+<div class="row"><button data-phone="on">Enable mobile</button><button data-phone="off" hidden>Disable &amp; unpair</button></div>
+<div id="links" hidden>
+<img alt="Pulse dashboard QR code" id="qr" width="146" height="146">
+<b id="mobileURL"></b>
+<p>For a new dashboard, scan the QR code, add the page to your Home Screen and enter a phone code there. This replaces the previous phone pairing.</p>
+<p>Already using Pulse? Tap Switch device → Add device on your phone. Use this address and a device code. This shares readings and top apps with one additional dashboard.</p>
+<div class="row"><button data-phone="code">Phone code</button><button data-phone="viewer-code">Device code</button><button data-phone="revoke-viewer" hidden>Revoke device</button></div>
+<p id="pin" role="status"></p><p id="linked"></p>
+<div id="grant" hidden>
+<b>Phone storage scans</b>
+<p>Allow your paired dashboard to scan one folder and see relative folder names and sizes until Pulse quits. Files stay on the Mac.</p>
+<p id="grantName"></p>
+<div class="row"><button data-phone="share">Choose folder…</button><button data-phone="clear" hidden>Stop sharing folder</button></div>
+</div>
+</div></dialog>
 <dialog id="runs" aria-labelledby="runsTitle">
 <div class="row"><h2 id="runsTitle">Hardware runs</h2><button class="push" id="runsDone">Done</button></div>
 <p>Start a capture, then switch to your game or stream. Pulse keeps the last six runs in memory until you quit. Pausing or sleeping interrupts a run.</p>
@@ -149,13 +184,38 @@ section>.row:first-child{flex-wrap:wrap;gap:8px}
 <p id=activityHint></p>
 </dialog>
 <dialog id="updates"><div class="row"><h2>Pulse for Mac</h2><button class="push" id="dismissUpdate">Done</button></div>
-<p>Apple silicon · 1.2.1 beta 1</p>
+<p>Apple silicon · 1.3.0 beta 1</p>
 <p id="notice" role="status">Check GitHub for a new Mac beta. You choose when to install.</p>
 <div class="row"><button id="checkUpdate">Check for updates</button><button id="installUpdate" hidden>Install and restart</button></div></dialog>
 <dialog id="sheet"><div class="row"><h2>Storage map</h2><button class="push" id="choose">Choose folder…</button><button id="stop" hidden>Stop</button><button id="done">Done</button></div><p id="where" style="margin:12px 0">Choose a folder to see how its space is divided.</p><p id="state"></p><div id="results" hidden><div id="map"></div><div id="legend"></div><div class="row" style="margin-top:20px"><h2 id="largest">Largest folders</h2><button class="push" id="all">All categories</button></div><div id="places"></div></div><p style="margin-top:13px">Read-only scan of logical sizes. Folder totals exclude subfolders. Links and inaccessible paths are skipped.</p></dialog>
 <script>
 const $=id=>document.getElementById(id),post=s=>window.webkit.messageHandlers.pulse.postMessage(s)
 const put=(id,s)=>$(id).textContent=s
+const mobileButton=action=>document.querySelector('[data-phone="'+action+'"]')
+function loginNote(s){put('loginNote',s)}
+function phoneError(){put('mobileState','Could not save mobile settings. Retry.')}
+function phoneStatus(d){
+ for(const key of ['login','background']){
+  const b=mobileButton(key);b.textContent=d[key]?'On':'Off';b.setAttribute('aria-pressed',!!d[key])
+ }
+ put('mobileState',!d.on?'Sharing is off':d.live?'Phone connected':d.notice)
+ mobileButton('on').textContent=d.on?'Restart link':'Enable mobile'
+ mobileButton('off').hidden=!d.on
+ $('links').hidden=!d.url
+ if(d.qr)$('qr').src=d.qr
+ put('mobileURL',d.url||'')
+ put('pin',d.code||d.viewerCode?(d.code?'Phone code ':'Device code ')+(d.code||d.viewerCode)+' · 3 minutes or 5 attempts':'')
+ put('linked',d.viewer?'Linked to '+d.viewer:'')
+ mobileButton('revoke-viewer').hidden=!d.viewer&&!d.viewerCode
+ $('grant').hidden=!d.paired
+ put('grantName',d.folder||'No folder shared')
+ mobileButton('clear').hidden=!d.folder
+}
+$('devicesBtn').onclick=()=>{$('mobile').showModal();post('phone:status')}
+$('mobileDone').onclick=()=>$('mobile').close()
+$('mobile').onclose=()=>put('pin','')
+for(const b of document.querySelectorAll('[data-phone]'))b.onclick=()=>post('phone:'+b.dataset.phone)
+setInterval(()=>{if($('mobile').open)post('phone:status')},2000)
 function node(tag,label){const n=document.createElement(tag);if(label!=null)n.textContent=label;return n}
 function bytes(n){if(n==null)return '—';let i=0;while(n>=1000&&i<4){n/=1000;i++}return Number(n.toFixed(n<10?2:1))+' '+['B','KB','MB','GB','TB'][i]}
 const series={cpu:[],gpu:[]}
@@ -599,7 +659,7 @@ function updateApps(rows){
  if(!expanded||paused)return
  const root=$('apps');root.replaceChildren()
  if(!rows.length)put('apps','No accessible app readings.')
- for(const r of rows){const d=item(r.Name,r.Bytes);if(r.PID){const b=node('button','Quit');b.onclick=()=>post('quit:'+r.PID);d.append(b)}root.append(d,line(100*r.Bytes/rows[0].Bytes))}
+ for(const r of rows){const d=item(r.Name,r.Bytes);if(r.Icon){const i=document.createElement('img');i.width=i.height=20;i.alt='';i.src='data:image/png;base64,'+r.Icon;d.prepend(i)}if(r.PID){const b=node('button','Quit');b.onclick=()=>post('quit:'+r.PID);d.append(b)}root.append(d,line(100*r.Bytes/rows[0].Bytes))}
 }
 $('topApps').onclick=()=>{expanded=!expanded;$('panel').inert=!expanded;$('panel').classList.toggle('open',expanded);$('topApps').setAttribute('aria-expanded',expanded);put('topApps',expanded?'Top apps ⌃':'Top apps ⌄');if(expanded){put('apps',paused?'Resume to refresh':'Reading…');post('apps')}}
 $('pause').onclick=()=>{paused=!paused;if(paused&&running)stopRun("Paused · capture canceled");put('pause',paused?'Resume':'Pause');put('live',paused?'Paused':'Connecting…');$('apps').inert=paused;last=0;poll()}

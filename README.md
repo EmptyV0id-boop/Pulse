@@ -6,7 +6,7 @@ A portable Windows x64 gaming dashboard with live frame graphs, hardware reading
 
 ## Mac beta
 
-[Download Pulse.app for Apple silicon](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.2.1-beta.1/Pulse-Mac-arm64.zip) · [Mac features and setup](macportable/README.md)
+[Download Pulse.app for Apple silicon](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.3.0-beta.1/Pulse-Mac-arm64.zip) · [Mac features and setup](macportable/README.md)
 
 The packaged build requires macOS 14 or later and is ad hoc signed, without Apple notarization. For an existing 1.1 or 1.2 install use Updates → Check for updates → Install and restart.
 
@@ -143,10 +143,10 @@ Keep Tailscale connected and Pulse running on the PC. iOS decides when snapshots
 
 Mobile device switching
 
-Switch Windows PCs from one phone dashboard. Update Pulse on all PCs and connect them to Tailscale.
+Switch between Windows PCs and Apple silicon Macs from one phone dashboard. Update all hosts to Windows 1.19 or Mac 1.3 or later and connect them to Tailscale.
 
-1. On the additional PC, open Settings → Mobile dashboard, enable mobile and select Device code. Leave the original dashboard paired.
-2. In the original phone dashboard, tap Switch device → Add device. Enter a nickname, the additional PC’s Pulse URL and the six-digit Device code. You can copy the QR link using the iPhone Camera.
-3. Tap Switch device and select a saved PC. Repeat for more PCs. Edit lets you rename, reconnect or forget a device.
+1. Open Settings → Mobile dashboard on Windows or Devices on Mac. Enable mobile on the additional computer and select Device code. Leave the original dashboard paired.
+2. In the original phone dashboard, tap Switch device → Add device. Enter a nickname, the additional computer’s Pulse URL and the six-digit Device code. You can copy the QR link using the iPhone Camera.
+3. Tap Switch device and select a saved computer. Repeat for more devices. Edit lets you rename, reconnect or forget a device.
 
-Only the selected PC is polled. Additional links share readings and Top apps. Scans and widget setup stay on the main dashboard. The phone stores each link in this dashboard. Choose Revoke device on the additional PC to withdraw access. Each PC accepts one extra viewing dashboard at a time.
+Only the selected computer is polled. Additional links share readings and Top apps. Scans and widget setup stay on the main dashboard. The phone stores each link in this dashboard. Choose Revoke device on the additional computer to withdraw access. Each computer accepts one extra viewing dashboard at a time.
