@@ -30,22 +30,24 @@ var recoveryWorker []byte
 
 // The phone has a separate listener. Only the desktop can authorize pairing.
 type phoneHub struct {
-	mu               sync.Mutex
-	file             string
-	enabled          bool
-	hash             string
-	pin              string
-	expires          time.Time
-	tries            int
-	address, notice  string
-	connected        time.Time
-	cancel           context.CancelFunc
-	workers          sync.WaitGroup
-	launch           func(context.Context)
-	artwork          http.HandlerFunc
-	disk             func(http.ResponseWriter, *http.Request, string, string)
-	sample, apps     func() M
-	icon, touch, app []byte
+	widgetHash, ticket string
+	ticketUntil        time.Time
+	mu                 sync.Mutex
+	file               string
+	enabled            bool
+	hash               string
+	pin                string
+	expires            time.Time
+	tries              int
+	address, notice    string
+	connected          time.Time
+	cancel             context.CancelFunc
+	workers            sync.WaitGroup
+	launch             func(context.Context)
+	artwork            http.HandlerFunc
+	disk               func(http.ResponseWriter, *http.Request, string, string)
+	sample, apps       func() M
+	icon, touch, app   []byte
 }
 
 func mobileData(h M, chosen string) M {
@@ -93,6 +95,13 @@ func mobileData(h M, chosen string) M {
 }
 
 func (p *phoneHub) save(hash string) error {
+	widget := p.widgetHash
+	if hash != p.hash {
+		widget = ""
+	}
+	return p.savePair(hash, widget)
+}
+func (p *phoneHub) savePair(hash, widget string) error {
 	if p.file == "" {
 		return fmt.Errorf("no settings folder")
 	}
@@ -104,6 +113,9 @@ func (p *phoneHub) save(hash string) error {
 		return e
 	}
 	defer os.Remove(f.Name())
+	if widget != "" {
+		hash += "\n" + widget
+	}
 	_, e = f.WriteString("on\n" + hash)
 	closeErr := f.Close()
 	if e != nil {
@@ -117,7 +129,7 @@ func (p *phoneHub) save(hash string) error {
 func (p *phoneHub) restore() {
 	data, e := os.ReadFile(p.file)
 	if e == nil && strings.HasPrefix(string(data), "on\n") {
-		p.hash = string(data[3:])
+		p.hash, p.widgetHash, _ = strings.Cut(string(data[3:]), "\n")
 		p.enabled = true
 		p.start()
 	}
@@ -171,6 +183,7 @@ func (p *phoneHub) desktop(w http.ResponseWriter, r *http.Request) {
 		}
 		p.enabled = false
 		p.hash = ""
+		p.widgetHash, p.ticket = "", ""
 		p.address = ""
 		p.pin = ""
 		p.notice = ""
@@ -239,6 +252,10 @@ func (p *phoneHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	p.mu.Unlock()
 	if !active {
 		http.Error(w, "Offline", 503)
+		return
+	}
+	if strings.HasPrefix(r.URL.Path, "/widget/") {
+		p.widgetRequest(w, r, origin)
 		return
 	}
 	if strings.HasPrefix(r.URL.Path, "/disk/") && p.disk != nil {
@@ -387,6 +404,7 @@ func (p *phoneHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p.hash = hash
+	p.widgetHash, p.ticket = "", ""
 	p.pin = ""
 	p.connected = time.Time{}
 	http.SetCookie(w, &http.Cookie{Name: phoneCookie, Value: secret, Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode, MaxAge: 90 * 86400})

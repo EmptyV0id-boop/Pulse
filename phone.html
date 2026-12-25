@@ -178,6 +178,11 @@ img.appGlyph{background:none;object-fit:contain}
 #gameName:has(#backgroundBadge:not([hidden])):after{display:none}
 #gameName:has(#backgroundBadge:not([hidden])){flex-shrink:0}
 #gameLabel{display:inline-block;vertical-align:bottom;max-width:calc(100% - 2em);overflow:hidden;text-overflow:ellipsis}
+#widgetSetup{border-top:1px solid #ffffff18;margin-top:15px;padding-top:14px}
+#widgetSetup summary{color:#c5aeff;font-weight:600;cursor:pointer}
+#widgetSetup a{color:#c5aeff}
+#widgetSetup button{margin:3px 4px 5px 0}
+#widgetText{width:100%;font-size:16px;background:#10111a;color:white}
 </style>
 <header><span class="brand"><img src="/icon.png" alt="">Pulse</span><span id="state" role="status">Connecting</span><button id="awake" hidden aria-pressed="false">Keep awake</button></header>
 <form id="pair" hidden>
@@ -218,6 +223,15 @@ img.appGlyph{background:none;object-fit:contain}
    <canvas id="trend"></canvas>
    <div class="split"><small id="average"></small><small id="peak"></small></div>
    <div id="metrics"></div><p id="hint"></p><div id="threads"></div>
+   <details id="widgetSetup" hidden>
+    <summary>iPhone widgets</summary>
+    <p>Install <a href="https://apps.apple.com/us/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable</a>. Generate and copy a private script. Paste into a new script named Pulse and run it within five minutes.</p>
+    <p>Add a Scriptable widget to your Home or Lock Screen and select Pulse. iOS controls refresh timing. Lock Screen readings may be visible to others.</p>
+    <button id="generateWidget">Generate script</button><button id="copyWidget" hidden>Copy script</button>
+    <button id="revokeWidget">Revoke widget</button>
+    <textarea id="widgetText" readonly hidden></textarea>
+    <p id="widgetStatus" role="status"></p>
+   </details>
   </div>
  </div>
 </dialog>
@@ -486,6 +500,42 @@ function switchTab(next){
  showDetails()
 }
 for(const b of document.querySelectorAll('#sheet [data-tab]'))b.onclick=()=>switchTab(b.dataset.tab)
+function clearWidget(){
+ $('widgetSetup').open=false
+ $('widgetText').value=''
+ $('widgetText').hidden=$('copyWidget').hidden=true
+ put('widgetStatus','')
+}
+async function widgetAction(action){
+ if(action==='revoke'&&!confirm('Disconnect Pulse widgets? The phone dashboard stays paired.'))return
+ $('generateWidget').disabled=$('revokeWidget').disabled=true
+ $('copyWidget').hidden=$('widgetText').hidden=true
+ $('widgetText').value=''
+ try{
+  const res=await fetch('/widget/'+action,{method:'POST',headers:{'X-Pulse':'1'},signal:AbortSignal.timeout(8000)})
+  if(!res.ok)throw Error()
+  if(action==='setup'){
+   const d=await res.json()
+   if(!sheet.open||current!=='game')return
+   $('widgetText').value=d.script
+   $('copyWidget').hidden=false
+   put('widgetStatus','Keep this script private. Running it replaces the previous widget connection.')
+  }else put('widgetStatus','Widget access revoked.')
+ }catch{put('widgetStatus','Could not reach Pulse. Check your connection and retry.')}
+ finally{$('generateWidget').disabled=$('revokeWidget').disabled=false}
+}
+$('generateWidget').onclick=()=>widgetAction('setup')
+$('revokeWidget').onclick=()=>widgetAction('revoke')
+$('copyWidget').onclick=async()=>{
+ try{
+  await navigator.clipboard.writeText($('widgetText').value)
+  put('widgetStatus','Copied. Paste in Scriptable and run it now.')
+ }catch{
+  $('widgetText').hidden=false
+  $('widgetText').select()
+  put('widgetStatus','Select all and copy the script above.')
+ }
+}
 let opening=false
 const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)')
 for(const [id,[title,,defs]] of Object.entries(panels)){
@@ -509,6 +559,8 @@ for(const [id,[title,,defs]] of Object.entries(panels)){
    if($('board').hidden||document.hidden)return
   }
   current=id;selected=0
+  clearWidget()
+  $('widgetSetup').hidden=id!=='game'
   put('sheetTitle',id==='memCard'?'Memory · Top apps':title)
   $('tabs').hidden=id!=='memCard'
   $('diskTabs').hidden=id!=='diskCard'
@@ -522,7 +574,7 @@ for(const [id,[title,,defs]] of Object.entries(panels)){
 }
 $('done').onclick=()=>sheet.close()
 sheet.onclick=e=>{if(e.target===sheet)sheet.close()}
-sheet.onclose=()=>{if(!sheet.open){stopApps();stopDisk();report=null;$('folderList').replaceChildren()}}
+sheet.onclose=()=>{if(!sheet.open){clearWidget();stopApps();stopDisk();report=null;$('folderList').replaceChildren()}}
 window.addEventListener('resize',showDetails)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopApps();else if(wantsApps()){showApps();loadApps()}})
 function render(p){
