@@ -184,3 +184,31 @@ func sample() map[string]any {
 	netLog.observe(network(), dt, out)
 	return out
 }
+
+// Use model properties only. Do not send disk identifiers or volume names.
+func macDiskModels() []M {
+	var iter uint32
+	m := match("IOBlockStorageDevice")
+	if m == 0 || services(0, m, &iter) != 0 {
+		return nil
+	}
+	defer release(iter)
+	var drives []M
+	for dev := next(iter); dev != 0; dev = next(iter) {
+		dict := property(dev, str("Device Characteristics"), 0, 0)
+		release(dev)
+		if dict == 0 {
+			continue
+		}
+		if send(dict, "isKindOfClass:", class("NSDictionary")) != 0 {
+			model := send(dict, "objectForKey:", str("Product Name"))
+			if model != 0 && send(model, "isKindOfClass:", class("NSString")) != 0 {
+				if name := strings.TrimSpace(text(model)); name != "" {
+					drives = append(drives, M{"Model": name})
+				}
+			}
+		}
+		send(dict, "release")
+	}
+	return drives
+}

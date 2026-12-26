@@ -243,6 +243,11 @@ header .brand{min-width:0;gap:8px}
  .val{font-size:24px}
  .minor .val{font-size:20px}
 }
+#hardware{border-left:3px solid var(--tone);padding:1px 0 1px 11px;margin:0 0 15px;overflow-wrap:anywhere}
+#hardware div+div{margin-top:10px}
+#hardware strong,#hardware small{display:block;line-height:1.35}
+#hardware strong{font-size:15px;font-weight:600}
+#hardware small{font-size:13px;margin-top:3px}
 </style>
 <header>
  <div class="brand"><img src="/icon.png" alt="" onerror="this.hidden=true"><span id="wordmark">Pulse</span><span id="pcName">My PC</span></div>
@@ -279,6 +284,7 @@ header .brand{min-width:0;gap:8px}
 <dialog id="sheet" aria-labelledby="sheetTitle">
  <div id="sheetHead"><strong id="sheetTitle"></strong><button id="done" autofocus>Done</button></div>
  <div id="sheetBody">
+  <section id="hardware" aria-label="Hardware" hidden></section>
   <div class="tabs" id="tabs"><button data-tab="ram">RAM</button><button data-tab="vram">VRAM</button><button data-tab="usage">Details</button></div>
   <div class="tabs" id="diskTabs" hidden><button data-tab="usage">Activity</button><button data-tab="storage">Storage map</button></div>
   <div id="storage" hidden>
@@ -606,10 +612,63 @@ function showApps(){
  (usage.source==='Direct'?'Direct GPU readings. ':'Windows estimate. ')+'Shared allocations can overlap.'+(usage.filtered?' Inconsistent readings hidden.':''):
  macMode()?'Main app processes only. Helper memory is excluded.':'Private RAM only. Shared memory and system caches are excluded.')
 }
+// Rebuild only when the selected machine, tab or hardware changes.
+let hardwareKey=''
+function showHardware(p){
+ const root=$('hardware'),s=p.specs||{},rows=[]
+ const clean=v=>typeof v==='string'?v.trim().replace(/\s+/g,' ').replace(/^(unknown|default string|not specified|to be filled by o\.e\.m\.|0x0+)$/i,''):''
+ const join=(...a)=>a.filter(Boolean).join(' · ')
+ const gib=b=>b>0?Number((b/2**30).toFixed(1))+' GiB':''
+ const add=(name,info)=>{if(name||info)rows.push([name,info])}
+ if(current==='cpuCard'){
+  const n=s.Threads||p.loads?.length
+  add(clean(p.model)!=='Processor'&&clean(p.model)||clean(s.CPU),join(s.Cores>0&&s.Cores+' cores',!p.mac&&n>0&&n+' threads'))
+ }else if(current==='gpuCard'||current==='memCard'&&tab==='vram'){
+  const name=clean(p.gpu)
+  const vram=p.total>0?gib(p.total*2**20)+' VRAM':''
+  if(name)add(name,p.mac?'Integrated GPU · Unified memory':vram)
+  else if(s.GPUs?.length)for(const gpu of s.GPUs)add(clean(gpu),s.GPUs.length===1?vram:'')
+  else if(vram)add('Graphics memory',vram)
+ }else if(current==='memCard'){
+  const groups=new Map()
+  for(const m of s.Modules||[]){
+   const part=clean(m.Part),maker=clean(m.Maker)
+   const name=[maker,part].filter(Boolean).join(' ')||'Memory module'
+   const type=({20:'DDR',21:'DDR2',24:'DDR3',26:'DDR4',30:'LPDDR4',34:'DDR5',35:'LPDDR5'})[m.Type]
+   const info=join(gib(m.Bytes),type,m.Rate>0&&m.Rate<65535&&m.Rate+' MT/s')
+   const key=JSON.stringify([name,info])
+   groups.set(key,(groups.get(key)||0)+1)
+  }
+  for(const [key,count] of groups){
+   const [name,info]=JSON.parse(key)
+   add(name,(count>1?count+' × ':'')+info)
+  }
+  if(!groups.size&&p.memory>0)add(p.mac?'Unified memory':'Usable system memory',gib(p.memory))
+ }else if(current==='diskCard'){
+  for(const d of s.Drives||[]){
+   const bus=({3:'ATA',7:'USB',10:'SAS',11:'SATA',17:'NVMe'})[d.Bus]
+   const medium=({3:'HDD',4:'SSD',5:'SCM'})[d.Media]
+   const capacity=d.Bytes>=1e12?Number((d.Bytes/1e12).toFixed(2))+' TB':d.Bytes>0?Math.round(d.Bytes/1e9)+' GB':''
+   add(clean(d.Model)||'Physical drive',join([bus,medium].filter(Boolean).join(' '),capacity))
+  }
+ }
+ const key=JSON.stringify(rows)
+ if(key===hardwareKey)return
+ hardwareKey=key
+ root.hidden=!rows.length
+ root.replaceChildren(...rows.map(([name,info])=>{
+  const row=document.createElement('div'),label=document.createElement('strong')
+  label.textContent=name;row.append(label)
+  if(info){const sub=document.createElement('small');sub.textContent=info;row.append(sub)}
+  return row
+ }))
+}
 function showDetails(){
- if(!sheet.open||tab==='storage')return
+ if(!sheet.open)return
  const p=points.at(-1)
  if(!p)return
+ showHardware(p)
+ if(tab==='storage')return
  if(!$('topApps').hidden){
   const gpu=tab==='vram'
   put('capacity',fmt(gpu?p.video:p.used,'',1)+' / '+fmt(gpu?div(p.total,1024):div(p.memory,2**30),' GiB',1))

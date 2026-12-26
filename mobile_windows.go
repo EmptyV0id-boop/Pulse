@@ -24,6 +24,7 @@ func makePhone() *phoneHub {
 	if e == nil {
 		p.file = filepath.Join(root, "Pulse", "mobile-v1")
 	}
+	var inventory specCache
 	p.sample = func() M {
 		h, _ := latest.Load().(M)
 		if stamp, ok := h["sampledAt"].(int64); !ok || time.Since(time.UnixMilli(stamp)) > 6*time.Second {
@@ -32,7 +33,9 @@ func makePhone() *phoneHub {
 		lock.Lock()
 		key := pinned
 		lock.Unlock()
-		return mobileData(h, key)
+		data := mobileData(h, key)
+		data["specs"] = inventory.read(readInventory)
+		return data
 	}
 	p.apps = func() M {
 		if !memoryLock.TryLock() {

@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -96,12 +97,23 @@ func phoneAction(op string) {
 }
 
 var lastSample M
+var chipName string
+var drives []M
+var refreshDrives time.Time
 
 func takeSample() M {
 	now := time.Now()
 	data := sample()
 	lastSample = data
-	snapshot.Store(&reading{now, macStats(data)})
+	stats := macStats(data)
+	if now.After(refreshDrives) {
+		chipName, _ = syscall.Sysctl("machdep.cpu.brand_string")
+		drives = macDiskModels()
+		refreshDrives = now.Add(15 * time.Minute)
+	}
+	stats["model"], stats["gpu"] = chipName, chipName
+	stats["specs"] = M{"Cores": data["cores"], "Drives": drives}
+	snapshot.Store(&reading{now, stats})
 	lastTick = now
 	return data
 }

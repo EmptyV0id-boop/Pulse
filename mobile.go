@@ -55,7 +55,7 @@ type phoneHub struct {
 
 func mobileData(h M, chosen string) M {
 	m := M{}
-	for _, k := range strings.Fields("load gt watts clock cpu ct cw freq ram memory vram total down up read write busy fan memClock encoder decoder powerLimit cache commit commitLimit pagesIn reads writes queue readDelay writeDelay received sent") {
+	for _, k := range strings.Fields("model gpu load gt watts clock cpu ct cw freq ram memory vram total down up read write busy fan memClock encoder decoder powerLimit cache commit commitLimit pagesIn reads writes queue readDelay writeDelay received sent") {
 		if v, ok := h[k]; ok {
 			m[k] = v
 		}
