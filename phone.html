@@ -451,7 +451,10 @@ function fitView(){
  if(document.activeElement?.matches('input,textarea,[contenteditable]')&&$('pair').hidden)return
  if(window.scrollY||window.scrollX)window.scrollTo(0,0)
  document.documentElement.style.setProperty('--viewHeight',Math.round(Math.min(v?.height||innerHeight,innerHeight))+'px')
- if(!$('board').hidden){drawCharts();showDetails()}
+ if(!$('board').hidden){
+  document.querySelectorAll('.partName').forEach(fitTitle)
+  drawCharts();showDetails()
+ }
 }
 function settleView(){
  cancelAnimationFrame(resizeFrame);clearTimeout(settle)
@@ -627,15 +630,18 @@ function showApps(){
 const clean=v=>typeof v==='string'?v.trim().replace(/\s+/g,' ').replace(/^(unknown|default string|not specified|to be filled by o\.e\.m\.|0x0+)$/i,''):''
 const memoryTypes={20:'DDR',21:'DDR2',24:'DDR3',26:'DDR4',30:'LPDDR4',34:'DDR5',35:'LPDDR5'}
 function fitTitle(el){
- if(!el.clientWidth)return
+ if(!el?.clientWidth)return
  for(const option of el.optionsList){
-  el.textContent=option
+  if(el.textContent!==option)el.textContent=option
   if(el.scrollWidth<=el.clientWidth)break
  }
 }
+// An abbreviated label can keep the same width when a fold opens.
+// Observe the available heading space and always try the full model first.
 const titleObserver=window.ResizeObserver&&new ResizeObserver(entries=>{
- for(const {target} of entries)fitTitle(target)
+ for(const {target} of entries)fitTitle(target.querySelector('.partName'))
 })
+document.fonts?.ready.then(settleView)
 function nameCard(id,...choices){
  const card=$(id),heading=card.querySelector('h2')
  const names=[...new Set(choices.filter(Boolean))]
@@ -646,7 +652,7 @@ function nameCard(id,...choices){
   el.className='partName'
   heading.lastChild.replaceWith(el)
   heading.classList.add('partHeading')
-  titleObserver?.observe(el)
+  titleObserver?.observe(heading)
  }
  const key=JSON.stringify(options)
  if(el.dataset.options===key)return

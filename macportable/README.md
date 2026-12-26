@@ -1,4 +1,4 @@
-# Pulse for Apple silicon · 1.4.1 beta 1
+# Pulse for Apple silicon · 1.4.2 beta 1
 
 Download **Pulse-Mac-arm64.zip**, extract it and drag **Pulse.app** into Applications. Requires an Apple silicon Mac and macOS 14 or later. No developer tools, separate browser or helper service required.
 
@@ -10,6 +10,10 @@ This build has an ad hoc signature. It has no Developer ID or Apple notarization
 - Storage map reads file sizes in a folder you choose. The animated map shows logical file sizes, which can differ from space used on disk. Links are skipped and inaccessible files may be omitted.
 
 The interface and archive are tested separately. Hardware readings and launch on physical Macs remain unverified. Game FPS, frame times and separate VRAM readings are unavailable. Streamlabs output FPS measures the stream or recording.
+
+## New in 1.4.2
+
+Hardware headings return to their full names when the phone unfolds and space allows. Pulse checks the space in each card again after resizing, reopening or rotating, even when the underlying readings stay the same. Reopen the mobile dashboard with the host online once to load the fix.
 
 ## New in 1.4.1
 
