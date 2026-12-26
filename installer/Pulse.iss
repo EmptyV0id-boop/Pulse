@@ -58,13 +58,14 @@ var
 
 function OwnLink(Path: String): Boolean;
 var
-  Link: Variant;
+  ShellObject, Link: Variant;
 begin
   Path := ExpandConstant(Path);
   Result := not FileExists(Path);
   if not Result then
     try
-      Link := CreateOleObject('WScript.Shell').CreateShortcut(Path);
+      ShellObject := CreateOleObject('WScript.Shell');
+      Link := ShellObject.CreateShortcut(Path);
       Result := (Link.Description = 'Pulse - Gaming performance dashboard') and
                 (Link.Arguments = '');
     except
