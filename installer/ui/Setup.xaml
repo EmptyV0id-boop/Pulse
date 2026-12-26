@@ -22,7 +22,7 @@
   <Style x:Key="Sub" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="LineHeight" Value="22"/></Style>
   <Style x:Key="Panel" TargetType="Border"><Setter Property="CornerRadius" Value="13"/><Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="#2E2D40"/><Setter Property="Background" Value="#171721"/><Setter Property="Padding" Value="18,5"/></Style>
  </Window.Resources>
- <Border BorderBrush="#363545" BorderThickness="1">
+ <Border Background="#0D0D15" BorderBrush="#363545" BorderThickness="1">
   <Grid>
    <Grid.RowDefinitions><RowDefinition Height="59"/><RowDefinition/><RowDefinition Height="82"/></Grid.RowDefinitions>
    <Grid Name="Head" Background="Transparent">
@@ -40,14 +40,14 @@
      <Border Name="Check" Width="78" Height="78" Background="#122D2E" CornerRadius="39" BorderBrush="#61EACB" BorderThickness="2"><Path Stroke="#66F1CF" StrokeLineJoin="Round" StrokeThickness="5" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M0 14 L12 26 L36 0"/></Border>
     </Grid>
     <Grid Name="ContentPanel">
-     <StackPanel Name="Intro" VerticalAlignment="Top" Margin="30,205,30,0">
-      <TextBlock Name="Headline" FontWeight="Bold" FontSize="36" HorizontalAlignment="Center" Text="Welcome to Pulse"/>
+     <StackPanel Name="Intro" VerticalAlignment="Top" Margin="30,203,30,0">
+      <TextBlock Name="Headline" FontWeight="Bold" FontSize="34" HorizontalAlignment="Center" Text="Welcome to Pulse"/>
       <TextBlock Name="Subtitle" Style="{StaticResource Sub}" FontSize="16" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,10,0,0" Width="510"/>
-      <CheckBox Name="Launch" Width="165" Content="Launch Pulse" IsChecked="True" Margin="0,12,0,0"/>
+      <CheckBox Name="Launch" Width="165" Content="Launch Pulse" IsChecked="True" Margin="0,5,0,0"/>
       <StackPanel Name="ProgressPanel" Margin="96,20,96,0"><ProgressBar Name="Progress" Height="6" Maximum="100" Background="#282638" Foreground="{StaticResource Accent}" BorderThickness="0"/><TextBlock Name="ProgressText" Margin="0,10,0,0" TextAlignment="Center" Foreground="#CBC0FC"/></StackPanel>
      </StackPanel>
      <StackPanel Name="Options" Margin="54,12,54,0">
-      <TextBlock Style="{StaticResource Heading}" Text="Make Pulse yours"/>
+      <TextBlock Style="{StaticResource Heading}" Text="Set up Pulse"/>
       <TextBlock Style="{StaticResource Sub}" Name="LocationHelp"/>
       <Grid Margin="0,14,0,15"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
        <Border Style="{StaticResource Panel}" Padding="13,9"><TextBlock Name="Folder" TextTrimming="CharacterEllipsis"/></Border><Button Name="Browse" Grid.Column="1" Content="Change folder" Margin="10,0,0,0"/></Grid>
@@ -69,7 +69,7 @@
       </Border>
      </StackPanel>
     </Grid>
-    <TextBlock Name="Notice" VerticalAlignment="Bottom" TextAlignment="Center" Margin="24,0,24,3" Foreground="#FFBE94" TextWrapping="Wrap" FontSize="13"/>
+    <TextBlock Name="Notice" Background="#0D0D15" VerticalAlignment="Bottom" TextAlignment="Center" Margin="24,0,24,3" Foreground="#FFBE94" TextWrapping="Wrap" FontSize="13"/>
    </Grid>
    <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="#282738" Background="#101019" Padding="27,0"><Grid>
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><StackPanel Name="Steps" Orientation="Horizontal" VerticalAlignment="Center"/><TextBlock Name="Caption" FontSize="13" Foreground="#A8A6BE" Margin="14,0,0,0"/></StackPanel>

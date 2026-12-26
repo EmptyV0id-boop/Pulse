@@ -25,7 +25,7 @@ class Setup {
  const string Key="PulseGamingDashboard";
  const string PayloadHash="8abc694c2446a3c0e2c4aedb912bfcbb9d50885f4a361e6dbb62376a3f16913f";
  Window w; int stage; string dir,pm="",warning="";
- bool existing,keepPM,complete;
+ bool existing,keepPM;
  bool motion=SystemParameters.ClientAreaAnimation;
  string exe {get{return Path.Combine(dir,"Pulse.exe");}}
  string tool {get{return Path.Combine(dir,"PresentMon.exe");}}
@@ -66,8 +66,15 @@ class Setup {
   dir=Get(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseGamingDashboard_is1","InstallLocation").TrimEnd('\\');
   existing=Path.IsPathRooted(dir)&&File.Exists(exe);
   if(!existing)dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Pulse");
-  else if(System.Version.Parse(FileVersionInfo.GetVersionInfo(exe).FileVersion)>new System.Version(1,21,0,0))throw new Exception("A newer version is installed. Use Check for updates in Pulse.");
+  else {
+   var v=FileVersionInfo.GetVersionInfo(exe);
+   if(new System.Version(v.FileMajorPart,v.FileMinorPart,v.FileBuildPart,v.FilePrivatePart)>new System.Version(1,21,0,0))throw new Exception("A newer version is installed. Use Check for updates in Pulse.");
+  }
   string old=Get(RunKey,Key);
+  if(old.Length>0 && !old.EndsWith("\\Pulse.exe\" --startup",StringComparison.OrdinalIgnoreCase)){
+   UI<CheckBox>("Startup").Content="Existing startup entry will be preserved";
+   UI<CheckBox>("Startup").IsEnabled=false;
+  }
   UI<CheckBox>("Startup").IsChecked=old.EndsWith("\\Pulse.exe\" --startup",StringComparison.OrdinalIgnoreCase);
   var desk=UI<CheckBox>("Desktop");
   if(File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"Pulse.lnk"))){
@@ -195,7 +202,7 @@ class Setup {
      if(process.ExitCode!=0||!File.Exists(exe))throw new Exception("Setup could not finish. Check folder access and quit any running copy of Pulse.");
     }
    }
-   complete=true;
+
    Report(82,"Saving your preferences…");
    try{
     using(var k=Registry.CurrentUser.CreateSubKey(RunKey)){
@@ -209,7 +216,9 @@ class Setup {
     }
    }catch{warning="Check startup preferences in Pulse settings.";}
    if(pm!=""&&!keepPM){
-    try{File.Copy(pm,tool,false);}catch{warning+=" PresentMon could not be imported. Set up FPS capture later.";}
+    string incoming=Path.Combine(dir,"PresentMon-"+Guid.NewGuid().ToString("N")+".tmp");
+    try{File.Copy(pm,incoming,false);File.Move(incoming,tool);}catch{warning+=" PresentMon could not be imported. Set up FPS capture later.";}
+    finally{try{File.Delete(incoming);}catch{}}
    }
   }finally{try{Directory.Delete(temp,true);}catch{}}
  }
@@ -220,15 +229,19 @@ class Setup {
    Directory.CreateDirectory(destination);
    for(int i=0;i<5;i++){
     if(stage!=i)throw new Exception("Unexpected step "+stage);
+    if(i==1&&!existing){
+     UI<CheckBox>("Desktop").IsChecked=true;
+     UI<CheckBox>("Startup").IsChecked=true;
+    }
     await Task.Delay(430);
     Capture(destination,i);
     if(i<2)await Forward();
     else if(i==2){
      var work=Forward();
-     await Task.Delay(300);
+     await Task.Delay(270);
      if(stage==3)Capture(destination,3);
      await work;
-     if(!complete||stage!=4||warning!="")throw new Exception("Install failed "+UI<TextBlock>("Notice").Text);
+     if(stage!=4||warning!="")throw new Exception("Install failed "+UI<TextBlock>("Notice").Text);
      i=3;
     }
    }

@@ -20,6 +20,10 @@ foreach($pass in 'Install','Repair'){
   .\CheckSetup.exe
   if ($LASTEXITCODE) {throw "$pass failed"}
   if ((Get-FileHash "$dir\Pulse.exe").Hash -ne '0d54473ed7ec28966e4df073647a36966f8c2cbb34fe23bcd51eaef4dafd2279'){throw 'Wrong payload'}
+  $runKey='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+  if ((Get-ItemProperty $runKey).PulseGamingDashboard -ne ('"'+$dir+'\Pulse.exe" --startup')) {throw 'Startup preference failed'}
+  if ((Get-ItemProperty HKCU:\Software\PulseGamingDashboard).RunInBackground -ne 1) {throw 'Tray preference failed'}
+  if (!(Test-Path (Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Pulse.lnk'))) {throw 'Desktop shortcut missing'}
   if (!(Test-Path "$env:CAPTURE_DIR\3.png")) {throw 'Missing review'}
 }
 $u=Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT','/NORESTART' -PassThru -Wait
