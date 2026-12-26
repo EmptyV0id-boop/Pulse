@@ -111,6 +111,7 @@ func takeSample() M {
 		drives = macDiskModels()
 		refreshDrives = now.Add(15 * time.Minute)
 	}
+	data["chip"], data["drives"] = chipName, drives
 	stats["model"], stats["gpu"] = chipName, chipName
 	stats["specs"] = M{"Cores": data["cores"], "Drives": drives}
 	snapshot.Store(&reading{now, stats})

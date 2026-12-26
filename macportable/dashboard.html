@@ -108,6 +108,8 @@ section>.row:first-child{flex-wrap:wrap;gap:8px}
 header{flex-wrap:wrap}
 @media(max-width:855px){header #chip{display:none}}
 @media(prefers-reduced-motion:no-preference){button{transition:transform .14s,background .15s}button:active{transform:scale(.96)}}
+.row h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .detailsBtn,#storage,#topApps{flex-shrink:0}
 </style>
 <main>
 <header><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#b878ff"/><stop offset="1" stop-color="#3918cb"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="23" fill="url(#g)"/><path d="M14 53H30L41 23L56 78L68 39L75 53H86" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg><h1>Pulse</h1><small id="chip">Apple silicon</small><span class="push" id="live">Connecting…</span><button id="devicesBtn">Devices</button><button id="runsBtn">Runs</button><button id="version" title="Mac updates">Updates</button><button id="pause">Pause</button></header>
@@ -185,7 +187,7 @@ header{flex-wrap:wrap}
 <p id=activityHint></p>
 </dialog>
 <dialog id="updates"><div class="row"><h2>Pulse for Mac</h2><button class="push" id="dismissUpdate">Done</button></div>
-<p>Apple silicon · 1.3.0 beta 1</p>
+<p>Apple silicon · 1.4.1 beta 1</p>
 <p id="notice" role="status">Check GitHub for a new Mac beta. You choose when to install.</p>
 <div class="row"><button id="checkUpdate">Check for updates</button><button id="installUpdate" hidden>Install and restart</button></div></dialog>
 <dialog id="sheet"><div class="row"><h2>Storage map</h2><button class="push" id="choose">Choose folder…</button><button id="stop" hidden>Stop</button><button id="done">Done</button></div><p id="where" style="margin:12px 0">Choose a folder to see how its space is divided.</p><p id="state"></p><div id="results" hidden><div id="map"></div><div id="legend"></div><div class="row" style="margin-top:20px"><h2 id="largest">Largest folders</h2><button class="push" id="all">All categories</button></div><div id="places"></div></div><p style="margin-top:13px">Read-only scan of logical sizes. Folder totals exclude subfolders. Links and inaccessible paths are skipped.</p></dialog>
@@ -364,7 +366,7 @@ function inspectSensor(rows,i){
  b.lastChild.textContent=!ok(delta)?'':(delta>0?'+':'')+measure(delta,d).replace('%',' pp')
  }
  if(cursorTime)put('seriesState','Held · '+rows.filter(r=>ok(r[def[0]])).length+' readings')
- const meta={gpu:'Apple silicon GPU',cpu:$('chip').textContent,mem:'Unified memory',sl:streamLabel(p),net:'Network interfaces',disk:'All disks',power:p?.charge||'Battery unavailable',fans:'Thermal state · '+(p?.thermal||'—')+(p?.lowPower?' · Low Power Mode':'')}
+ const meta={gpu:$('gpu').closest('section').querySelector('h2').textContent,cpu:$('chip').textContent,mem:'Unified memory',sl:streamLabel(p),net:'Network interfaces',disk:'All disks',power:p?.charge||'Battery unavailable',fans:'Thermal state · '+(p?.thermal||'—')+(p?.lowPower?' · Low Power Mode':'')}
  put('activityMeta',meta[sectionKey])
  put('baselineHint',baseline?'Change from '+sessionTime(baseline.stamp)+' · percentage changes shown in points':'')
  put('compare',baseline?'Clear baseline':'Set baseline')
@@ -644,7 +646,12 @@ $('exportRun').onclick=()=>{
 
 function update(s){
  if(paused)return
- sensors(s.extra||{});put('live','●  Live');put('chip','Apple silicon  ·  '+s.cores+' CPU cores');put('focus',s.focus||'—');put('thermal',['Nominal','Fair','Serious','Critical'][s.thermal]||'—')
+ sensors(s.extra||{});put('live','●  Live');put('chip',(s.chip||'Apple silicon')+'  ·  '+s.cores+' CPU cores');put('focus',s.focus||'—');put('thermal',['Nominal','Fair','Serious','Critical'][s.thermal]||'—')
+ const disks=s.drives||[]
+ for(const [id,label] of Object.entries({gpu:s.chip||'GPU',cpu:s.chip||'CPU',topApps:(s.total?Math.round(s.total/2**30)+' GB ':'')+'Unified memory',storage:disks.length>1?disks.length+' drives':disks[0]?.Model||'Disk activity'})){
+  const h=$(id).closest('section').querySelector('h2')
+  if(h.textContent!==label)h.textContent=h.title=label
+ }
  recordSample(s)
  for(const id of Object.keys(series)){
  const v=s[id],a=series[id];put(id,v==null?'—':Math.round(v)+'%')

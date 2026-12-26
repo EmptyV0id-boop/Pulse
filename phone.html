@@ -248,6 +248,18 @@ header .brand{min-width:0;gap:8px}
 #hardware strong,#hardware small{display:block;line-height:1.35}
 #hardware strong{font-size:15px;font-weight:600}
 #hardware small{font-size:13px;margin-top:3px}
+h2.partHeading{display:flex;align-items:center;min-width:0;max-width:100%}
+.partHeading svg,.partHeading:after,.partHeading:before{flex:none}
+.partName{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:600px) and (min-height:500px){
+ article.named h2{grid-column:1/-1;grid-row:1}
+ article.named .val,article.named canvas,article.named #gpuChart,article.named #cpuChart,article.named #memory{grid-row:2}
+}
+@media(max-width:599px),(max-height:499px){
+ .named .partHeading{font-size:clamp(12px,3.4vw,15px);flex-shrink:0}
+ .named .partHeading:before{display:none}
+ .named .partHeading svg{display:block;color:var(--c);width:1.1em;height:1.1em;margin-right:.35em}
+}
 </style>
 <header>
  <div class="brand"><img src="/icon.png" alt="" onerror="this.hidden=true"><span id="wordmark">Pulse</span><span id="pcName">My PC</span></div>
@@ -612,11 +624,62 @@ function showApps(){
  (usage.source==='Direct'?'Direct GPU readings. ':'Windows estimate. ')+'Shared allocations can overlap.'+(usage.filtered?' Inconsistent readings hidden.':''):
  macMode()?'Main app processes only. Helper memory is excluded.':'Private RAM only. Shared memory and system caches are excluded.')
 }
+const clean=v=>typeof v==='string'?v.trim().replace(/\s+/g,' ').replace(/^(unknown|default string|not specified|to be filled by o\.e\.m\.|0x0+)$/i,''):''
+const memoryTypes={20:'DDR',21:'DDR2',24:'DDR3',26:'DDR4',30:'LPDDR4',34:'DDR5',35:'LPDDR5'}
+function fitTitle(el){
+ if(!el.clientWidth)return
+ for(const option of el.optionsList){
+  el.textContent=option
+  if(el.scrollWidth<=el.clientWidth)break
+ }
+}
+const titleObserver=window.ResizeObserver&&new ResizeObserver(entries=>{
+ for(const {target} of entries)fitTitle(target)
+})
+function nameCard(id,...choices){
+ const card=$(id),heading=card.querySelector('h2')
+ const names=[...new Set(choices.filter(Boolean))]
+ const label=panels[id][0],options=names.length?names:[label]
+ let el=heading.querySelector('.partName')
+ if(!el){
+  el=document.createElement('span')
+  el.className='partName'
+  heading.lastChild.replaceWith(el)
+  heading.classList.add('partHeading')
+  titleObserver?.observe(el)
+ }
+ const key=JSON.stringify(options)
+ if(el.dataset.options===key)return
+ el.dataset.options=key
+ el.optionsList=options
+ el.textContent=el.title=options[0]
+ card.classList.toggle('named',!!names.length)
+ card.querySelector('.expand').setAttribute('aria-label',label+' details'+(names.length?' · '+names[0]:''))
+ fitTitle(el)
+}
+function hardwareTitles(p){
+ const s=p.specs||{},ram=s.Modules||[],drives=s.Drives||[]
+ const cpu=(clean(p.model)!=='Processor'&&clean(p.model)||clean(s.CPU)).replace(/\s+\d+-Core Processor$/i,'').replace(/\s+with Radeon.*$/i,'').replace(/\(R\)|\(TM\)/gi,'').replace(/\s+@\s+.*$/,'')
+ const gpu=clean(p.gpu)||(s.GPUs?.length===1?clean(s.GPUs[0]):'')
+ const shortCPU=cpu.replace(/^(?:AMD |Intel |Apple |\d+th Gen Intel )/i,'')
+ nameCard('cpuCard',cpu,shortCPU,shortCPU.replace(/^(?:Ryzen [3579]|Core) /i,''))
+ nameCard('gpuCard',gpu,gpu.replace(/^(NVIDIA|AMD|Apple) /i,''),gpu.replace(/^(NVIDIA GeForce|AMD Radeon) /i,''))
+ const capacity=ram.length&&ram.every(m=>m.Bytes>0)?ram.reduce((n,m)=>n+m.Bytes,0):p.mac?p.memory:0
+ const size=capacity?Math.round(capacity/2**30)+' GB':''
+ const same=key=>ram.length&&ram.every(m=>m[key]===ram[0][key])?ram[0][key]:null
+ const maker=clean(same('Maker')),type=memoryTypes[same('Type')]
+ const kit=[size,type].filter(Boolean).join(' ')
+ if(p.mac)nameCard('memCard',[size,'Unified memory'].filter(Boolean).join(' '),size&&size+' Unified')
+ else nameCard('memCard',[maker||clean(same('Part')),kit].filter(Boolean).join(' '),kit,maker)
+ const drive=clean(drives[0]?.Model)
+ if(drives.length>1)nameCard('diskCard',drives.length+' drives')
+ else nameCard('diskCard',drive,drive.replace(/^(?:Samsung SSD|WD_BLACK|APPLE SSD) /i,''))
+}
+
 // Rebuild only when the selected machine, tab or hardware changes.
 let hardwareKey=''
 function showHardware(p){
  const root=$('hardware'),s=p.specs||{},rows=[]
- const clean=v=>typeof v==='string'?v.trim().replace(/\s+/g,' ').replace(/^(unknown|default string|not specified|to be filled by o\.e\.m\.|0x0+)$/i,''):''
  const join=(...a)=>a.filter(Boolean).join(' · ')
  const gib=b=>b>0?Number((b/2**30).toFixed(1))+' GiB':''
  const add=(name,info)=>{if(name||info)rows.push([name,info])}
@@ -634,7 +697,7 @@ function showHardware(p){
   for(const m of s.Modules||[]){
    const part=clean(m.Part),maker=clean(m.Maker)
    const name=[maker,part].filter(Boolean).join(' ')||'Memory module'
-   const type=({20:'DDR',21:'DDR2',24:'DDR3',26:'DDR4',30:'LPDDR4',34:'DDR5',35:'LPDDR5'})[m.Type]
+   const type=memoryTypes[m.Type]
    const info=join(gib(m.Bytes),type,m.Rate>0&&m.Rate<65535&&m.Rate+' MT/s')
    const key=JSON.stringify([name,info])
    groups.set(key,(groups.get(key)||0)+1)
@@ -886,6 +949,7 @@ window.addEventListener('resize',showDetails)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopApps();else if(wantsApps()){showApps();loadApps()}})
 function render(p){
  derive(p)
+ hardwareTitles(p)
  if(Date.now()-lastTime>3500)points=[]
  if(lastGame!==p.title)points.forEach(a=>{for(const [key] of panels.game[2])delete a[key]})
  lastGame=p.title;lastTime=Date.now();points.push(p);points=points.slice(-60)
