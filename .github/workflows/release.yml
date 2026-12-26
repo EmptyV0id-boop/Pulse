@@ -37,6 +37,10 @@ jobs:
         run: |
           if ((Get-Item Pulse.exe).Length -gt 64MB) { throw 'Updater size exceeded' }
           Compress-Archive -Path Pulse.exe,SHA256.txt,START-HERE.txt,NOTICES.md -DestinationPath Pulse-Windows-x64.zip
+      - name: Build installer and test installation, upgrade and removal
+        shell: pwsh
+        timeout-minutes: 8
+        run: ./installer/build.ps1
       - name: Publish stable assets
         shell: bash
         env:
@@ -45,4 +49,4 @@ jobs:
           set -eu
           version=$(tr -d '\r\n' < VERSION)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          gh release create "v$version" Pulse.exe SHA256.txt Pulse-Windows-x64.zip --target "$GITHUB_SHA" --title "Pulse $version" --notes-file RELEASE.md
+          gh release create "v$version" Pulse-Setup-x64.exe Pulse-Setup-x64.sha256 Pulse.exe SHA256.txt Pulse-Windows-x64.zip --target "$GITHUB_SHA" --title "Pulse $version" --notes-file RELEASE.md

@@ -1,8 +1,8 @@
 # Pulse
 
-A portable Windows x64 gaming dashboard with live frame graphs, hardware readings and Streamlabs Desktop statistics.
+A Windows x64 gaming dashboard with live frame graphs, hardware readings and Streamlabs Desktop statistics.
 
-[Download the latest Windows ZIP](https://github.com/EmptyV0id-boop/Pulse/releases/latest/download/Pulse-Windows-x64.zip) · [All releases](https://github.com/EmptyV0id-boop/Pulse/releases) · [Setup guide](START-HERE.txt)
+**[Download Pulse Setup for Windows x64](https://github.com/EmptyV0id-boop/Pulse/releases/latest/download/Pulse-Setup-x64.exe)** · [Portable ZIP](https://github.com/EmptyV0id-boop/Pulse/releases/latest/download/Pulse-Windows-x64.zip) · [All releases](https://github.com/EmptyV0id-boop/Pulse/releases) · [Setup guide](START-HERE.txt)
 
 ## Mac beta
 
@@ -18,11 +18,13 @@ To build locally on macOS 14+ with Apple developer tools, run `bash "Build Pulse
 
 ## Getting started on Windows
 
-Extract the ZIP to a writable folder and open Pulse.exe. Pulse launches a local dashboard in Edge or your default browser. The app is unsigned. Review the source or build locally if you prefer. Keep Windows security features enabled.
+Choose **Pulse-Setup-x64.exe** for a normal installation. Quit any existing copy first. Setup installs under `%LOCALAPPDATA%\Programs\Pulse`, adds a Start menu shortcut and offers a desktop shortcut. If you already use FPS capture, choose your trusted PresentMon.exe when prompted. Setup preserves saved settings and moves an existing Pulse sign-in entry to the installed copy. Use Windows Settings → Apps → Installed apps to uninstall. Settings, your own PresentMon file and the separately installed sensor service are retained. To remove the service, use Pulse Settings before uninstalling.
+
+Prefer portable use? Extract the ZIP to a writable folder and open Pulse.exe. Pulse launches a local dashboard in Edge or your default browser. The app is unsigned. Review the source or build locally if you prefer. Keep Windows security features enabled.
 
 On first launch Pulse uses Windows PowerShell and the Windows shell to create a **Pulse** shortcut in your personal Start menu. Search for **Pulse** to launch it. The shortcut points to the portable executable and survives in-place updates. If you delete it, use **Settings → Restore Start menu shortcut** to bring it back. Opening Pulse from a new folder updates its shortcut. Existing unrelated shortcuts are left alone.
 
-Already using an earlier version? Quit through Settings, extract the new version into a fresh folder, and copy your trusted PresentMon.exe into it.
+The built-in updater works in both layouts. To switch from portable to installed, run Setup once. The old portable folder stays where you left it.
 
 - Windows counters provide CPU, RAM, disk and network readings.
 - NVIDIA GPU data comes from nvidia-smi. CPU temperature and package power use an embedded LibreHardwareMonitorLib helper. In session mode it starts with Pulse and exits when the local connection closes. No CSV logging or standalone monitoring window is necessary. See [notices](NOTICES.md). Ryzen sensors may require an installed PawnIO driver and Windows approval. The reader uses normal permissions first. Optional elevation applies only to the CPU helper for this session. Each reading expires independently after six seconds. The normal reader retries up to three times after a disconnect or four consecutive empty samples. See **Settings → Sensor setup** to check status or retry manually. Previous CSV and loopback readings are fallbacks.

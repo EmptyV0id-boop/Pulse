@@ -1,6 +1,11 @@
 PULSE   /   Windows x64
-Quit the old Pulse through Settings. Extract the full ZIP to a
-writable folder. Copy your trusted PresentMon.exe beside Pulse.exe.
+Quit the old Pulse through Settings or the tray. Run Pulse-Setup-x64.exe
+to install for your account in %LOCALAPPDATA%\Programs\Pulse.
+Select your trusted PresentMon.exe during setup for FPS tracking,
+or leave it blank to configure later. Your old portable folder remains.
+To uninstall, use Windows Settings > Apps > Installed apps. User settings
+and PresentMon are kept. To remove the optional CPU sensor service,
+uninstall the service in Pulse Settings before uninstalling Pulse.
 Settings > Check for updates checks the public GitHub release.
 Startup checks can be turned off. Installing requires a click.
 Update checks send your Pulse version and network request to GitHub.
@@ -8,8 +13,8 @@ Only the executable changes. A backup remains as Pulse.exe.previous.
 If necessary, quit Pulse and rename the backup to Pulse.exe after
 moving the failed version aside. Settings are in %APPDATA%\Pulse.
 
-1. Extract the entire ZIP into a folder you control on your PC.
-2. Open Pulse.exe. Allow a few seconds for the first samples.
+1. Run Setup or extract the portable ZIP into a writable folder.
+2. Launch Pulse from Start or open the portable Pulse.exe. Allow a few seconds for the first samples.
    Search for Pulse in the Windows Start menu after first launch.
    Keep the app folder in place. To recreate a deleted shortcut,
    open Settings > Restore Start menu shortcut.
@@ -21,7 +26,7 @@ moving the failed version aside. Settings are in %APPDATA%\Pulse.
    without requests. Pausing freezes the display only. Resuming
    starts a new graph. Preferences save locally.
 
-This is an unsigned preview cross-compiled for Windows x64. Windows
+The Windows installer and application are unsigned. Windows
 may display a publisher warning. No administrator access is requested
 by Pulse. Review the included source or build it yourself if desired.
 Do not disable security features to run it. Keep only trusted files

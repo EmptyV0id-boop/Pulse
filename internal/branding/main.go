@@ -92,6 +92,10 @@ func main() {
 	}
 	ico, err := winres.NewIconFromImages(images)
 	check(err)
+	file, err := os.Create("Pulse.ico")
+	check(err)
+	check(ico.SaveICO(file))
+	check(file.Close())
 	check(rs.SetIcon(winres.ID(1), ico))
 	f, err := os.Create("brand_windows_amd64.syso")
 	check(err)
