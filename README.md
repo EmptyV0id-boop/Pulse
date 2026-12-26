@@ -18,7 +18,7 @@ To build locally on macOS 14+ with Apple developer tools, run `bash "Build Pulse
 
 ## Getting started on Windows
 
-Choose **Pulse-Setup-x64.exe** for a normal installation. Quit any existing copy first. Setup installs under `%LOCALAPPDATA%\Programs\Pulse`, adds a Start menu shortcut and offers a desktop shortcut. If you already use FPS capture, choose your trusted PresentMon.exe when prompted. Setup preserves saved settings and moves an existing Pulse sign-in entry to the installed copy. Use Windows Settings → Apps → Installed apps to uninstall. Settings, your own PresentMon file and the separately installed sensor service are retained. To remove the service, use Pulse Settings before uninstalling.
+Choose **Pulse-Setup-x64.exe** for a normal installation. Quit any existing copy first. The dark setup wizard lets you change folders, add a desktop shortcut and choose whether Pulse starts in the tray at sign-in. The default folder is `%LOCALAPPDATA%\Programs\Pulse`. Setup creates a Start menu shortcut. If you already use FPS capture, choose your trusted PresentMon.exe when prompted. Setup preserves saved settings and moves an existing Pulse sign-in entry to the installed copy. Use Windows Settings → Apps → Installed apps to uninstall. Settings, your own PresentMon file and the separately installed sensor service are retained. To remove the service, use Pulse Settings before uninstalling.
 
 Prefer portable use? Extract the ZIP to a writable folder and open Pulse.exe. Pulse launches a local dashboard in Edge or your default browser. The app is unsigned. Review the source or build locally if you prefer. Keep Windows security features enabled.
 

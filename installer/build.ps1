@@ -46,5 +46,7 @@ Invoke-Installer "$dir\unins000.exe" $quiet
 if ((Test-Path $program) -or (Test-Path $link) -or (Test-Path $desktop) -or (Test-Path $reg)) { throw 'Uninstall failed' }
 if ((Get-ItemProperty $runKey).PulseGamingDashboard) { throw 'Startup entry left behind' }
 if (!(Test-Path "$dir\PresentMon.exe")) { throw 'Removed a user file' }
-$hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
-"$hash  Pulse-Setup-x64.exe" | Set-Content Pulse-Setup-x64.sha256 -Encoding ascii
+# Only remove the exact fixture on this initially empty CI runner.
+if ((Get-Content "$dir\PresentMon.exe" -Raw).Trim() -ne 'user-owned placeholder') {throw 'Unexpected fixture'}
+Remove-Item "$dir\PresentMon.exe"
+if (Test-Path $dir) { [System.IO.Directory]::Delete($dir, $false) }

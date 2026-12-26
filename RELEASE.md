@@ -1,5 +1,5 @@
-[Download Pulse Setup for Windows x64](https://github.com/EmptyV0id-boop/Pulse/releases/download/v1.21.0/Pulse-Setup-x64.exe)
+[Download Pulse Setup for Windows x64](https://github.com/EmptyV0id-boop/Pulse/releases/download/v1.22.0/Pulse-Setup-x64.exe)
 
-Quit Pulse from the system tray or Settings before starting Setup. Select your existing trusted PresentMon.exe for game FPS tracking, or skip that step. Setup adds Pulse to the Start menu and Installed apps, with an optional desktop shortcut. It keeps your saved settings and existing sign-in preference.
+The new Pulse installer has an animated waveform, a dark interface and one page for your installation folder, desktop shortcut, sign-in preference and optional PresentMon import. Setup detects existing installations and offers an update or repair. Quit Pulse before running it.
 
-The installer is unsigned. Windows may show an unknown publisher warning. The portable ZIP and standalone Pulse.exe remain available. Updating inside a portable copy keeps it portable.
+The installer is unsigned. Windows may show an unknown publisher warning. If you already use Pulse, the built-in updater still works and keeps portable copies portable.

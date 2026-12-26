@@ -1,6 +1,7 @@
 PULSE   /   Windows x64
 Quit the old Pulse through Settings or the tray. Run Pulse-Setup-x64.exe
-to install for your account in %LOCALAPPDATA%\Programs\Pulse.
+to install for your account. The default is %LOCALAPPDATA%\Programs\Pulse.
+Choose a folder, desktop shortcut and tray startup in the setup window.
 Select your trusted PresentMon.exe during setup for FPS tracking,
 or leave it blank to configure later. Your old portable folder remains.
 To uninstall, use Windows Settings > Apps > Installed apps. User settings

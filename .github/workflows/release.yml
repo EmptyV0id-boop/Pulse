@@ -41,6 +41,10 @@ jobs:
         shell: pwsh
         timeout-minutes: 8
         run: ./installer/build.ps1
+      - name: Package custom Pulse setup and verify install, repair and uninstall
+        shell: pwsh
+        timeout-minutes: 5
+        run: ./installer/ui/build.ps1
       - name: Publish stable assets
         shell: bash
         env:
