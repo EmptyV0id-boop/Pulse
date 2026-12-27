@@ -1,12 +1,24 @@
 # Pulse for Apple silicon · 1.4.2 beta 1
 
-[Download Pulse-Mac-arm64.dmg](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.2-beta.1/Pulse-Mac-arm64.dmg) · [DMG checksum](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.2-beta.1/Pulse-Mac-arm64.dmg.sha256)
+## Pulse Setup
+
+[Download Pulse Setup for Apple silicon](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.2-beta.1/Pulse-Setup-Mac-arm64.zip) · [ZIP checksum](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.2-beta.1/Pulse-Setup-Mac-arm64.zip.sha256)
+
+1. Unzip the download and open **Pulse Setup.app**.
+2. Choose **All users** for `/Applications` or **Just me** for `~/Applications`. Choose **Just me** if you lack permission to write to the shared folder.
+3. Select **Install Pulse**, then **Open Pulse**. The installer includes the app and works offline.
+
+Setup leaves an existing Pulse.app in place. If you already have Pulse, use **Updates** inside the app. Both Setup and Pulse are ad hoc signed and lack Apple notarization.
+
+## Drag-and-drop alternative
+
+[Download Pulse-Setup-1.4.2-arm64.dmg](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.2-beta.1/Pulse-Setup-1.4.2-arm64.dmg) · [DMG checksum](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.2-beta.1/Pulse-Setup-1.4.2-arm64.dmg.sha256)
 
 1. Open the disk image in Finder.
 2. Drag **Pulse** onto the **Applications** folder in the installer window.
 3. Eject the Pulse disk and open **Pulse** from Applications.
 
-The ZIP remains available for the in-app updater. Existing users can keep their installed copy.
+The updater uses its own separate Pulse-Mac-arm64.zip archive.
 
  Requires an Apple silicon Mac and macOS 14 or later. No developer tools, separate browser or helper service required.
 
