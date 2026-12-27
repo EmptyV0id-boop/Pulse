@@ -22,14 +22,12 @@ jobs:
           echo "101a06f4fe9eb8c3f85e932b227649b46a0a82da0133c73f5bc72282e3a69312  Pulse-Mac-arm64.zip" | shasum -a 256 -c -
           unzip -q Pulse-Mac-arm64.zip
           test -s Pulse.app/Contents/_CodeSignature/CodeResources
-      - name: Build Retina Finder layout
+      - name: Build single-scale Finder layout
         run: |
           npm install --no-save --ignore-scripts @resvg/resvg-js@2.6.2
           node installer-mac/background.cjs
           sudo apt-get update -qq
           sudo apt-get install -y imagemagick
-          # One Retina representation prevents a 660px frame being read at 144 dpi.
-          convert backdrop@2x.png -alpha off -depth 8 -type TrueColor -units PixelsPerInch -density 144 -compress LZW background.tiff
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.11'
@@ -37,11 +35,17 @@ jobs:
         run: |
           julia -e 'using Pkg; Pkg.add(PackageSpec(name="DmgPack", version="0.2"))'
           julia installer-mac/package.jl
-          identify packed.tiff
-          test "$(identify -format '%w %h %x %y %U' packed.tiff)" = "1320 840 144 144 PixelsPerInch"
+          identify packed.png
+          test "$(identify -format '%w %h %U' packed.png)" = "740 500 Undefined"
           python3 - <<'PY'
           import plistlib, struct
           data = open("finder-layout.bin","rb").read()
+          offset = data.index(b"icvpblob")+8
+          length = int.from_bytes(data[offset:offset+4], "big")
+          icons = plistlib.loads(data[offset+4:offset+4+length])
+          alias = icons["backgroundImageAlias"]
+          assert b"/Volumes/Pulse Installer" in alias and b"/.background/backdrop.png" in alias
+          assert icons["backgroundType"] == 2
           for name, x in [('Pulse.app', 160), ('Applications', 500)]:
               assert name.encode("utf-16be")+b"Ilocblob"+struct.pack(">III",16,x,188) in data
           start = data.index(b"bwspblob")+8
@@ -50,15 +54,15 @@ jobs:
           print(view)
           assert all(not view[key] for key in ("ShowToolbar","ShowSidebar","ShowStatusBar","ShowPathbar","ShowTabView"))
           PY
-          shasum -a 256 Pulse-Mac-arm64.dmg > Pulse-Mac-arm64.dmg.sha256
+          shasum -a 256 Pulse-Installer-arm64.dmg > Pulse-Installer-arm64.dmg.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: Pulse-DMG
           path: |
-            Pulse-Mac-arm64.dmg
-            Pulse-Mac-arm64.dmg.sha256
+            Pulse-Installer-arm64.dmg
+            Pulse-Installer-arm64.dmg.sha256
             backdrop.png
-            packed.tiff
+            packed.png
             finder-layout.bin
   publish:
     if: github.ref == 'refs/heads/main'
@@ -75,8 +79,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          sha256sum -c Pulse-Mac-arm64.dmg.sha256
-          # Refresh only the previous half-size background.
-          digest=$(gh release view mac-v1.4.2-beta.1 --json assets --jq '.assets[] | select(.name=="Pulse-Mac-arm64.dmg") | .digest')
-          if [[ -n "$digest" && "$digest" != "sha256:bee4f125442f1e84486d4e9f4fbe62c0e1edc79631c4f06aefa5a51827e3a9e8" ]]; then exit 0; fi
-          gh release upload --clobber mac-v1.4.2-beta.1 Pulse-Mac-arm64.dmg Pulse-Mac-arm64.dmg.sha256
+          sha256sum -c Pulse-Installer-arm64.dmg.sha256
+          gh release upload mac-v1.4.2-beta.1 Pulse-Installer-arm64.dmg Pulse-Installer-arm64.dmg.sha256

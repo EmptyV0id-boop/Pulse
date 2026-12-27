@@ -1,13 +1,13 @@
-// Generate the Finder backdrop at 1x and 2x. Finder supplies both real icons.
+// Generate the Finder backdrop in Finder points with extra edge coverage. Finder supplies both real icons.
 const fs = require('node:fs')
 const { Resvg } = require('@resvg/resvg-js')
-let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="660" height="420">
+let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="740" height="500">
 <defs>
  <linearGradient id="line"><stop stop-color="#ac78ff"/><stop offset="0.5" stop-color="#8341ff" stop-opacity=".13"/><stop offset="1" stop-color="#b38bff"/></linearGradient>
  <radialGradient id="light"><stop stop-color="#6230c6" stop-opacity=".32"/><stop offset="1" stop-color="#6536b7" stop-opacity="0"/></radialGradient>
  <radialGradient id="orb" cx="55%" cy="57%" r="58%"><stop stop-color="#0b0815"/><stop offset=".55" stop-color="#20133b"/><stop offset=".86" stop-color="#713dca"/><stop offset="1" stop-color="#e5d7ff"/></radialGradient>
 </defs>
-<rect width="660" height="420" fill="#08070e"/>
+<rect width="740" height="500" fill="#08070e"/>
 <ellipse cx="330" cy="390" rx="440" ry="270" fill="url(#light)"/>
 <ellipse cx="330" cy="-25" rx="295" ry="150" fill="url(#light)"/>`
 for (let i=0;i<10;i++){
@@ -19,7 +19,5 @@ for(const [x,y,r] of [[63,76,15],[107,115,5],[588,101,21],[614,64,6],[44,292,7],
 }
 svg+=`<path d="M273 188h24l10-24 16 49 13-36 6 11h45m-15-15 15 15-15 15" stroke="#b69aff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`
-for(const zoom of [1,2]){
- const render=new Resvg(svg,{fitTo:{mode:'zoom',value:zoom}})
- fs.writeFileSync(zoom===1?'backdrop.png':'backdrop@2x.png',render.render().asPng())
-}
+// No @2x suffix, resolution tags or multiple frames for Finder to rescale.
+fs.writeFileSync('backdrop.png',new Resvg(svg).render().asPng())
