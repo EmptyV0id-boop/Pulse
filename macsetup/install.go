@@ -13,7 +13,7 @@ import (
  "strings"
 )
 
-const payloadHash = "6b1519fec07671af61cab0a56d6e45ef84d70281017fc1bfa2e77bb9ba40651b"
+const payloadHash = "a091c237f3bdfa1373b643830d28fa46341cc8792d8d792fef025a77a072e81e"
 var occupied = errors.New("Pulse.app already exists")
 
 // The destination must be a new, private staging directory on the target volume.

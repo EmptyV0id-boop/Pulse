@@ -29,8 +29,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download mac-v1.4.4-beta.1 -p Pulse-Mac-arm64.zip
-          echo "6b1519fec07671af61cab0a56d6e45ef84d70281017fc1bfa2e77bb9ba40651b  Pulse-Mac-arm64.zip" | sha256sum -c -
+          gh release download mac-v1.4.5-beta.1 -p Pulse-Mac-arm64.zip
+          echo "a091c237f3bdfa1373b643830d28fa46341cc8792d8d792fef025a77a072e81e  Pulse-Mac-arm64.zip" | sha256sum -c -
           python3 ../macportable/verify.py
           cp ../macportable/go.{mod,sum} .
           go mod download
@@ -67,7 +67,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           sha256sum -c Pulse-Setup-Mac-arm64.zip.sha256
-          gh release upload mac-v1.4.4-beta.1 Pulse-Setup-Mac-arm64.zip Pulse-Setup-Mac-arm64.zip.sha256
+          gh release upload mac-v1.4.5-beta.1 Pulse-Setup-Mac-arm64.zip Pulse-Setup-Mac-arm64.zip.sha256
 
   smoke:
     needs: publish
@@ -80,7 +80,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           test "$(uname -m)" = arm64
-          gh release download mac-v1.4.4-beta.1 -p 'Pulse-Setup-Mac-arm64.zip*'
+          gh release download mac-v1.4.5-beta.1 -p 'Pulse-Setup-Mac-arm64.zip*'
           shasum -a 256 -c Pulse-Setup-Mac-arm64.zip.sha256
           ditto -x -k Pulse-Setup-Mac-arm64.zip .
           codesign --verify --strict --verbose=2 'Pulse Setup.app'
