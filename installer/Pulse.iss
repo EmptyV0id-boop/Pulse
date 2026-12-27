@@ -37,7 +37,8 @@ Name: desktopicon; Description: "Create a desktop shortcut"; Flags: unchecked
 Source: "..\Pulse.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\START-HERE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{code:CaptureSource}"; DestDir: "{app}"; DestName: "PresentMon.exe"; Flags: external onlyifdoesntexist uninsneveruninstall; Check: ImportCapture
+Source: "PresentMon.exe"; DestDir: "{app}\PulseCapture"; Flags: ignoreversion
+Source: "PresentMon-LICENSE.txt"; DestDir: "{app}\PulseCapture"; Flags: ignoreversion
 
 [Icons]
 Name: "{userprograms}\Pulse"; Filename: "{app}\Pulse.exe"; WorkingDir: "{app}"; Comment: "Pulse - Gaming performance dashboard"; Check: OwnLink('{userprograms}\Pulse.lnk')
@@ -53,9 +54,6 @@ Type: files; Name: "{app}\Pulse.exe.previous"
 const
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
   RunName = 'PulseGamingDashboard';
-var
-  CapturePage: TInputFileWizardPage;
-
 function OwnLink(Path: String): Boolean;
 var
   ShellObject, Link: Variant;
@@ -71,45 +69,6 @@ begin
     except
       Result := False;
     end;
-end;
-
-procedure InitializeWizard;
-begin
-  CapturePage := CreateInputFilePage(wpSelectTasks, 'Game FPS capture',
-    'Optional Intel PresentMon console tool',
-    'Already using Pulse? Select your trusted PresentMon.exe from the old folder. ' +
-    'Pulse will run this program for FPS and frame times. Leave blank to skip and set it up later.');
-  CapturePage.Add('PresentMon console executable:', 'Executable files|*.exe', '.exe');
-end;
-
-function ShouldSkipPage(PageID: Integer): Boolean;
-begin
-  Result := (PageID = CapturePage.ID) and FileExists(ExpandConstant('{app}\PresentMon.exe'));
-end;
-
-function CaptureSource(Param: String): String;
-begin
-  Result := CapturePage.Values[0];
-end;
-
-function ImportCapture: Boolean;
-begin
-  Result := CapturePage.Values[0] <> '';
-end;
-
-function NextButtonClick(CurPageID: Integer): Boolean;
-var
-  Path: String;
-begin
-  Result := True;
-  if CurPageID = CapturePage.ID then begin
-    Path := CapturePage.Values[0];
-    if Path <> '' then begin
-      Result := FileExists(Path) and (CompareText(ExtractFileName(Path), 'PresentMon.exe') = 0);
-      if not Result then
-        MsgBox('Select a trusted file named PresentMon.exe or clear the field to skip.', mbError, MB_OK);
-    end;
-  end;
 end;
 
 function StartupCommand: String;

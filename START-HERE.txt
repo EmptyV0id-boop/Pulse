@@ -2,10 +2,9 @@ PULSE   /   Windows x64
 Quit the old Pulse through Settings or the tray. Run Pulse-Setup-x64.exe
 to install for your account. The default is %LOCALAPPDATA%\Programs\Pulse.
 Choose a folder, desktop shortcut and tray startup in the setup window.
-Select your trusted PresentMon.exe during setup for FPS tracking,
-or leave it blank to configure later. Your old portable folder remains.
+Setup includes Intel PresentMon for FPS tracking. Your old portable folder remains.
 To uninstall, use Windows Settings > Apps > Installed apps. User settings
-and PresentMon are kept. To remove the optional CPU sensor service,
+and your own PresentMon.exe are kept. To remove the optional CPU sensor service,
 uninstall the service in Pulse Settings before uninstalling Pulse.
 Settings > Check for updates checks the public GitHub release.
 Startup checks can be turned off. Installing requires a click.
@@ -48,7 +47,11 @@ Pulse flags VRAM at 90% or more and a sustained increase of 2 GiB
 over 30 samples. Asset loading can also cause this. A rise alone
 cannot establish a leak.
 
-FPS AND FRAMETIME  /  optional PresentMon
+FPS AND FRAMETIME
+Windows Setup includes PresentMon in PulseCapture. Repair a missing copy
+by running Setup again. Windows trace permissions still apply.
+
+PORTABLE ZIP ONLY  /  optional PresentMon
 Get the official Intel PresentMon 2.x x64 console EXE, not the desktop
 installer. The documented console build is PresentMon-2.3.1-x64.exe.
 https://github.com/GameTechDev/PresentMon/releases/tag/v2.3.1

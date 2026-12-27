@@ -28,6 +28,7 @@ foreach($pass in 'Install','Repair'){
   .\CheckSetup.exe
   if ($LASTEXITCODE) {throw "$pass failed"}
   if ((Get-FileHash "$dir\Pulse.exe").Hash -ne (Get-FileHash .\Pulse.exe).Hash){throw 'Wrong payload'}
+  if ((Get-FileHash "$dir\PulseCapture\PresentMon.exe").Hash -ne (Get-FileHash .\installer\PresentMon.exe).Hash){throw 'Missing capture tool'}
   $runKey='HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
   if ((Get-ItemProperty $runKey).PulseGamingDashboard -ne ('"'+$dir+'\Pulse.exe" --startup')) {throw 'Startup preference failed'}
   if ((Get-ItemProperty HKCU:\Software\PulseGamingDashboard).RunInBackground -ne 1) {throw 'Tray preference failed'}

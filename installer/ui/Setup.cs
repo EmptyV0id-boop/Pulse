@@ -24,11 +24,10 @@ class Setup {
  const string RunKey=@"Software\Microsoft\Windows\CurrentVersion\Run";
  const string Key="PulseGamingDashboard";
  const string PayloadHash="__ENGINE_SHA256__";
- Window w; int stage; string dir,pm="",warning="";
- bool existing,keepPM,upgrade;
+ Window w; int stage; string dir,warning="";
+ bool existing,upgrade;
  bool motion=SystemParameters.ClientAreaAnimation;
  string exe {get{return Path.Combine(dir,"Pulse.exe");}}
- string tool {get{return Path.Combine(dir,"PresentMon.exe");}}
  string command {get{return "\""+exe+"\" --startup";}}
  T UI<T>(string name) where T:class{return (T)w.FindName(name);}
  Button Btn(string n){return UI<Button>(n);}
@@ -97,11 +96,6 @@ class Setup {
     }
    }
   };
-  Btn("Capture").Click+=(s,e)=>{
-   if(pm!=""){pm="";Location();return;}
-   var f=new Microsoft.Win32.OpenFileDialog{Title="Select a trusted PresentMon.exe console build",Filter="Intel PresentMon|PresentMon.exe",CheckFileExists=true};
-   if(f.ShowDialog(w)==true&&Path.GetFileName(f.FileName).Equals("PresentMon.exe",StringComparison.OrdinalIgnoreCase)){pm=f.FileName;Location();}
-  };
   Location();Page(0);Animate();
 #if TEST
   w.ContentRendered+=async(s,e)=>await CheckScreens();
@@ -110,9 +104,6 @@ class Setup {
  void Location(){
   Say("Folder",dir);UI<TextBlock>("Folder").ToolTip=dir;
   Say("LocationHelp",existing?"Existing installation found. Your settings and pairings will stay in place.":"Install for this Windows account. Your settings and pairings stay in place.");
-  keepPM=File.Exists(tool);
-  Btn("Capture").IsEnabled=!keepPM;Btn("Capture").Content=keepPM?"Detected":pm==""?"Choose file":"Remove";
-  Say("CaptureText",keepPM?"Keep existing PresentMon.exe":pm==""?"Optional. Only choose a trusted PresentMon.exe.":pm);
  }
  void Animate(){
   var wave=UI<Canvas>("Waves");
@@ -160,7 +151,7 @@ class Setup {
   Say("Subtitle",n==4?"You can open Pulse anytime from the Start menu.":n==3?"":"Track frame times, temperatures and system performance\nin one live dashboard.");
   Say("ReviewTitle",upgrade?"Ready to update":existing?"Ready to repair":"Ready to install");
   Say("ReviewFolder",dir);
-  Say("Summary",(Checked("Desktop")?"Yes":"No")+"\n"+(Checked("Startup")?"System tray":"Off")+"\n"+(keepPM?"Keep PresentMon":pm==""?"Set up later":"Import PresentMon"));
+  Say("Summary",(Checked("Desktop")?"Yes":"No")+"\n"+(Checked("Startup")?"System tray":"Off"));
   Say("Notice",n==4?warning:"");
   Say("Caption",new[]{"Pulse "+Version+"   /   Windows x64","Preferences","Review","Installing","Complete"}[n]);
   var row=UI<StackPanel>("Steps");row.Children.Clear();
@@ -222,11 +213,6 @@ class Setup {
      }else warning="Check the existing sign-in entry in Pulse settings.";
     }
    }catch{warning="Check startup preferences in Pulse settings.";}
-   if(pm!=""&&!keepPM){
-    string incoming=Path.Combine(dir,"PresentMon-"+Guid.NewGuid().ToString("N")+".tmp");
-    try{File.Copy(pm,incoming,false);File.Move(incoming,tool);}catch{warning+=" PresentMon could not be imported. Set up FPS capture later.";}
-    finally{try{File.Delete(incoming);}catch{}}
-   }
   }finally{try{Directory.Delete(temp,true);}catch{}}
  }
 #if TEST

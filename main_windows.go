@@ -451,6 +451,9 @@ func main() {
 	path, _ := os.Executable()
 	go startMenu(false)
 	pm := filepath.Join(filepath.Dir(path), "PresentMon.exe")
+	if !exists(pm) {
+		pm = filepath.Join(filepath.Dir(path), "PulseCapture", "PresentMon.exe")
+	}
 	session := fmt.Sprintf("Pulse-%x", b[:6])
 	done := make(chan struct{})
 	go present(ctx, pm, session, done)

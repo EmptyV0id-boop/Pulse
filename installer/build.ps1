@@ -8,6 +8,12 @@ function Invoke-Installer([string]$File, [string[]]$Options) {
     if ($process.ExitCode -ne 0) { throw "$File exited with $($process.ExitCode)" }
 }
 
+# Fetch the Intel console build only when packaging, never on a user's PC.
+$pmHash = '364e5d98d4d134bd54dd25c22ed2ca2f4883f8bc3ed6502bee0c151e3436d30c'
+$pmFile = Join-Path $PSScriptRoot 'PresentMon.exe'
+Invoke-WebRequest 'https://github.com/GameTechDev/PresentMon/releases/download/v2.3.1/PresentMon-2.3.1-x64.exe' -OutFile $pmFile
+if ((Get-FileHash $pmFile).Hash -ne $pmHash) { throw 'PresentMon checksum mismatch' }
+
 $compiler = Join-Path $env:RUNNER_TEMP 'InnoSetup'
 $tool = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.4.exe'
 Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe' -OutFile $tool
@@ -30,6 +36,9 @@ $reg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PulseGamingDas
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 if ((Test-Path $dir) -or (Test-Path $reg) -or (Test-Path $link) -or (Test-Path $desktop)) { throw 'Expected a clean runner' }
 Invoke-Installer $setup $quiet
+$capture = Join-Path $dir 'PulseCapture\PresentMon.exe'
+if ((Get-FileHash $capture).Hash -ne $pmHash) { throw 'Missing or incorrect capture tool' }
+if (!(Test-Path "$dir\PulseCapture\PresentMon-LICENSE.txt")) { throw 'Missing PresentMon notice' }
 if ((Get-FileHash $program).Hash -ne (Get-FileHash .\Pulse.exe).Hash) { throw 'Payload mismatch' }
 if ((Get-ItemProperty $reg).DisplayVersion -ne $version) { throw 'Missing Installed apps entry' }
 if ((Test-Path $desktop) -or !(Test-Path $link)) { throw 'Unexpected shortcuts' }
@@ -43,7 +52,7 @@ Invoke-Installer $setup ($quiet + '/TASKS=desktopicon')
 if (!(Test-Path $desktop)) { throw 'Missing desktop shortcut' }
 if ((Get-ItemProperty $runKey).PulseGamingDashboard -ne "`"$program`" --startup") { throw 'Startup migration failed' }
 Invoke-Installer "$dir\unins000.exe" $quiet
-if ((Test-Path $program) -or (Test-Path $link) -or (Test-Path $desktop) -or (Test-Path $reg)) { throw 'Uninstall failed' }
+if ((Test-Path $capture) -or (Test-Path $program) -or (Test-Path $link) -or (Test-Path $desktop) -or (Test-Path $reg)) { throw 'Uninstall failed' }
 if ((Get-ItemProperty $runKey).PulseGamingDashboard) { throw 'Startup entry left behind' }
 if (!(Test-Path "$dir\PresentMon.exe")) { throw 'Removed a user file' }
 # Only remove the exact fixture on this initially empty CI runner.

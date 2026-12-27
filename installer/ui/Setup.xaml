@@ -53,8 +53,7 @@
        <Border Style="{StaticResource Panel}" Padding="13,9"><TextBlock Name="Folder" TextTrimming="CharacterEllipsis"/></Border><Button Name="Browse" Grid.Column="1" Content="Change folder" Margin="10,0,0,0"/></Grid>
       <Border Style="{StaticResource Panel}"><StackPanel>
        <CheckBox Name="Desktop" Content="Create a desktop shortcut"/>
-       <Border BorderBrush="#302E3E" BorderThickness="0,1,0,1"><CheckBox Name="Startup" Content="Start Pulse in the system tray at sign-in"/></Border>
-       <Grid Height="72"><StackPanel VerticalAlignment="Center" Width="420" HorizontalAlignment="Left"><TextBlock Text="Game FPS capture" FontWeight="SemiBold"/><TextBlock Style="{StaticResource Sub}" Name="CaptureText" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" FontSize="13" Margin="0,3,0,0"/></StackPanel><Button Name="Capture" HorizontalAlignment="Right" VerticalAlignment="Center" Content="Choose file"/></Grid>
+       <Border BorderBrush="#302E3E" BorderThickness="0,1,0,0"><CheckBox Name="Startup" Content="Start Pulse in the system tray at sign-in"/></Border>
       </StackPanel></Border>
      </StackPanel>
      <StackPanel Name="Review" Margin="54,14,54,0">
@@ -63,7 +62,7 @@
       <Border Style="{StaticResource Panel}" Margin="0,21,0,0" Padding="21,18">
        <StackPanel><TextBlock Text="Install location" Foreground="{StaticResource Muted}"/><TextBlock Name="ReviewFolder" TextWrapping="Wrap" MaxHeight="44" TextTrimming="CharacterEllipsis" Margin="0,4,0,15"/>
         <Border BorderBrush="#333142" BorderThickness="0,1,0,0" Padding="0,12,0,0">
-         <Grid><TextBlock Foreground="{StaticResource Muted}" LineHeight="30" LineStackingStrategy="BlockLineHeight" Text="Desktop shortcut&#10;Launch at sign-in&#10;FPS capture"/><TextBlock Name="Summary" TextAlignment="Right" HorizontalAlignment="Right" Foreground="#D3C5FF" LineHeight="30" LineStackingStrategy="BlockLineHeight"/></Grid>
+         <Grid><TextBlock Foreground="{StaticResource Muted}" LineHeight="30" LineStackingStrategy="BlockLineHeight" Text="Desktop shortcut&#10;Launch at sign-in"/><TextBlock Name="Summary" TextAlignment="Right" HorizontalAlignment="Right" Foreground="#D3C5FF" LineHeight="30" LineStackingStrategy="BlockLineHeight"/></Grid>
         </Border>
        </StackPanel>
       </Border>
