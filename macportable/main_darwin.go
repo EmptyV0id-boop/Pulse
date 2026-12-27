@@ -243,6 +243,10 @@ func main() {
 	bridge, err := objc.RegisterClass("PulseBridge", objc.GetClass("NSObject"), nil, nil, []objc.MethodDef{
 		{Cmd: sel("userContentController:didReceiveScriptMessage:"), Fn: message},
 		{Cmd: sel("showPulse:"), Fn: showPulse},
+		{Cmd: sel("openPulseSettings:"), Fn: func(_ id, _ objc.SEL, _ id) {
+			showPulse(0, sel("showPulse:"), 0)
+			evaluate("openPulseSettings()")
+		}},
 		{Cmd: sel("mobileTick:"), Fn: func(_ id, _ objc.SEL, _ id) { servicePhone() }},
 		{Cmd: sel("applicationShouldHandleReopen:hasVisibleWindows:"), Fn: func(_ id, _ objc.SEL, _ id, visible bool) bool {
 			if !visible {
@@ -266,6 +270,9 @@ func main() {
 	sub := makeObj("NSMenu")
 	send(menu, "addItem:", item)
 	send(item, "setSubmenu:", sub)
+	settingsItem := send(sub, "addItemWithTitle:action:keyEquivalent:", str("Settings…"), sel("openPulseSettings:"), str(","))
+	send(settingsItem, "setTarget:", handler)
+	send(sub, "addItem:", send(class("NSMenuItem"), "separatorItem"))
 	send(sub, "addItemWithTitle:action:keyEquivalent:", str("Hide Pulse"), sel("hide:"), str("h"))
 	send(sub, "addItemWithTitle:action:keyEquivalent:", str("Quit Pulse"), sel("terminate:"), str("q"))
 	send(app, "setMainMenu:", menu)

@@ -96,64 +96,64 @@ section>.row:first-child{flex-wrap:wrap;gap:8px}
 #runs td:nth-child(2){color:var(--m)}
 @media(max-width:760px){header{flex-wrap:wrap}header small{display:none}}
 @media(max-width:520px){#runs{padding:12px}#runs table{font-size:11px}#runs td{overflow-wrap:anywhere}}
-#mobile{width:min(510px,94vw);padding:0;overflow-wrap:anywhere;background:#121319;box-shadow:0 25px 80px #0008}
-#mobile .head{padding:17px 20px 12px;position:sticky;top:0;z-index:1;background:#121319}
-#mobile h2{font-size:19px;letter-spacing:-.5px}
-#mobileDone{background:none;border:0;font-weight:600;padding-right:4px}
-#mobile .tabs{display:flex;padding:3px;border:1px solid var(--line);background:#0b0c11;border-radius:12px;margin-top:13px}
-#mobile .tabs button{flex:1;justify-content:center;gap:7px;border-color:transparent;color:var(--mut);background:transparent;font-weight:600}
-#mobile .tabs [aria-pressed=true]{background:#262335;border-color:#433958;color:#d2bfff}
-#mobile svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#mobile .pane{padding:3px 20px 20px}
-#mobile .group{border-radius:13px;border:1px solid #2b2c38;background:#191a22;margin-top:12px;overflow:hidden}
-#mobile .group>*+*{border-top:1px solid #2b2c38}
-#mobile .choice,#mobile .setting,#mobile summary{display:flex;align-items:center;width:100%;gap:12px;text-align:left;padding:14px}
-#mobile .choice{background:transparent;border:0;border-radius:0;color:inherit;font-size:14px}
-#mobile .choice+.choice{border-top:1px solid #2b2c38}
-#mobile .choice:hover,#mobile summary:hover{background:#242531}
-#mobile .glyph{display:grid;place-items:center;width:34px;height:34px;background:#2c2642;color:#bb9fff;border-radius:10px;flex:none}
-#mobile .choice+.choice .glyph{background:#1a3240;color:#80caff}
-#mobile small{display:block;margin-top:3px;font-size:12px;line-height:1.45}
-#mobile .choice:after,#mobile summary:after{content:"";height:6px;width:6px;border:solid var(--mut);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin:0 4px 0 auto;transition:transform .18s}
-#mobile summary{list-style:none;cursor:pointer;font-weight:500;font-size:13px}
-#mobile summary::-webkit-details-marker{display:none}
-#mobile details[open] summary:after{transform:rotate(135deg)}
-#mobile .inside{padding:0 14px 14px}
-#mobile .sub{font-size:12px;color:var(--mut);font-weight:400;margin-left:auto}
-#mobile summary:has(.sub):after{margin-left:0}
-#mobile .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-#mobile p,#mobileURL,#pin{user-select:text;-webkit-user-select:text}
-#mobile p{line-height:1.5}
-#mobile .note{margin:12px 2px 0}
-#mobile .danger{color:#ffacb7;background:#311f2a;border-color:#512e3b}
-#mobile .primary{background:#b49aff;border-color:#b49aff;color:#191126;font-weight:600}
-#mobile .primary:hover{background:#c8b6ff}
-#mobile .stat{display:flex;align-items:center;gap:8px;margin:4px 2px 12px;color:var(--mut);font-size:13px}
-#mobile .stat:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:currentColor}
-#mobile .stat.ready{color:var(--m)}
-#mobile .switch{margin-left:auto;flex:none;position:relative;border-radius:30px;width:38px;height:23px;padding:0;background:#454654;border:0}
-#mobile .switch:after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:white;transition:transform .2s}
-#mobile .switch[aria-checked=true]{background:#865aea}
-#mobile .switch[aria-checked=true]:after{transform:translateX(15px)}
-#mobile .back{padding:0;border:0;background:none;margin:0 0 14px}
-#mobile .pair{display:flex;align-items:center;gap:16px;padding:15px}
+:is(#mobile,#settings){width:min(510px,94vw);padding:0;overflow-wrap:anywhere;background:#121319;box-shadow:0 25px 80px #0008}
+:is(#mobile,#settings) .head{padding:17px 20px 12px;position:sticky;top:0;z-index:1;background:#121319}
+:is(#mobile,#settings) h2{font-size:19px;letter-spacing:-.5px}
+#mobileDone,#settingsDone{background:none;border:0;font-weight:600;padding-right:4px}
+:is(#mobile,#settings) svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:is(#mobile,#settings) .pane{padding:3px 20px 20px}
+:is(#mobile,#settings) .group{border-radius:13px;border:1px solid #2b2c38;background:#191a22;margin-top:12px;overflow:hidden}
+:is(#mobile,#settings) .group>*+*{border-top:1px solid #2b2c38}
+:is(#mobile,#settings) .choice,:is(#mobile,#settings) .setting,:is(#mobile,#settings) summary{display:flex;align-items:center;width:100%;gap:12px;text-align:left;padding:14px}
+:is(#mobile,#settings) .choice{background:transparent;border:0;border-radius:0;color:inherit;font-size:14px}
+:is(#mobile,#settings) .choice+.choice{border-top:1px solid #2b2c38}
+:is(#mobile,#settings) .choice:hover,:is(#mobile,#settings) summary:hover{background:#242531}
+:is(#mobile,#settings) .glyph{display:grid;place-items:center;width:34px;height:34px;background:#2c2642;color:#bb9fff;border-radius:10px;flex:none}
+:is(#mobile,#settings) .choice+.choice .glyph{background:#1a3240;color:#80caff}
+:is(#mobile,#settings) small{display:block;margin-top:3px;font-size:12px;line-height:1.45}
+:is(#mobile,#settings) .choice:after,:is(#mobile,#settings) summary:after{content:"";height:6px;width:6px;border:solid var(--mut);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin:0 4px 0 auto;transition:transform .18s}
+:is(#mobile,#settings) summary{list-style:none;cursor:pointer;font-weight:500;font-size:13px}
+:is(#mobile,#settings) summary::-webkit-details-marker{display:none}
+:is(#mobile,#settings) details[open] summary:after{transform:rotate(135deg)}
+:is(#mobile,#settings) .inside{padding:0 14px 14px}
+:is(#mobile,#settings) .sub{font-size:12px;color:var(--mut);font-weight:400;margin-left:auto}
+:is(#mobile,#settings) summary:has(.sub):after{margin-left:0}
+:is(#mobile,#settings) .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+:is(#mobile,#settings) p,#mobileURL,#pin{user-select:text;-webkit-user-select:text}
+:is(#mobile,#settings) p{line-height:1.5}
+:is(#mobile,#settings) .note{margin:12px 2px 0}
+:is(#mobile,#settings) .danger{color:#ffacb7;background:#311f2a;border-color:#512e3b}
+:is(#mobile,#settings) .primary{background:#b49aff;border-color:#b49aff;color:#191126;font-weight:600}
+:is(#mobile,#settings) .primary:hover{background:#c8b6ff}
+:is(#mobile,#settings) .stat{display:flex;align-items:center;gap:8px;margin:4px 2px 12px;color:var(--mut);font-size:13px}
+:is(#mobile,#settings) .stat:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:currentColor}
+:is(#mobile,#settings) .stat.ready{color:var(--m)}
+:is(#mobile,#settings) .switch{margin-left:auto;flex:none;position:relative;border-radius:30px;width:38px;height:23px;padding:0;background:#454654;border:0}
+:is(#mobile,#settings) .switch:after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:white;transition:transform .2s}
+:is(#mobile,#settings) .switch[aria-checked=true]{background:#865aea}
+:is(#mobile,#settings) .switch[aria-checked=true]:after{transform:translateX(15px)}
+:is(#mobile,#settings) .back{padding:0;border:0;background:none;margin:0 0 14px}
+:is(#mobile,#settings) .pair{display:flex;align-items:center;gap:16px;padding:15px}
 #qr{width:146px;height:146px;border-radius:10px;flex:none}
 #mobileURL{font-size:13px;line-height:1.45;color:#cdbaff;display:block;margin-top:10px}
 #pin{letter-spacing:4px;font-size:23px;color:#d5c6ff;font-weight:650}
-#mobile .codeBox{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px}
-#mobile .confirm{margin-top:12px;padding:12px;border:1px solid #653644;border-radius:12px}
-#mobile button:focus-visible,#mobile summary:focus-visible{outline:2px solid var(--a);outline-offset:-2px}
-@media(prefers-reduced-motion:no-preference){#mobile .pane:not([hidden]),#mobile details[open]>.inside,#mobile #pairStep:not([hidden]){animation:deviceIn .18s ease-out}}
+:is(#mobile,#settings) .codeBox{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px}
+:is(#mobile,#settings) .confirm{margin-top:12px;padding:12px;border:1px solid #653644;border-radius:12px}
+:is(#mobile,#settings) button:focus-visible,:is(#mobile,#settings) summary:focus-visible{outline:2px solid var(--a);outline-offset:-2px}
+@media(prefers-reduced-motion:no-preference){:is(#mobile,#settings) .pane:not([hidden]),:is(#mobile,#settings) details[open]>.inside,:is(#mobile,#settings) #pairStep:not([hidden]){animation:deviceIn .18s ease-out}}
 @keyframes deviceIn{from{opacity:0;transform:translateY(4px)}}
-@media(max-width:460px){#mobile .pair{flex-direction:column}#mobile .tabs button{padding:8px 4px}}
-header{flex-wrap:wrap}
+@media(max-width:460px){:is(#mobile,#settings) .pair{flex-direction:column}header{flex-wrap:wrap}
 @media(max-width:855px){header #chip{display:none}}
 @media(prefers-reduced-motion:no-preference){button{transition:transform .14s,background .15s}button:active{transform:scale(.96)}}
 .row h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .detailsBtn,#storage,#topApps{flex-shrink:0}
+#settingsBtn{padding:7px 9px}
+#settingsBtn svg{width:17px;height:17px}
+#settings .group{margin-top:6px}
+#settings h3{font-size:13px;color:var(--mut);margin:0 2px 9px;font-weight:500}
 </style>
 <main>
-<header><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#b878ff"/><stop offset="1" stop-color="#3918cb"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="23" fill="url(#g)"/><path d="M14 53H30L41 23L56 78L68 39L75 53H86" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg><h1>Pulse</h1><small id="chip">Apple silicon</small><span class="push" id="live">Connecting…</span><button id="devicesBtn">Devices</button><button id="runsBtn">Runs</button><button id="version" title="Mac updates">Updates</button><button id="pause">Pause</button></header>
+<header><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#b878ff"/><stop offset="1" stop-color="#3918cb"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="23" fill="url(#g)"/><path d="M14 53H30L41 23L56 78L68 39L75 53H86" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg><h1>Pulse</h1><small id="chip">Apple silicon</small><span class="push" id="live">Connecting…</span><button id="devicesBtn">Devices</button><button id="runsBtn">Runs</button><button id="version" title="Mac updates">Updates</button><button id="pause">Pause</button><button id="settingsBtn" aria-label="Settings" title="Settings (⌘,)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M10 2h4l.5 2.3 2 .85 2-1.25 2.8 2.8-1.2 2 .8 2 2.1.4v3.8l-2.2.5-.8 2 1.2 2-2.8 2.8-2-1.2-2 .8-.4 2.2h-4l-.5-2.2-2-.8-2 1.2-2.8-2.8 1.2-2-.8-2L1 15V11l2.2-.4.8-2-1.2-2 2.8-2.8 2 1.2 2-.8Z" transform="translate(1.2 .3) scale(.9)"/></svg></button></header>
 <div class="row info"><small>In focus</small><b id="focus">—</b><small class="push">Thermal state</small><b id="thermal">—</b></div>
 <div class="grid" id="grid">
 <section id="power" style="--c:var(--m)">
@@ -177,10 +177,7 @@ header{flex-wrap:wrap}
 </main>
 <dialog id="mobile" aria-labelledby="deviceTitle">
 <div class="head"><div class="row"><h2 id="deviceTitle">Devices</h2><button class="push" id="mobileDone">Done</button></div>
-<div class="tabs" role="group" aria-label="Settings">
-<button id="dashTab" aria-controls="dashPane" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2 M11 18h2"/></svg>Mobile</button>
-<button id="bgTab" aria-controls="bgPane" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z M4 10h16 M7 7.5h1 M11 7.5h1"/></svg>Background</button>
-</div></div>
+</div>
 <div id="dashPane" class="pane">
 <div id="mobileState" role="status" class="stat">Checking connection…</div>
 <div id="deviceHome">
@@ -205,7 +202,11 @@ header{flex-wrap:wrap}
 <p id="pairWarning" class="note"></p>
 <div class="codeBox"><button class="primary" data-phone="code">Get phone code</button><button class="primary" data-phone="viewer-code">Get device code</button><div id="pinWrap" hidden><div id="pin" role="status"></div><small>Valid for 3 minutes or 5 attempts</small></div></div>
 </div></div>
-<div id="bgPane" class="pane" hidden>
+</dialog>
+<dialog id="settings" aria-labelledby="settingsTitle">
+<div class="head"><div class="row"><h2 id="settingsTitle">Settings</h2><button class="push" id="settingsDone">Done</button></div></div>
+<div id="bgPane" class="pane">
+<h3>Background &amp; startup</h3>
 <div class="group">
 <div class="setting"><div><b>Keep running in menu bar</b><small>Monitor your Mac after closing the window.</small></div><button class="switch" role="switch" aria-label="Keep running in menu bar" aria-checked="false" data-phone="background"></button></div>
 <div class="setting"><div><b>Open at login</b><small>Start Pulse when you sign in.</small></div><button class="switch" role="switch" aria-label="Open at login" aria-checked="false" data-phone="login"></button></div>
@@ -253,16 +254,18 @@ const put=(id,s)=>$(id).textContent=s
 const mobileButton=action=>document.querySelector('[data-phone="'+action+'"]')
 let deviceMode='',deviceData={},pendingDeviceAction=''
 function loginNote(s){put('loginNote',s)}
-function phoneError(){put('mobileState','Could not save mobile settings. Retry.');$('mobileState').classList.remove('ready')}
+function phoneError(){if($('settings').open){loginNote('Could not refresh settings. Try again.');return}put('mobileState','Could not save mobile settings. Retry.');$('mobileState').classList.remove('ready')}
 function hideConfirm(){pendingDeviceAction='';$('confirmPhone').hidden=true}
-function deviceTab(bg){
- hideConfirm()
- $('dashPane').hidden=bg
- $('bgPane').hidden=!bg
- $('dashTab').setAttribute('aria-pressed',!bg)
- $('bgTab').setAttribute('aria-pressed',bg)
- $('mobile').scrollTop=0
+function openPulseSettings(){
+ if($('settings').open)return
+ if($('mobile').open)$('mobile').close()
+ if(document.querySelector('dialog[open]'))return
+ loginNote('')
+ $('settings').showModal()
+ post('phone:status')
 }
+$('settingsBtn').onclick=openPulseSettings
+$('settingsDone').onclick=()=>$('settings').close()
 function pairView(mode){
  hideConfirm()
  deviceMode=mode
@@ -319,12 +322,12 @@ function phoneStatus(d){
  if(!d.on)hideConfirm()
  if(deviceMode){if(!ready)pairView('');else drawPair(d)}
 }
-$('dashTab').onclick=()=>deviceTab(false)
-$('bgTab').onclick=()=>deviceTab(true)
+
+
 $('newPhone').onclick=()=>pairView('phone')
 $('addMac').onclick=()=>pairView('mac')
 $('pairBack').onclick=()=>{const from=deviceMode;pairView('');$(from==='phone'?'newPhone':'addMac').focus()}
-$('devicesBtn').onclick=()=>{deviceTab(false);$('mobile').showModal();post('phone:status')}
+$('devicesBtn').onclick=()=>{$('mobile').showModal();post('phone:status')}
 $('mobileDone').onclick=()=>$('mobile').close()
 $('mobile').onclose=()=>{pairView('');for(const el of $('mobile').querySelectorAll('details'))el.open=false}
 $('cancelPhone').onclick=hideConfirm
@@ -343,7 +346,7 @@ for(const b of document.querySelectorAll('[data-phone]'))b.onclick=()=>{
  hideConfirm()
  post('phone:'+action)
 }
-setInterval(()=>{if($('mobile').open)post('phone:status')},2000)
+setInterval(()=>{if($('mobile').open||$('settings').open)post('phone:status')},2000)
 function node(tag,label){const n=document.createElement(tag);if(label!=null)n.textContent=label;return n}
 function bytes(n){if(n==null)return '—';let i=0;while(n>=1000&&i<4){n/=1000;i++}return Number(n.toFixed(n<10?2:1))+' '+['B','KB','MB','GB','TB'][i]}
 const series={cpu:[],gpu:[]}
