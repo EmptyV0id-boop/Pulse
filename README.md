@@ -6,7 +6,9 @@ A Windows x64 gaming dashboard with live frame graphs, hardware readings and Str
 
 ## Mac beta
 
-[Download Pulse.app for Apple silicon](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.2-beta.1/Pulse-Mac-arm64.zip) · [Mac features and setup](macportable/README.md)
+[Download the Apple silicon DMG](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.2-beta.1/Pulse-Mac-arm64.dmg) · [Mac features and setup](INSTALL-MAC.md)
+
+Open the disk image, drag Pulse into Applications, then eject the disk and launch Pulse from Applications.
 
 The packaged build requires macOS 14 or later and is ad hoc signed, without Apple notarization. For an existing installation with Updates use Updates → Check for updates → Install and restart.
 
