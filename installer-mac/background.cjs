@@ -17,13 +17,9 @@ for (let i=0;i<42;i++){
 for(const [x,y,r] of [[63,76,15],[107,115,5],[588,101,21],[614,64,6],[44,292,7],[592,377,10]]){
  svg+=`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#orb)"/><ellipse cx="${x-r*.34}" cy="${y-r*.67}" rx="${r*.23}" ry="${r*.09}" fill="#f1eaff" opacity=".64"/>`
 }
-svg+=`<g text-anchor="middle" font-family="Arial">
-<text x="330" y="79" font-weight="bold" font-size="36" fill="#faf7ff">Install Pulse</text>
-<text x="330" y="114" font-size="17" fill="#cdbdf1">Drag Pulse into Applications</text>
-</g>
-<path d="M273 220h24l10-24 16 49 13-36 6 11h45m-15-15 15 15-15 15" stroke="#b69aff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+svg+=`<path d="M273 220h24l10-24 16 49 13-36 6 11h45m-15-15 15 15-15 15" stroke="#b69aff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`
 for(const zoom of [1,2]){
- const render=new Resvg(svg,{fitTo:{mode:'zoom',value:zoom},font:{defaultFontFamily:process.platform==='darwin'?'Arial':'DejaVu Sans'}})
+ const render=new Resvg(svg,{fitTo:{mode:'zoom',value:zoom}})
  fs.writeFileSync(zoom===1?'backdrop.png':'backdrop@2x.png',render.render().asPng())
 }

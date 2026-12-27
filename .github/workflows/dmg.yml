@@ -61,5 +61,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           sha256sum -c Pulse-Mac-arm64.dmg.sha256
-          if gh release view mac-v1.4.2-beta.1 --json assets --jq '.assets[].name' | grep -Fxq Pulse-Mac-arm64.dmg; then exit 0; fi
-          gh release upload mac-v1.4.2-beta.1 Pulse-Mac-arm64.dmg Pulse-Mac-arm64.dmg.sha256
+          # Refresh only the original image with the instructional text.
+          digest=$(gh release view mac-v1.4.2-beta.1 --json assets --jq '.assets[] | select(.name=="Pulse-Mac-arm64.dmg") | .digest')
+          if [[ -n "$digest" && "$digest" != "sha256:69347d43da0c2422c0bed2676003ba7908324ef36d62bcb5bbd18a12f878632c" ]]; then exit 0; fi
+          gh release upload --clobber mac-v1.4.2-beta.1 Pulse-Mac-arm64.dmg Pulse-Mac-arm64.dmg.sha256
