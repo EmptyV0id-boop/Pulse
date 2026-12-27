@@ -1,8 +1,8 @@
-# Pulse for Apple silicon · 1.4.4 beta 1
+# Pulse for Apple silicon · 1.4.5 beta 1
 
 ## Pulse Setup
 
-[Download Pulse Setup for Apple silicon](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.4-beta.1/Pulse-Setup-Mac-arm64.zip) · [ZIP checksum](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.4-beta.1/Pulse-Setup-Mac-arm64.zip.sha256)
+[Download Pulse Setup for Apple silicon](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.5-beta.1/Pulse-Setup-Mac-arm64.zip) · [ZIP checksum](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.5-beta.1/Pulse-Setup-Mac-arm64.zip.sha256)
 
 1. Unzip the download and open **Pulse Setup.app**.
 2. Choose **All users** for `/Applications` or **Just me** for `~/Applications`. Choose **Just me** if you lack permission to write to the shared folder.
@@ -12,7 +12,7 @@ Setup leaves an existing Pulse.app in place. If you already have Pulse, use **Up
 
 ## Drag-and-drop alternative
 
-[Download Pulse-Setup-1.4.4-arm64.dmg](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.4-beta.1/Pulse-Setup-1.4.4-arm64.dmg) · [DMG checksum](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.4-beta.1/Pulse-Setup-1.4.4-arm64.dmg.sha256)
+[Download Pulse-Setup-1.4.5-arm64.dmg](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.5-beta.1/Pulse-Setup-1.4.5-arm64.dmg) · [DMG checksum](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.5-beta.1/Pulse-Setup-1.4.5-arm64.dmg.sha256)
 
 1. Open the disk image in Finder.
 2. Drag **Pulse** onto the **Applications** folder in the installer window.
@@ -30,6 +30,10 @@ This build has an ad hoc signature. It has no Developer ID or Apple notarization
 - Storage map reads file sizes in a folder you choose. The animated map shows logical file sizes, which can differ from space used on disk. Links are skipped and inaccessible files may be omitted.
 
 The interface and archive are tested separately. Hardware readings and launch on physical Macs remain unverified. Game FPS, frame times and separate VRAM readings are unavailable. Streamlabs output FPS measures the stream or recording.
+
+## New in 1.4.5
+
+The Settings gear matches the toolbar height. In Devices, choose **Replace paired phone** only when you want to disconnect the current phone. Choose **Add Mac to existing dashboard** to switch between computers from the same phone.
 
 ## New in 1.4.4
 
@@ -64,7 +68,7 @@ Open **Settings → Open at login** to enable menu-bar monitoring at sign-in. Ap
 - Open **Settings** to turn on **Keep running in the menu bar**. Close the window to continue serving readings while your Mac is awake. Use the Pulse menu to show the dashboard or quit. **Open at login** may require approval under System Settings → General → Login Items.
 - Top apps now includes Mac app icons. Paired viewers can see app names, icons and memory usage. Quitting apps remains a desktop action.
 - Connect your Mac and phone to Tailscale. Select **Devices → Enable mobile** and follow any Serve approval prompt. Pulse uses private HTTPS on port 8443. The Mac’s Tailscale DNS name may appear in public certificate logs.
-- Already have a phone dashboard? Update its host to Windows 1.19 or Mac 1.3 and reopen the dashboard. On the Mac select **Devices → Add this Mac → Get device code**. On the phone tap **Switch device → Add device** and enter a nickname, the Mac’s Pulse address and the code. This grants read-only access to an additional dashboard. **Additional dashboard → Revoke access** removes that link.
+- Already have a phone dashboard? Update its host to Windows 1.19 or Mac 1.3 and reopen the dashboard. On the Mac select **Devices → Add Mac to existing dashboard → Get device code**. On the phone tap **Switch device → Add device** and enter a nickname, the Mac’s Pulse address and the code. This grants read-only access to an additional dashboard. **Additional dashboard → Revoke access** removes that link.
 - For a new primary dashboard, choose **Pair a phone**, scan the QR code, add the page to your Home Screen, then choose **Get phone code** on the Mac and enter the code on your phone. This replaces any previous primary pairing. The Mac dashboard shows battery, cooling, core loads, unified memory, network, disk and Streamlabs readings as available. A directly paired phone can also set up the optional Scriptable widget.
 - **Choose folder** lets your directly paired phone request scans and see folder names and sizes within your selection. Access ends when you stop sharing, change pairing or quit. **Disable & unpair** turns off mobile access.
 
