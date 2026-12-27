@@ -46,8 +46,8 @@ jobs:
           length = int.from_bytes(data[offset:offset+4], "big")
           icons = plistlib.loads(data[offset+4:offset+4+length])
           alias = icons["backgroundImageAlias"]
-          assert b"/Volumes/Install Pulse" in alias and b"/.background/backdrop.png" in alias
-          assert 0 < icons["textSize"] < 0.5 and icons["labelOnBottom"]
+          assert b"/Volumes/Pulse Installer" in alias and b"/.background/backdrop.png" in alias
+          assert icons["textSize"] == 14 and icons["iconSize"] == 108 and icons["labelOnBottom"]
           assert icons["backgroundType"] == 2
           for name, x in [('Pulse.app', 160), ('Applications', 500)]:
               assert name.encode("utf-16be")+b"Ilocblob"+struct.pack(">III",16,x,188) in data
@@ -57,13 +57,13 @@ jobs:
           print(view)
           assert all(not view[key] for key in ("ShowToolbar","ShowSidebar","ShowStatusBar","ShowPathbar","ShowTabView"))
           PY
-          shasum -a 256 Install-Pulse-arm64.dmg > Install-Pulse-arm64.dmg.sha256
+          shasum -a 256 Pulse-Mac-Setup-arm64.dmg > Pulse-Mac-Setup-arm64.dmg.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: Pulse-DMG
           path: |
-            Install-Pulse-arm64.dmg
-            Install-Pulse-arm64.dmg.sha256
+            Pulse-Mac-Setup-arm64.dmg
+            Pulse-Mac-Setup-arm64.dmg.sha256
             backdrop.png
             packed.png
             finder-layout.bin
@@ -82,5 +82,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          sha256sum -c Install-Pulse-arm64.dmg.sha256
-          gh release upload mac-v1.4.2-beta.1 Install-Pulse-arm64.dmg Install-Pulse-arm64.dmg.sha256
+          sha256sum -c Pulse-Mac-Setup-arm64.dmg.sha256
+          gh release upload mac-v1.4.2-beta.1 Pulse-Mac-Setup-arm64.dmg Pulse-Mac-Setup-arm64.dmg.sha256
