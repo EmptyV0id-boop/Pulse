@@ -3,7 +3,7 @@
 <title>Pulse</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#090a0f;color:#f7f7ff;font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums;--a:#b29aff;--m:#58dcc9;--mut:#a4a5b9;--line:#282935;color-scheme:dark}
-main{max-width:1210px;margin:auto;padding:10px 28px 24px}header,.row,button{display:flex;align-items:center;gap:10px}header{margin-bottom:24px}header svg{width:37px}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-1px}h2{font-size:16px;letter-spacing:-.2px}small,p,.mut{color:var(--mut);font-size:13px}p{line-height:1.5}button{background:#1b1c27;border:1px solid #333442;border-radius:9px;color:var(--a);font:inherit;font-size:13px;padding:7px 12px;cursor:pointer;transition:background .2s}button:hover{background:#282936}button:active{scale:.98}
+main{max-width:1210px;margin:auto;padding:10px 28px 24px}header,.row,button{display:flex;align-items:center;gap:10px}header{margin-bottom:24px}header>svg{width:37px}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-1px}h2{font-size:16px;letter-spacing:-.2px}small,p,.mut{color:var(--mut);font-size:13px}p{line-height:1.5}button{background:#1b1c27;border:1px solid #333442;border-radius:9px;color:var(--a);font:inherit;font-size:13px;padding:7px 12px;cursor:pointer;transition:background .2s}button:hover{background:#282936}button:active{scale:.98}
 .push{margin-left:auto}#live{color:var(--m);font-size:13px}.row{min-height:32px}.info{margin-bottom:12px}.info b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}section,dialog{background:linear-gradient(130deg,#171820,#101117);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0;color:inherit}section svg{width:21px;height:21px;stroke:var(--c,var(--a));fill:none;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
 .usage{font-weight:700;letter-spacing:-2px;font-size:38px;color:var(--c);min-width:103px}.plot{width:100%;min-width:0;height:76px}.chart{margin:10px 0}.chart svg{width:100%;height:100%;stroke-width:1.8}
 .wide{grid-column:1/-1}.meter{height:8px;border-radius:5px;background:#2b2c37;overflow:hidden;margin:8px 0}.meter i{display:block;height:100%;width:0;background:var(--a);transition:width .45s;border-radius:inherit}#ram{font-size:21px}#panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}#panel>div{overflow:hidden}#panel.open{grid-template-rows:1fr}#apps{margin-top:14px}#apps .row{margin:9px 0}#apps b{font-size:13px}#apps button{padding:4px 10px}#apps span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#apps .meter{height:4px}#apps .meter i{background:#88baff}
@@ -28,7 +28,7 @@ dialog{width:min(760px,95vw);max-height:92vh}dialog::backdrop{background:#000a}d
 #updates{max-width:440px}
 #updates p{margin:14px 0}
 #updates button:disabled{opacity:.55}
-header button{white-space:nowrap}
+header button{white-space:nowrap;height:32px}
 @media(max-width:465px){header{flex-wrap:wrap}main{padding:10px}section{padding:14px}}
 #activity{width:min(94vw,680px);max-height:92vh;--tone:var(--a)}
 #activity h3{font-size:15px;margin:0}
@@ -142,18 +142,19 @@ section>.row:first-child{flex-wrap:wrap;gap:8px}
 :is(#mobile,#settings) button:focus-visible,:is(#mobile,#settings) summary:focus-visible{outline:2px solid var(--a);outline-offset:-2px}
 @media(prefers-reduced-motion:no-preference){:is(#mobile,#settings) .pane:not([hidden]),:is(#mobile,#settings) details[open]>.inside,:is(#mobile,#settings) #pairStep:not([hidden]){animation:deviceIn .18s ease-out}}
 @keyframes deviceIn{from{opacity:0;transform:translateY(4px)}}
-@media(max-width:460px){:is(#mobile,#settings) .pair{flex-direction:column}header{flex-wrap:wrap}
+@media(max-width:460px){:is(#mobile,#settings) .pair{flex-direction:column}}
+header{flex-wrap:wrap}
 @media(max-width:855px){header #chip{display:none}}
 @media(prefers-reduced-motion:no-preference){button{transition:transform .14s,background .15s}button:active{transform:scale(.96)}}
 .row h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .detailsBtn,#storage,#topApps{flex-shrink:0}
-#settingsBtn{padding:7px 9px}
+#settingsBtn{width:32px;justify-content:center;padding:0;flex:none}
 #settingsBtn svg{width:17px;height:17px}
 #settings .group{margin-top:6px}
 #settings h3{font-size:13px;color:var(--mut);margin:0 2px 9px;font-weight:500}
 </style>
 <main>
-<header><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#b878ff"/><stop offset="1" stop-color="#3918cb"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="23" fill="url(#g)"/><path d="M14 53H30L41 23L56 78L68 39L75 53H86" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg><h1>Pulse</h1><small id="chip">Apple silicon</small><span class="push" id="live">Connecting…</span><button id="devicesBtn">Devices</button><button id="runsBtn">Runs</button><button id="version" title="Mac updates">Updates</button><button id="pause">Pause</button><button id="settingsBtn" aria-label="Settings" title="Settings (⌘,)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M10 2h4l.5 2.3 2 .85 2-1.25 2.8 2.8-1.2 2 .8 2 2.1.4v3.8l-2.2.5-.8 2 1.2 2-2.8 2.8-2-1.2-2 .8-.4 2.2h-4l-.5-2.2-2-.8-2 1.2-2.8-2.8 1.2-2-.8-2L1 15V11l2.2-.4.8-2-1.2-2 2.8-2.8 2 1.2 2-.8Z" transform="translate(1.2 .3) scale(.9)"/></svg></button></header>
+<header><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#b878ff"/><stop offset="1" stop-color="#3918cb"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="23" fill="url(#g)"/><path d="M14 53H30L41 23L56 78L68 39L75 53H86" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg><h1>Pulse</h1><small id="chip">Apple silicon</small><span class="push" id="live">Connecting…</span><button id="devicesBtn">Devices</button><button id="runsBtn">Runs</button><button id="version" title="Mac updates">Updates</button><button id="pause">Pause</button><button id="settingsBtn" aria-label="Settings" title="Settings (⌘,)" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M10 2h4l.5 2.3 2 .85 2-1.25 2.8 2.8-1.2 2 .8 2 2.1.4v3.8l-2.2.5-.8 2 1.2 2-2.8 2.8-2-1.2-2 .8-.4 2.2h-4l-.5-2.2-2-.8-2 1.2-2.8-2.8 1.2-2-.8-2L1 15V11l2.2-.4.8-2-1.2-2 2.8-2.8 2 1.2 2-.8Z" transform="translate(1.2 .3) scale(.9)"/></svg></button></header>
 <div class="row info"><small>In focus</small><b id="focus">—</b><small class="push">Thermal state</small><b id="thermal">—</b></div>
 <div class="grid" id="grid">
 <section id="power" style="--c:var(--m)">
@@ -184,11 +185,11 @@ section>.row:first-child{flex-wrap:wrap;gap:8px}
 <div id="enableHelp" hidden><b>See your Mac on your phone</b>
 <p class="note">Connect both devices to Tailscale. Pulse uses private HTTPS on port 8443. Your Mac’s Tailscale DNS name may appear in public certificate logs.</p></div>
 <div id="links" class="group" hidden>
-<button class="choice" id="newPhone"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2 M11 18h2"/></svg></span><span><b id="pairLabel">Pair a phone</b><small>Scan a QR code to set up a dashboard</small></span></button>
-<button class="choice" id="addMac"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3z M12 17v4 M8 21h8"/></svg></span><span><b>Add this Mac</b><small>Use a dashboard you already have</small></span></button>
+<button class="choice" id="newPhone"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2 M11 18h2"/></svg></span><span><b id="pairLabel">Pair a phone</b><small id="pairHint">Start a new dashboard with a QR code</small></span></button>
+<button class="choice" id="addMac"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3z M12 17v4 M8 21h8"/></svg></span><span><b>Add Mac to existing dashboard</b><small>Switch between this Mac and your other computers</small></span></button>
 </div>
 <div class="group" id="manageGroup" hidden>
-<details id="linkedPanel" hidden><summary>Additional dashboard<span class="sub" id="viewerState"></span></summary><div class="inside"><p id="linked"></p><div class="tools"><button class="danger" data-phone="revoke-viewer">Revoke access</button></div></div></details>
+<details id="linkedPanel" hidden><summary>Dashboard access<span class="sub" id="viewerState"></span></summary><div class="inside"><p id="linked"></p><div class="tools"><button class="danger" data-phone="revoke-viewer">Revoke access</button></div></div></details>
 <details id="grant" hidden><summary>Storage scans<span class="sub" id="shareState"></span></summary><div class="inside"><p>Allow your paired phone to see folder names and sizes until Pulse quits. Files stay on this Mac.</p><p class="note" id="grantName"></p>
 <div class="tools"><button data-phone="share">Choose folder…</button><button data-phone="clear" hidden>Stop sharing</button></div></div></details>
 <details id="linkOptions"><summary>Connection settings</summary><div class="inside" id="linkInside">
@@ -311,7 +312,8 @@ function phoneStatus(d){
  mobileButton('off').hidden=!d.on
  if(d.qr)$('qr').src=d.qr
  else if(!ready)$('qr').removeAttribute('src')
- put('pairLabel',d.paired?'Pair a new phone':'Pair a phone')
+ put('pairLabel',d.paired?'Replace paired phone':'Pair a phone')
+ put('pairHint',d.paired?'Pair a new phone and disconnect the previous one':'Start a new dashboard with a QR code')
  $('linkedPanel').hidden=!d.viewer&&!d.viewerCode
  put('viewerState',d.viewer?'Linked':'Code active')
  put('linked',d.viewer||'A device code is active.')

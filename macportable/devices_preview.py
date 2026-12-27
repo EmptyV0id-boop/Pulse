@@ -16,6 +16,12 @@ with sync_playwright() as pw:
     def preview(name):
         assert page.locator('dialog[open]').evaluate('el=>el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight')
         page.locator('dialog[open]').screenshot(path=name+'.png')
+    for width in (930, 760, 440):
+        page.set_viewport_size(dict(width=width,height=650))
+        assert page.locator('#settingsBtn svg').evaluate('s=>s.getBoundingClientRect().width===17 && s.getBoundingClientRect().height===17')
+        assert page.locator('header button').evaluate_all('buttons=>buttons.every(b=>b.offsetHeight===32)')
+    page.set_viewport_size(dict(width=930,height=650))
+    page.locator('header').screenshot(path='toolbar.png')
     click('#devicesBtn')
     status(on=False)
     preview('disabled')
@@ -23,6 +29,8 @@ with sync_playwright() as pw:
     assert 'phone:on' in page.evaluate('events')
     active=dict(on=True,url="https://my-mac.example.com:8443/",notice="Private link ready",paired=True,viewer="Dashboard")
     status(**active)
+    assert page.inner_text('#pairLabel')=='Replace paired phone'
+    assert 'existing dashboard' in page.inner_text('#addMac')
     preview('mobile')
     click('#newPhone')
     status(**active,code="012345")
