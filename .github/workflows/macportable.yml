@@ -29,6 +29,19 @@ jobs:
           echo "$RUNNER_TEMP/$name" >> "$GITHUB_PATH"
       - name: Cross-compile, sign and verify app archive
         run: bash macportable/build.sh
+      - name: Exercise device settings and pairing screens
+        working-directory: macportable
+        run: |
+          pip install playwright
+          python3 devices_preview.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Devices
+          path: |
+            macportable/disabled.png
+            macportable/mobile.png
+            macportable/add.png
+            macportable/background.png
       - name: Release Apple silicon beta
         if: github.ref == 'refs/heads/main'
         env:

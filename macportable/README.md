@@ -1,4 +1,6 @@
-# Pulse for Apple silicon · 1.4.2 beta 1
+# Pulse for Apple silicon · 1.4.3 beta 1
+
+Devices now separates Mobile and Background. Choose Pair a phone or Add this Mac to see just the relevant instructions. Connection settings, shared folders and linked dashboards expand on demand.
 
 Download **Pulse-Mac-arm64.zip**, extract it and drag **Pulse.app** into Applications. Requires an Apple silicon Mac and macOS 14 or later. No developer tools, separate browser or helper service required.
 
@@ -29,15 +31,15 @@ The phone dashboard now keeps the same top edge while reconnecting, showing the 
 
 ## New in 1.3.1
 
-Open **Devices → Open at login** to enable menu-bar monitoring at sign-in. Approve Pulse in Login Items if prompted. With both settings on, every launch starts quietly. Use **Pulse → Show Pulse** in the menu bar to open the dashboard. Closing the window keeps sampling even with mobile sharing off. Choose **Quit Pulse** to stop until the next launch. Turn off **Open at login** to prevent future automatic starts.
+Open **Devices → Background → Open at login** to enable menu-bar monitoring at sign-in. Approve Pulse in Login Items if prompted. With both settings on, every launch starts quietly. Use **Pulse → Show Pulse** in the menu bar to open the dashboard. Closing the window keeps sampling even with mobile sharing off. Choose **Quit Pulse** to stop until the next launch. Turn off **Open at login** to prevent future automatic starts.
 
 ## New in 1.3.0
 
-- Open **Devices** to turn on **Keep running in the menu bar**. Close the window to continue serving readings while your Mac is awake. Use the Pulse menu to show the dashboard or quit. **Open at login** may require approval under System Settings → General → Login Items.
+- Open **Devices → Background** to turn on **Keep running in the menu bar**. Close the window to continue serving readings while your Mac is awake. Use the Pulse menu to show the dashboard or quit. **Open at login** may require approval under System Settings → General → Login Items.
 - Top apps now includes Mac app icons. Paired viewers can see app names, icons and memory usage. Quitting apps remains a desktop action.
-- Connect your Mac and phone to Tailscale. Select **Devices → Enable mobile** and follow any Serve approval prompt. Pulse uses private HTTPS on port 8443. The Mac’s Tailscale DNS name may appear in public certificate logs.
-- Already have a phone dashboard? Update its host to Windows 1.19 or Mac 1.3 and reopen the dashboard. On the Mac select **Device code**. On the phone tap **Switch device → Add device** and enter a nickname, the Mac’s Pulse address and the code. This grants read-only access to an additional dashboard. **Revoke device** removes that link.
-- For a new primary dashboard, scan the QR code, add the page to your Home Screen, then use **Phone code** in that app. This replaces any previous primary pairing. The Mac dashboard shows battery, cooling, core loads, unified memory, network, disk and Streamlabs readings as available. A directly paired phone can also set up the optional Scriptable widget.
+- Connect your Mac and phone to Tailscale. Select **Devices → Mobile → Enable mobile** and follow any Serve approval prompt. Pulse uses private HTTPS on port 8443. The Mac’s Tailscale DNS name may appear in public certificate logs.
+- Already have a phone dashboard? Update its host to Windows 1.19 or Mac 1.3 and reopen the dashboard. On the Mac select **Get device code**. On the phone tap **Switch device → Add device** and enter a nickname, the Mac’s Pulse address and the code. This grants read-only access to an additional dashboard. **Revoke device** removes that link.
+- For a new primary dashboard, scan the QR code, add the page to your Home Screen, then use **Get phone code** in that app. This replaces any previous primary pairing. The Mac dashboard shows battery, cooling, core loads, unified memory, network, disk and Streamlabs readings as available. A directly paired phone can also set up the optional Scriptable widget.
 - **Choose folder** lets your directly paired phone request scans and see folder names and sizes within your selection. Access ends when you stop sharing, change pairing or quit. **Disable & unpair** turns off mobile access.
 
 ## New in 1.2.1

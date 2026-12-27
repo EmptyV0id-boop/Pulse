@@ -96,15 +96,56 @@ section>.row:first-child{flex-wrap:wrap;gap:8px}
 #runs td:nth-child(2){color:var(--m)}
 @media(max-width:760px){header{flex-wrap:wrap}header small{display:none}}
 @media(max-width:520px){#runs{padding:12px}#runs table{font-size:11px}#runs td{overflow-wrap:anywhere}}
-#mobile{width:min(580px,96vw);overflow-wrap:anywhere}
-#mobile .row{flex-wrap:wrap;margin-bottom:10px}
-#mobile h2{margin:10px 0}
-#mobile p{line-height:1.5;user-select:text}
-#mobileURL,#pin,#mobileState{color:#c4afff;user-select:text}
-#links{border-top:1px solid var(--line);padding-top:14px}
-#qr{float:right;margin:0 0 12px 14px;border-radius:10px}
-#links .row{clear:both}
-#mobile [aria-pressed=true]{color:#6ce3c6;background:#14312c}
+#mobile{width:min(510px,94vw);padding:0;overflow-wrap:anywhere;background:#121319;box-shadow:0 25px 80px #0008}
+#mobile .head{padding:17px 20px 12px;position:sticky;top:0;z-index:1;background:#121319}
+#mobile h2{font-size:19px;letter-spacing:-.5px}
+#mobileDone{background:none;border:0;font-weight:600;padding-right:4px}
+#mobile .tabs{display:flex;padding:3px;border:1px solid var(--line);background:#0b0c11;border-radius:12px;margin-top:13px}
+#mobile .tabs button{flex:1;justify-content:center;gap:7px;border-color:transparent;color:var(--mut);background:transparent;font-weight:600}
+#mobile .tabs [aria-pressed=true]{background:#262335;border-color:#433958;color:#d2bfff}
+#mobile svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#mobile .pane{padding:3px 20px 20px}
+#mobile .group{border-radius:13px;border:1px solid #2b2c38;background:#191a22;margin-top:12px;overflow:hidden}
+#mobile .group>*+*{border-top:1px solid #2b2c38}
+#mobile .choice,#mobile .setting,#mobile summary{display:flex;align-items:center;width:100%;gap:12px;text-align:left;padding:14px}
+#mobile .choice{background:transparent;border:0;border-radius:0;color:inherit;font-size:14px}
+#mobile .choice+.choice{border-top:1px solid #2b2c38}
+#mobile .choice:hover,#mobile summary:hover{background:#242531}
+#mobile .glyph{display:grid;place-items:center;width:34px;height:34px;background:#2c2642;color:#bb9fff;border-radius:10px;flex:none}
+#mobile .choice+.choice .glyph{background:#1a3240;color:#80caff}
+#mobile small{display:block;margin-top:3px;font-size:12px;line-height:1.45}
+#mobile .choice:after,#mobile summary:after{content:"";height:6px;width:6px;border:solid var(--mut);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin:0 4px 0 auto;transition:transform .18s}
+#mobile summary{list-style:none;cursor:pointer;font-weight:500;font-size:13px}
+#mobile summary::-webkit-details-marker{display:none}
+#mobile details[open] summary:after{transform:rotate(135deg)}
+#mobile .inside{padding:0 14px 14px}
+#mobile .sub{font-size:12px;color:var(--mut);font-weight:400;margin-left:auto}
+#mobile summary:has(.sub):after{margin-left:0}
+#mobile .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#mobile p,#mobileURL,#pin{user-select:text;-webkit-user-select:text}
+#mobile p{line-height:1.5}
+#mobile .note{margin:12px 2px 0}
+#mobile .danger{color:#ffacb7;background:#311f2a;border-color:#512e3b}
+#mobile .primary{background:#b49aff;border-color:#b49aff;color:#191126;font-weight:600}
+#mobile .primary:hover{background:#c8b6ff}
+#mobile .stat{display:flex;align-items:center;gap:8px;margin:4px 2px 12px;color:var(--mut);font-size:13px}
+#mobile .stat:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:currentColor}
+#mobile .stat.ready{color:var(--m)}
+#mobile .switch{margin-left:auto;flex:none;position:relative;border-radius:30px;width:38px;height:23px;padding:0;background:#454654;border:0}
+#mobile .switch:after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:white;transition:transform .2s}
+#mobile .switch[aria-checked=true]{background:#865aea}
+#mobile .switch[aria-checked=true]:after{transform:translateX(15px)}
+#mobile .back{padding:0;border:0;background:none;margin:0 0 14px}
+#mobile .pair{display:flex;align-items:center;gap:16px;padding:15px}
+#qr{width:146px;height:146px;border-radius:10px;flex:none}
+#mobileURL{font-size:13px;line-height:1.45;color:#cdbaff;display:block;margin-top:10px}
+#pin{letter-spacing:4px;font-size:23px;color:#d5c6ff;font-weight:650}
+#mobile .codeBox{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px}
+#mobile .confirm{margin-top:12px;padding:12px;border:1px solid #653644;border-radius:12px}
+#mobile button:focus-visible,#mobile summary:focus-visible{outline:2px solid var(--a);outline-offset:-2px}
+@media(prefers-reduced-motion:no-preference){#mobile .pane:not([hidden]),#mobile details[open]>.inside,#mobile #pairStep:not([hidden]){animation:deviceIn .18s ease-out}}
+@keyframes deviceIn{from{opacity:0;transform:translateY(4px)}}
+@media(max-width:460px){#mobile .pair{flex-direction:column}#mobile .tabs button{padding:8px 4px}}
 header{flex-wrap:wrap}
 @media(max-width:855px){header #chip{display:none}}
 @media(prefers-reduced-motion:no-preference){button{transition:transform .14s,background .15s}button:active{transform:scale(.96)}}
@@ -134,30 +175,45 @@ header{flex-wrap:wrap}
 <section class="wide" id="streamCard" hidden style="--c:var(--m)"><div class="row"><svg viewBox="0 0 24 24"><path d="M3 4h18v13h-7l-4 4v-4H3zM9 8v5m6-5v5"/></svg><h2>Streamlabs Desktop</h2><small class="push" id="slStatus"></small></div><div class="rates"><div><small>Output</small><b id="slFPS"></b></div><div><small>Bitrate</small><b id="slRate"></b></div><div><small>Skipped / dropped</small><b id="slLoss"></b></div></div></section>
 </div><footer>Temperatures average available chip sensors. Battery power measures flow at the battery. Memory use is estimated. A dash means a reading isn’t available.</footer>
 </main>
-<dialog id="mobile">
-<div class="row"><h2>Devices &amp; background</h2><button class="push" id="mobileDone">Done</button></div>
-<div class="row"><b>Keep running in the menu bar</b><button class="push" data-phone="background">Off</button></div>
-<div class="row"><b>Open at login</b><button class="push" data-phone="login">Off</button></div>
-<p id="startupHelp">Open at login also enables background monitoring. With both on, Pulse starts in the menu bar.</p>
-<div class="row"><button data-phone="settings">Open Login Items…</button><span id="loginNote" role="status"></span></div>
-<h2>Mobile dashboard</h2>
-<p>Connect your Mac and phone to Tailscale. Sharing is off by default. Enabling it uses private HTTPS on port 8443. The Mac’s Tailscale DNS name can appear in public certificate logs.</p>
-<p id="mobileState" role="status"></p>
-<div class="row"><button data-phone="on">Enable mobile</button><button data-phone="off" hidden>Disable &amp; unpair</button></div>
-<div id="links" hidden>
-<img alt="Pulse dashboard QR code" id="qr" width="146" height="146">
-<b id="mobileURL"></b>
-<p>For a new dashboard, scan the QR code, add the page to your Home Screen and enter a phone code there. This replaces the previous phone pairing.</p>
-<p>Already using Pulse? Tap Switch device → Add device on your phone. Use this address and a device code. This shares readings and top apps with one additional dashboard.</p>
-<div class="row"><button data-phone="code">Phone code</button><button data-phone="viewer-code">Device code</button><button data-phone="revoke-viewer" hidden>Revoke device</button></div>
-<p id="pin" role="status"></p><p id="linked"></p>
-<div id="grant" hidden>
-<b>Phone storage scans</b>
-<p>Allow your paired dashboard to scan one folder and see relative folder names and sizes until Pulse quits. Files stay on the Mac.</p>
-<p id="grantName"></p>
-<div class="row"><button data-phone="share">Choose folder…</button><button data-phone="clear" hidden>Stop sharing folder</button></div>
+<dialog id="mobile" aria-labelledby="deviceTitle">
+<div class="head"><div class="row"><h2 id="deviceTitle">Devices</h2><button class="push" id="mobileDone">Done</button></div>
+<div class="tabs" role="group" aria-label="Settings">
+<button id="dashTab" aria-controls="dashPane" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2 M11 18h2"/></svg>Mobile</button>
+<button id="bgTab" aria-controls="bgPane" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z M4 10h16 M7 7.5h1 M11 7.5h1"/></svg>Background</button>
+</div></div>
+<div id="dashPane" class="pane">
+<div id="mobileState" role="status" class="stat">Checking connection…</div>
+<div id="deviceHome">
+<div id="enableHelp" hidden><b>See your Mac on your phone</b>
+<p class="note">Connect both devices to Tailscale. Pulse uses private HTTPS on port 8443. Your Mac’s Tailscale DNS name may appear in public certificate logs.</p></div>
+<div id="links" class="group" hidden>
+<button class="choice" id="newPhone"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2 M11 18h2"/></svg></span><span><b id="pairLabel">Pair a phone</b><small>Scan a QR code to set up a dashboard</small></span></button>
+<button class="choice" id="addMac"><span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3z M12 17v4 M8 21h8"/></svg></span><span><b>Add this Mac</b><small>Use a dashboard you already have</small></span></button>
 </div>
-</div></dialog>
+<div class="group" id="manageGroup" hidden>
+<details id="linkedPanel" hidden><summary>Additional dashboard<span class="sub" id="viewerState"></span></summary><div class="inside"><p id="linked"></p><div class="tools"><button class="danger" data-phone="revoke-viewer">Revoke access</button></div></div></details>
+<details id="grant" hidden><summary>Storage scans<span class="sub" id="shareState"></span></summary><div class="inside"><p>Allow your paired phone to see folder names and sizes until Pulse quits. Files stay on this Mac.</p><p class="note" id="grantName"></p>
+<div class="tools"><button data-phone="share">Choose folder…</button><button data-phone="clear" hidden>Stop sharing</button></div></div></details>
+<details id="linkOptions"><summary>Connection settings</summary><div class="inside" id="linkInside">
+<p>Keep Tailscale connected on both devices. Private HTTPS uses port 8443. Your Mac’s Tailscale DNS name may appear in public certificate logs.</p>
+<div class="tools" id="linkActions"><button data-phone="on">Enable mobile</button><button class="danger" data-phone="off" hidden>Disable &amp; unpair</button></div></div></details></div>
+<div id="confirmPhone" class="confirm" hidden><b id="confirmTitle"></b><p class="note" id="confirmInfo"></p><div class="tools"><button id="cancelPhone">Cancel</button><button class="danger" id="commitPhone">Confirm</button></div></div>
+</div>
+<div id="pairStep" hidden>
+<button class="back" id="pairBack">‹ All devices</button>
+<div class="group pair"><img alt="Pulse dashboard QR code" id="qr" width="146" height="146" hidden><div><b id="pairTitle"></b><p class="note" id="pairGuide"></p><span id="mobileURL"></span></div></div>
+<p id="pairWarning" class="note"></p>
+<div class="codeBox"><button class="primary" data-phone="code">Get phone code</button><button class="primary" data-phone="viewer-code">Get device code</button><div id="pinWrap" hidden><div id="pin" role="status"></div><small>Valid for 3 minutes or 5 attempts</small></div></div>
+</div></div>
+<div id="bgPane" class="pane" hidden>
+<div class="group">
+<div class="setting"><div><b>Keep running in menu bar</b><small>Monitor your Mac after closing the window.</small></div><button class="switch" role="switch" aria-label="Keep running in menu bar" aria-checked="false" data-phone="background"></button></div>
+<div class="setting"><div><b>Open at login</b><small>Start Pulse when you sign in.</small></div><button class="switch" role="switch" aria-label="Open at login" aria-checked="false" data-phone="login"></button></div>
+</div>
+<p class="note" id="startupHelp"></p>
+<div class="tools"><button data-phone="settings">Open Login Items…</button><span id="loginNote" role="status"></span></div>
+</div>
+</dialog>
 <dialog id="runs" aria-labelledby="runsTitle">
 <div class="row"><h2 id="runsTitle">Hardware runs</h2><button class="push" id="runsDone">Done</button></div>
 <p>Start a capture, then switch to your game or stream. Pulse keeps the last six runs in memory until you quit. Pausing or sleeping interrupts a run.</p>
@@ -195,31 +251,98 @@ header{flex-wrap:wrap}
 const $=id=>document.getElementById(id),post=s=>window.webkit.messageHandlers.pulse.postMessage(s)
 const put=(id,s)=>$(id).textContent=s
 const mobileButton=action=>document.querySelector('[data-phone="'+action+'"]')
+let deviceMode='',deviceData={},pendingDeviceAction=''
 function loginNote(s){put('loginNote',s)}
-function phoneError(){put('mobileState','Could not save mobile settings. Retry.')}
+function phoneError(){put('mobileState','Could not save mobile settings. Retry.');$('mobileState').classList.remove('ready')}
+function hideConfirm(){pendingDeviceAction='';$('confirmPhone').hidden=true}
+function deviceTab(bg){
+ hideConfirm()
+ $('dashPane').hidden=bg
+ $('bgPane').hidden=!bg
+ $('dashTab').setAttribute('aria-pressed',!bg)
+ $('bgTab').setAttribute('aria-pressed',bg)
+ $('mobile').scrollTop=0
+}
+function pairView(mode){
+ hideConfirm()
+ deviceMode=mode
+ $('deviceHome').hidden=!!mode
+ $('pairStep').hidden=!mode
+ $('mobile').scrollTop=0
+ if(mode){drawPair(deviceData);$('pairBack').focus()}
+ else put('pin','')
+}
+function drawPair(d){
+ const first=deviceMode==='phone',code=first?d.code:d.viewerCode
+ $('qr').hidden=!first||!$('qr').hasAttribute('src')
+ put('pairTitle',first?'Set up your phone':'Add this Mac to your dashboard')
+ put('pairGuide',first?'Scan the QR code or open this address. Add the page to your Home Screen, then enter a phone code.':'On your phone, tap Switch device → Add device. Enter this address and a device code.')
+ put('mobileURL',d.url||'')
+ put('pairWarning',first?(d.paired?'Pairing a new phone replaces the current pairing.':'Keep Tailscale connected on both devices.'):'This shares readings and top apps with one additional dashboard.')
+ mobileButton('code').hidden=!first
+ mobileButton('viewer-code').hidden=first
+ $('pinWrap').hidden=!code
+ if($('pin').textContent!==(code||''))put('pin',code||'')
+}
 function phoneStatus(d){
- for(const key of ['login','background']){
-  const b=mobileButton(key);b.textContent=d[key]?'On':'Off';b.setAttribute('aria-pressed',!!d[key])
- }
- if(d.pending)mobileButton('login').textContent='Cancel request'
- put('startupHelp',d.pending?'macOS approval needed. Open Login Items and allow Pulse.':d.background?(d.login?'Pulse starts in the menu bar. Choose Show Pulse to open the dashboard.':'Closing this window keeps Pulse running. Turn on Open at login to start in the menu bar.'):(d.login?'Pulse opens its window at login. Turn on background monitoring to start in the menu bar.':'Open at login also enables background monitoring. With both on, Pulse starts in the menu bar.'))
- put('mobileState',!d.on?'Sharing is off':d.live?'Phone connected':d.notice)
+ deviceData=d
+ for(const key of ['login','background'])mobileButton(key).setAttribute('aria-checked',!!d[key])
+ const login=mobileButton('login')
+ login.classList.toggle('switch',!d.pending)
+ login.textContent=d.pending?'Cancel request':''
+ login.setAttribute('aria-label',d.pending?'Cancel login request':'Open at login')
+ login.setAttribute('role',d.pending?'button':'switch')
+ if(d.pending)login.removeAttribute('aria-checked')
+ put('startupHelp',d.pending?'Allow Pulse in Login Items to finish setup.':d.login?(d.background?'Pulse starts in the menu bar. Choose Show Pulse to open the window.':'Pulse opens its window at login.'):'Enabling Open at login also turns on menu bar monitoring.')
+ const ready=!!(d.on&&d.url)
+ const status=!d.on?'Sharing is off':d.live?'Phone connected':d.notice||'Connecting…'
+ if($('mobileState').textContent!==status)put('mobileState',status)
+ $('mobileState').classList.toggle('ready',ready)
+ $('enableHelp').hidden=!!d.on
+ $('manageGroup').hidden=!d.on
+ $('links').hidden=!ready
+ const target=d.on?'linkInside':'enableHelp'
+ if($('linkActions').parentElement.id!==target)$(target).append($('linkActions'))
+ mobileButton('on').classList.toggle('primary',!d.on)
  mobileButton('on').textContent=d.on?'Restart link':'Enable mobile'
  mobileButton('off').hidden=!d.on
- $('links').hidden=!d.url
  if(d.qr)$('qr').src=d.qr
- put('mobileURL',d.url||'')
- put('pin',d.code||d.viewerCode?(d.code?'Phone code ':'Device code ')+(d.code||d.viewerCode)+' · 3 minutes or 5 attempts':'')
- put('linked',d.viewer?'Linked to '+d.viewer:'')
- mobileButton('revoke-viewer').hidden=!d.viewer&&!d.viewerCode
+ else if(!ready)$('qr').removeAttribute('src')
+ put('pairLabel',d.paired?'Pair a new phone':'Pair a phone')
+ $('linkedPanel').hidden=!d.viewer&&!d.viewerCode
+ put('viewerState',d.viewer?'Linked':'Code active')
+ put('linked',d.viewer||'A device code is active.')
  $('grant').hidden=!d.paired
+ put('shareState',d.folder?'Sharing':'Off')
  put('grantName',d.folder||'No folder shared')
  mobileButton('clear').hidden=!d.folder
+ if(!d.on)hideConfirm()
+ if(deviceMode){if(!ready)pairView('');else drawPair(d)}
 }
-$('devicesBtn').onclick=()=>{$('mobile').showModal();post('phone:status')}
+$('dashTab').onclick=()=>deviceTab(false)
+$('bgTab').onclick=()=>deviceTab(true)
+$('newPhone').onclick=()=>pairView('phone')
+$('addMac').onclick=()=>pairView('mac')
+$('pairBack').onclick=()=>{const from=deviceMode;pairView('');$(from==='phone'?'newPhone':'addMac').focus()}
+$('devicesBtn').onclick=()=>{deviceTab(false);$('mobile').showModal();post('phone:status')}
 $('mobileDone').onclick=()=>$('mobile').close()
-$('mobile').onclose=()=>put('pin','')
-for(const b of document.querySelectorAll('[data-phone]'))b.onclick=()=>{loginNote('');post('phone:'+b.dataset.phone)}
+$('mobile').onclose=()=>{pairView('');for(const el of $('mobile').querySelectorAll('details'))el.open=false}
+$('cancelPhone').onclick=hideConfirm
+$('commitPhone').onclick=()=>{const action=pendingDeviceAction;hideConfirm();if(action)post('phone:'+action)}
+for(const b of document.querySelectorAll('[data-phone]'))b.onclick=()=>{
+ loginNote('')
+ const action=b.dataset.phone
+ if(action==='off'||action==='revoke-viewer'){
+  pendingDeviceAction=action
+  put('confirmTitle',action==='off'?'Disable mobile sharing?':'Revoke dashboard access?')
+  put('confirmInfo',action==='off'?'Disconnect all paired devices and stop folder sharing.':'Disconnect the additional dashboard and cancel its code.')
+  $('confirmPhone').hidden=false
+  $('cancelPhone').focus()
+  return
+ }
+ hideConfirm()
+ post('phone:'+action)
+}
 setInterval(()=>{if($('mobile').open)post('phone:status')},2000)
 function node(tag,label){const n=document.createElement(tag);if(label!=null)n.textContent=label;return n}
 function bytes(n){if(n==null)return '—';let i=0;while(n>=1000&&i<4){n/=1000;i++}return Number(n.toFixed(n<10?2:1))+' '+['B','KB','MB','GB','TB'][i]}
