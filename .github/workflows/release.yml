@@ -15,6 +15,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check release numbering
+        shell: bash
+        run: |
+          version=$(tr -d '\r\n' < VERSION)
+          [[ "$version" =~ ^(0|[1-9][0-9]*)\.[0-9]\.(0|[1-9][0-9]*)$ ]] || { echo 'Use a single minor digit. After x.9 use the next major version.'; exit 1; }
       - uses: actions/setup-go@v5
         with:
           go-version: stable
@@ -52,5 +57,4 @@ jobs:
         run: |
           set -eu
           version=$(tr -d '\r\n' < VERSION)
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           gh release create "v$version" Pulse-Setup-x64.exe Pulse-Setup-x64.sha256 Pulse.exe SHA256.txt Pulse-Windows-x64.zip --target "$GITHUB_SHA" --title "Pulse $version" --notes-file RELEASE.md

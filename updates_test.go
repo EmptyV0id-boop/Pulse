@@ -12,6 +12,15 @@ import (
 	"testing"
 )
 
+func TestVersionRollover(t *testing.T) {
+	for _, pair := range [][2]string{{"1.9.0", "2.0.0"}, {"1.22.0", "3.2.0"}, {"3.9.12", "4.0.0"}, {"4.0.9", "4.0.10"}} {
+		old, next := pair[0], pair[1]
+		if !newer("v"+next, old) || newer("v"+old, next) {
+			t.Fatalf("incorrect ordering for %s and %s", old, next)
+		}
+	}
+}
+
 func TestRelease(t *testing.T) {
 	for _, tag := range []string{"v1.3.0", "v1.2.9", "v1.4.0-beta", "v1.04.0", "../../"} {
 		if newer(tag, "1.3.0") {

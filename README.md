@@ -129,7 +129,7 @@ GOOS=windows GOARCH=amd64 go vet ./...
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-H windowsgui -s -w" -o Pulse.exe .
 ```
 
-The release workflow runs on main when VERSION changes. Use a new numeric major.minor.patch version and update RELEASE.md in the same commit. A release requires passing tests and Windows vet/build checks. The tests use synthetic readings and temporary files. Verify hardware and the update cycle on Windows.
+The release workflow runs on main when VERSION changes. Update RELEASE.md in the same commit. On both platforms use major.minor.patch with a single minor digit. For a feature release after x.9, increment the major number and reset the rest to zero (3.9.2 → 4.0.0). Fixes increment only the patch number. Keep old tags for compatibility. Windows moved from 1.22.0 to 3.2.0. Mac keeps its mac-v prefix and -beta.N suffix. A release requires passing tests and Windows vet/build checks. The tests use synthetic readings and temporary files. Verify hardware and the update cycle on Windows.
 
 
 iPhone widgets
