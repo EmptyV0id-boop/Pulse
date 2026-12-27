@@ -1,0 +1,69 @@
+name: Pulse Mac disk image
+on:
+  push:
+    branches: [main]
+    paths: ['installer-mac/**', '.github/workflows/dmg.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch and validate the published app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download mac-v1.4.2-beta.1 -p Pulse-Mac-arm64.zip
+          echo "101a06f4fe9eb8c3f85e932b227649b46a0a82da0133c73f5bc72282e3a69312  Pulse-Mac-arm64.zip" | shasum -a 256 -c -
+          ditto -x -k Pulse-Mac-arm64.zip .
+          codesign --verify --deep --strict Pulse.app
+      - name: Build Retina Finder layout
+        run: |
+          npm install --no-save --ignore-scripts @resvg/resvg-js@2.6.2
+          node installer-mac/background.cjs
+          python3 -m venv .tools
+          .tools/bin/pip install dmgbuild==1.6.7
+          .tools/bin/dmgbuild -s installer-mac/settings.py "Pulse" Pulse-Mac-arm64.dmg
+      - name: Verify and mount disk image
+        run: |
+          hdiutil verify Pulse-Mac-arm64.dmg
+          m="$RUNNER_TEMP/check"
+          mkdir "$m"
+          hdiutil attach -readonly -nobrowse -mountpoint "$m" Pulse-Mac-arm64.dmg
+          trap 'hdiutil detach "$m"' EXIT
+          test -s "$m/.DS_Store"
+          test "$(readlink "$m/Applications")" = "/Applications"
+          test -x "$m/Pulse.app/Contents/MacOS/Pulse"
+          codesign --verify --deep --strict "$m/Pulse.app"
+          diff -r Pulse.app "$m/Pulse.app"
+          ls -la "$m"
+          shasum -a 256 Pulse-Mac-arm64.dmg > Pulse-Mac-arm64.dmg.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pulse-DMG
+          path: |
+            Pulse-Mac-arm64.dmg
+            Pulse-Mac-arm64.dmg.sha256
+            backdrop.png
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Pulse-DMG
+      - name: Add installer to existing Apple silicon release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum -c Pulse-Mac-arm64.dmg.sha256
+          gh release upload mac-v1.4.2-beta.1 Pulse-Mac-arm64.dmg Pulse-Mac-arm64.dmg.sha256

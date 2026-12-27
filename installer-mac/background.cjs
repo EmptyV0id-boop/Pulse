@@ -1,0 +1,29 @@
+// Generate the Finder backdrop at 1x and 2x. Finder supplies both real icons.
+const fs = require('node:fs')
+const { Resvg } = require('@resvg/resvg-js')
+let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="660" height="420">
+<defs>
+ <linearGradient id="line"><stop stop-color="#ac78ff"/><stop offset="0.5" stop-color="#8341ff" stop-opacity=".13"/><stop offset="1" stop-color="#b38bff"/></linearGradient>
+ <radialGradient id="light"><stop stop-color="#6230c6" stop-opacity=".32"/><stop offset="1" stop-color="#6536b7" stop-opacity="0"/></radialGradient>
+ <radialGradient id="orb" cx="55%" cy="57%" r="58%"><stop stop-color="#0b0815"/><stop offset=".55" stop-color="#20133b"/><stop offset=".86" stop-color="#713dca"/><stop offset="1" stop-color="#e5d7ff"/></radialGradient>
+</defs>
+<rect width="660" height="420" fill="#08070e"/>
+<ellipse cx="330" cy="390" rx="440" ry="270" fill="url(#light)"/>
+<ellipse cx="330" cy="-25" rx="295" ry="150" fill="url(#light)"/>`
+for (let i=0;i<42;i++){
+ const f=i/41
+ svg+=`<path d="M-5 ${307+80*f} C130 ${465-176*f} 172 ${254+98*f} 330 ${363+22*f} S540 ${260+188*f} 666 ${346-70*f}" stroke="url(#line)" stroke-width=".8" stroke-opacity=".55" fill="none"/>`
+}
+for(const [x,y,r] of [[63,76,15],[107,115,5],[588,101,21],[614,64,6],[44,292,7],[592,377,10]]){
+ svg+=`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#orb)"/><ellipse cx="${x-r*.34}" cy="${y-r*.67}" rx="${r*.23}" ry="${r*.09}" fill="#f1eaff" opacity=".64"/>`
+}
+svg+=`<g text-anchor="middle" font-family="Arial">
+<text x="330" y="79" font-weight="bold" font-size="36" fill="#faf7ff">Install Pulse</text>
+<text x="330" y="114" font-size="17" fill="#cdbdf1">Drag Pulse into Applications</text>
+</g>
+<path d="M273 220h24l10-24 16 49 13-36 6 11h45m-15-15 15 15-15 15" stroke="#b69aff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`
+for(const zoom of [1,2]){
+ const render=new Resvg(svg,{fitTo:{mode:'zoom',value:zoom},font:{defaultFontFamily:process.platform==='darwin'?'Arial':'DejaVu Sans'}})
+ fs.writeFileSync(zoom===1?'backdrop.png':'backdrop@2x.png',render.render().asPng())
+}

@@ -1,0 +1,15 @@
+format = 'UDZO'
+files = ['Pulse.app']
+symlinks = {'Applications': '/Applications'}
+icon = 'Pulse.app/Contents/Resources/Pulse.icns'
+background = 'backdrop.png'
+window_rect = ((160, 140), (660, 420))
+icon_locations = {'Pulse.app': (160, 220), 'Applications': (500, 220)}
+icon_size = 108
+text_size = 14
+default_view = 'icon-view'
+show_toolbar = False
+show_sidebar = False
+show_status_bar = False
+show_pathbar = False
+arrange_by = None
