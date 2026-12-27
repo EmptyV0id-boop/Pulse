@@ -68,3 +68,25 @@ jobs:
         run: |
           sha256sum -c Pulse-Setup-Mac-arm64.zip.sha256
           gh release upload mac-v1.4.2-beta.1 Pulse-Setup-Mac-arm64.zip Pulse-Setup-Mac-arm64.zip.sha256
+
+  smoke:
+    needs: publish
+    runs-on: macos-15
+    timeout-minutes: 5
+    steps:
+      - name: Verify signature and open the packaged window
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          test "$(uname -m)" = arm64
+          gh release download mac-v1.4.2-beta.1 -p 'Pulse-Setup-Mac-arm64.zip*'
+          shasum -a 256 -c Pulse-Setup-Mac-arm64.zip.sha256
+          ditto -x -k Pulse-Setup-Mac-arm64.zip .
+          codesign --verify --strict --verbose=2 'Pulse Setup.app'
+          'Pulse Setup.app/Contents/MacOS/Setup' &
+          pid=$!
+          sleep 6
+          kill -0 "$pid"
+          osascript -l JavaScript -e 'ObjC.import("CoreGraphics");let rows=ObjC.deepUnwrap($.CGWindowListCopyWindowInfo(1,0));if(!rows.some(w=>w.kCGWindowOwnerPID==='"$pid"'&&w.kCGWindowBounds.Width>=670))throw Error("Missing setup window")'
+          kill "$pid"

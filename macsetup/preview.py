@@ -9,7 +9,8 @@ with sync_playwright() as p:
  page.screenshot(path='ready.png')
  page.get_by_text('Just me').click()
  page.get_by_text('Install Pulse →').click()
- page.wait_for_function('window.sent==="mine"')
+ page.wait_for_timeout(500)
+ assert page.evaluate('window.sent')=='mine'
  for s in ['permission','error','exists','openError','done']:
   page.evaluate("render('%s')"%s)
   assert page.evaluate('document.querySelector(".actions").getBoundingClientRect().bottom < document.querySelector("footer").getBoundingClientRect().top')
