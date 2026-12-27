@@ -1,0 +1,70 @@
+name: Pulse Setup for macOS
+on:
+  push:
+    branches: [main]
+    paths: ['macsetup/**', '.github/workflows/setup.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.4'
+          cache: false
+      - name: Install packaging tools
+        run: |
+          name=apple-codesign-0.29.0-x86_64-unknown-linux-musl
+          curl -fLsS --retry 3 "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign/0.29.0/$name.tar.gz" -o "$RUNNER_TEMP/tool.tar.gz"
+          echo "dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002  $RUNNER_TEMP/tool.tar.gz" | sha256sum -c -
+          tar -C "$RUNNER_TEMP" -xf "$RUNNER_TEMP/tool.tar.gz" "$name/rcodesign"
+          echo "$RUNNER_TEMP/$name" >> "$GITHUB_PATH"
+      - name: Validate and bundle Pulse
+        working-directory: macsetup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download mac-v1.4.2-beta.1 -p Pulse-Mac-arm64.zip
+          echo "101a06f4fe9eb8c3f85e932b227649b46a0a82da0133c73f5bc72282e3a69312  Pulse-Mac-arm64.zip" | sha256sum -c -
+          python3 ../macportable/verify.py
+          cp ../macportable/go.{mod,sum} .
+          go mod download
+          go mod verify
+          go test -buildvcs=false .
+          GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go vet -buildvcs=false .
+          python3 package.py
+          sha256sum Pulse-Setup-Mac-arm64.zip > Pulse-Setup-Mac-arm64.zip.sha256
+      - name: Check setup screens and control events
+        working-directory: macsetup
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ui"
+          "$RUNNER_TEMP/ui/bin/pip" install playwright
+          "$RUNNER_TEMP/ui/bin/python" preview.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SetupPreview
+          path: macsetup/*.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PulseSetup
+          path: macsetup/Pulse-Setup-Mac-arm64.zip*
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PulseSetup
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum -c Pulse-Setup-Mac-arm64.zip.sha256
+          gh release upload mac-v1.4.2-beta.1 Pulse-Setup-Mac-arm64.zip Pulse-Setup-Mac-arm64.zip.sha256
