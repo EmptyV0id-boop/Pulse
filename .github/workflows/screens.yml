@@ -1,0 +1,26 @@
+name: Render generic Pulse screenshots
+on:
+  push:
+    branches: [docs/generic-pulse-previews]
+    paths: ['docs/demo.py', '.github/workflows/screens.yml']
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install playwright pillow
+          sudo apt-get install -y imagemagick
+          python -m playwright install chromium --only-shell
+          python docs/demo.py
+          mkdir -p docs/screens
+          for name in cpu ram dash phone mac; do
+            convert "/tmp/$name.png" -strip -quality 94 "docs/screens/$name.webp"
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f docs/screens/*.webp
+          git commit -m "Capture model-free app interfaces with synthetic readings"
+          git push origin HEAD:docs/generic-pulse-previews
