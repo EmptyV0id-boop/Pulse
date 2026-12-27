@@ -37,7 +37,8 @@ jobs:
           julia installer-mac/package.jl
           identify packed.png
           test "$(identify -format '%w %h %U' packed.png)" = "740 500 Undefined"
-          test "$(convert packed.png -crop 520x32+70+244 +repage -colorspace Gray -format '%[fx:maxima]' info:)" = 0
+          convert packed.png -crop 520x32+70+244 +repage -alpha off -depth 8 rgb:captions.rgb
+          python3 -c 'assert open("captions.rgb","rb").read() == bytes(520*32*3)'
           python3 - <<'PY'
           import plistlib, struct
           data = open("finder-layout.bin","rb").read()
