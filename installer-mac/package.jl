@@ -2,7 +2,10 @@ using DmgPack
 root = mktempdir()
 cp("Pulse.app", joinpath(root,"Pulse.app"))
 layout = VolumeLayout(; background="background.tiff", window_size=(660,420),
-    app_position=(160,220), applications_position=(500,220), iconSize=108, textSize=14,
+    app_position=(160,188), applications_position=(500,188), iconSize=108, textSize=14,
+    ShowSidebar=false, ContainerShowSidebar=false, ShowToolbar=false,
+    ShowStatusBar=false, ShowPathbar=false, ShowTabView=false,
+    backgroundColorRed=8/255, backgroundColorGreen=7/255, backgroundColorBlue=14/255,
     icon="Pulse.app/Contents/Resources/Pulse.icns")
 DmgPack.stage(layout,root; volume_name="Pulse")
 image = "Pulse-Mac-arm64.dmg"
@@ -15,3 +18,6 @@ DmgPack.unpack(image,check)
 app = joinpath(check,"Pulse.app")
 run(`diff -r Pulse.app $app`)
 @assert stat(joinpath(app,"Contents/MacOS/Pulse")).mode & 0o111 != 0
+
+cp(joinpath(check,".DS_Store"), "finder-layout.bin")
+cp(only(readdir(joinpath(check,".background"); join=true)), "packed.tiff")

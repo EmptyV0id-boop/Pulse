@@ -28,8 +28,8 @@ jobs:
           node installer-mac/background.cjs
           sudo apt-get update -qq
           sudo apt-get install -y imagemagick
-          convert '(' backdrop.png -units PixelsPerInch -density 72 ')' '(' backdrop@2x.png -units PixelsPerInch -density 144 ')' -alpha off -depth 8 -type TrueColor -compress LZW background.tiff
-          identify background.tiff
+          # One Retina representation prevents a 660px frame being read at 144 dpi.
+          convert backdrop@2x.png -alpha off -depth 8 -type TrueColor -units PixelsPerInch -density 144 -compress LZW background.tiff
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.11'
@@ -37,6 +37,19 @@ jobs:
         run: |
           julia -e 'using Pkg; Pkg.add(PackageSpec(name="DmgPack", version="0.2"))'
           julia installer-mac/package.jl
+          identify packed.tiff
+          test "$(identify -format '%w %h %x %y %U' packed.tiff)" = "1320 840 144 144 PixelsPerInch"
+          python3 - <<'PY'
+          import plistlib, struct
+          data = open("finder-layout.bin","rb").read()
+          for name, x in [('Pulse.app', 160), ('Applications', 500)]:
+              assert name.encode("utf-16be")+b"Ilocblob"+struct.pack(">III",16,x,188) in data
+          start = data.index(b"bwspblob")+8
+          size = int.from_bytes(data[start:start+4], "big")
+          view = plistlib.loads(data[start+4:start+4+size])
+          print(view)
+          assert all(not view[key] for key in ("ShowToolbar","ShowSidebar","ShowStatusBar","ShowPathbar","ShowTabView"))
+          PY
           shasum -a 256 Pulse-Mac-arm64.dmg > Pulse-Mac-arm64.dmg.sha256
       - uses: actions/upload-artifact@v4
         with:
@@ -45,6 +58,8 @@ jobs:
             Pulse-Mac-arm64.dmg
             Pulse-Mac-arm64.dmg.sha256
             backdrop.png
+            packed.tiff
+            finder-layout.bin
   publish:
     if: github.ref == 'refs/heads/main'
     needs: image
@@ -61,7 +76,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           sha256sum -c Pulse-Mac-arm64.dmg.sha256
-          # Refresh only the original image with the instructional text.
+          # Refresh only the previous half-size background.
           digest=$(gh release view mac-v1.4.2-beta.1 --json assets --jq '.assets[] | select(.name=="Pulse-Mac-arm64.dmg") | .digest')
-          if [[ -n "$digest" && "$digest" != "sha256:69347d43da0c2422c0bed2676003ba7908324ef36d62bcb5bbd18a12f878632c" ]]; then exit 0; fi
+          if [[ -n "$digest" && "$digest" != "sha256:bee4f125442f1e84486d4e9f4fbe62c0e1edc79631c4f06aefa5a51827e3a9e8" ]]; then exit 0; fi
           gh release upload --clobber mac-v1.4.2-beta.1 Pulse-Mac-arm64.dmg Pulse-Mac-arm64.dmg.sha256
