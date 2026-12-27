@@ -260,6 +260,24 @@ h2.partHeading{display:flex;align-items:center;min-width:0;max-width:100%}
  .named .partHeading:before{display:none}
  .named .partHeading svg{display:block;color:var(--c);width:1.1em;height:1.1em;margin-right:.35em}
 }
+/* Front display: use the space beside the percentage for both meters. */
+@media(max-width:599px),(max-height:499px){
+ #memCard{
+  display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+  align-items:center;gap:5px clamp(7px,2.3vw,14px);
+  padding:clamp(8px,1.5dvh,14px) clamp(8px,2.6vw,14px);
+  container-type:inline-size
+ }
+ #memCard h2{grid-column:1/-1}
+ #memCard #ram{font-size:clamp(19px,14cqw,32px);white-space:nowrap}
+ #memory{display:grid;min-width:0;gap:clamp(5px,1.2dvh,12px);line-height:1.2;font-size:clamp(11px,7.4cqw,14px)}
+ #memory span{display:grid!important;white-space:nowrap;grid-template-columns:auto auto;justify-content:space-between;align-items:center;column-gap:3px}
+ #memory i{grid-column:1/-1;margin:4px 0 0!important}
+ @container (max-width:145px){
+  #memCard #ram{font-size:18px;letter-spacing:-1px}
+  #memory{font-size:11px;letter-spacing:-.2px}
+ }
+}
 </style>
 <header>
  <div class="brand"><img src="/icon.png" alt="" onerror="this.hidden=true"><span id="wordmark">Pulse</span><span id="pcName">My PC</span></div>
