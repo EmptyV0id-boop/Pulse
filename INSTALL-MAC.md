@@ -1,6 +1,10 @@
-# Pulse for Apple silicon · 1.4.5 beta 1
+# Pulse for Apple silicon · 1.5.0 beta 1
+
+Already using Pulse? Choose **Updates → Check for updates → Install and restart**. For a new installation of 1.5.0, use the [1.5.0 disk image](#drag-and-drop-alternative) or [download Pulse.app as a ZIP](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.5.0-beta.1/Pulse-Mac-arm64.zip) and drag the extracted app into Applications.
 
 ## Pulse Setup
+
+The guided installer currently includes **1.4.5**. Use **Updates** after installation to get **1.5.0**.
 
 [Download Pulse Setup for Apple silicon](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.5-beta.1/Pulse-Setup-Mac-arm64.zip) · [ZIP checksum](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.5-beta.1/Pulse-Setup-Mac-arm64.zip.sha256)
 
@@ -12,7 +16,7 @@ Setup leaves an existing Pulse.app in place. If you already have Pulse, use **Up
 
 ## Drag-and-drop alternative
 
-[Download Pulse-Setup-1.4.5-arm64.dmg](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.5-beta.1/Pulse-Setup-1.4.5-arm64.dmg) · [DMG checksum](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.5-beta.1/Pulse-Setup-1.4.5-arm64.dmg.sha256)
+[Download Pulse-Setup-1.5.0-arm64.dmg](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.5.0-beta.1/Pulse-Setup-1.5.0-arm64.dmg) · [DMG checksum](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.5.0-beta.1/Pulse-Setup-1.5.0-arm64.dmg.sha256)
 
 1. Open the disk image in Finder.
 2. Drag **Pulse** onto the **Applications** folder in the installer window.
@@ -20,7 +24,7 @@ Setup leaves an existing Pulse.app in place. If you already have Pulse, use **Up
 
 The updater uses its own separate Pulse-Mac-arm64.zip archive.
 
- Requires an Apple silicon Mac and macOS 14 or later. No developer tools, separate browser or helper service required.
+Requires an Apple silicon Mac and macOS 14 or later. No developer tools, separate browser or helper service required.
 
 This build has an ad hoc signature. It has no Developer ID or Apple notarization. Review the source and checksum before opening. If macOS blocks the first launch, follow [Apple's guidance](https://support.apple.com/en-us/102445) only if you trust the app.
 
@@ -30,6 +34,12 @@ This build has an ad hoc signature. It has no Developer ID or Apple notarization
 - Storage map reads file sizes in a folder you choose. The animated map shows logical file sizes, which can differ from space used on disk. Links are skipped and inaccessible files may be omitted.
 
 The interface and archive are tested separately. Hardware readings and launch on physical Macs remain unverified. Game FPS, frame times and separate VRAM readings are unavailable. Streamlabs output FPS measures the stream or recording.
+
+## New in 1.5.0
+
+- Choose **Settings → Display → Compact view** to shorten the charts and reduce spacing. The preference stays on this Mac.
+- Press **Space** on the dashboard to pause or resume. CPU and GPU load graphs show their average and peak over up to 60 recent samples. Top apps keeps focus on the same app as its position changes.
+- After updating, reopen the phone dashboard while connected. Tap a card and drag across the graph to inspect a reading. Tap **Back to live** to return to the latest sample. If a second computer loses its pairing, choose **Reconnect** and enter a new device code.
 
 ## New in 1.4.5
 

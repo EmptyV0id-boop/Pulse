@@ -26,7 +26,7 @@ Choose **Pulse-Setup-x64.exe** for a normal installation. Quit any existing copy
 
 Prefer portable use? Extract the ZIP to a writable folder and open Pulse.exe. Pulse launches a local dashboard in Edge or your default browser. The app is unsigned. Review the source or build locally if you prefer. Keep Windows security features enabled.
 
-On first launch Pulse uses Windows PowerShell and the Windows shell to create a **Pulse** shortcut in your personal Start menu. Search for **Pulse** to launch it. The shortcut points to the portable executable and survives in-place updates. If you delete it, use **Settings → Restore Start menu shortcut** to bring it back. Opening Pulse from a new folder updates its shortcut. Existing unrelated shortcuts are left alone.
+On first launch Pulse uses Windows PowerShell and the Windows shell to create a **Pulse** shortcut in your personal Start menu. Search for **Pulse** to launch it. The shortcut points to the portable executable and survives in-place updates. If you delete it, use **Settings → Windows → Restore Start menu shortcut** to bring it back. Opening Pulse from a new folder updates its shortcut. Existing unrelated shortcuts are left alone.
 
 The built-in updater works in both layouts. To switch from portable to installed, run Setup once. The old portable folder stays where you left it.
 
@@ -37,7 +37,7 @@ The built-in updater works in both layouts. To switch from portable to installed
 
 ## Optional Windows CPU sensor service
 
-Open **Settings → CPU sensor service → Install sensor service**. Review the prompt and approve the unsigned PulseSensorSetup.exe only if you trust this build. This installs the embedded CPU reader at `%ProgramFiles%\Pulse CPU Sensors\PulseCpuSensors.exe` as the automatic **Pulse CPU Sensors** service. The dashboard stays at normal permissions. Pulse does not install or change PawnIO.
+Open **Settings → Sensors → CPU sensor service → Install sensor service**. Review the prompt and approve the unsigned PulseSensorSetup.exe only if you trust this build. This installs the embedded CPU reader at `%ProgramFiles%\Pulse CPU Sensors\PulseCpuSensors.exe` as the automatic **Pulse CPU Sensors** service. The dashboard stays at normal permissions. Pulse does not install or change PawnIO.
 
 The service runs as LocalSystem for hardware access and keeps sampling when Pulse is closed. It publishes only a timestamp, CPU temperature and package power in local memory readable by interactive users and administrators. It accepts no dashboard commands and opens no network listener. Settings shows service state, driver state and current source. A running service cannot guarantee hardware support or driver access.
 
@@ -56,7 +56,7 @@ Launch at sign-in alone opens the dashboard. Run in background alone keeps Pulse
 1. Install Tailscale on the PC and iPhone from https://tailscale.com/download and sign in to the same personal network on both.
 2. In Pulse for Windows choose Settings → Devices → Enable mobile. Approve private HTTPS in Tailscale if prompted. HTTPS certificates publish the PC's Tailscale DNS name in public certificate logs. Stats require pairing.
 3. Choose the phone pairing option. Scan the QR code in Camera and open the link in Safari. Choose Share → Add to Home Screen → Open as Web App. Launch Pulse from that icon before pairing.
-4. Select Pair a phone, then Create phone code on the PC and enter it on the phone. A code works once, for up to three minutes and five attempts. Pairing a new browser replaces the previous one. The phone session lasts up to 90 days.
+4. Select Create phone code on the PC and enter it on the phone. A code works once, for up to three minutes and five attempts. Pairing a new browser replaces the previous one. The phone session lasts up to 90 days.
 5. Leave the PC awake with Pulse open. Keep Tailscale connected on both devices for Wi-Fi and cellular. Use Keep awake on supported phones while the page is visible. The desktop Pause button pauses only the desktop display.
 
 Tap a dashboard card and drag along its chart to inspect readings. Choose Back to live to return to incoming samples.
@@ -136,11 +136,11 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldfl
 The release workflow runs on main when VERSION changes. Update RELEASE.md in the same commit. On both platforms use major.minor.patch with a single minor digit. For a feature release after x.9, increment the major number and reset the rest to zero (3.9.2 → 4.0.0). Fixes increment only the patch number. Keep old tags for compatibility. Windows moved from 1.22.0 to 3.2.0. Mac keeps its mac-v prefix and -beta.N suffix. A release requires passing tests and Windows vet/build checks. The tests use synthetic readings and temporary files. Verify hardware and the update cycle on Windows.
 
 
-iPhone widgets
+### iPhone widgets
 
 Add Pulse snapshots to your iPhone Home Screen or Lock Screen using Scriptable.
 
-1. Install Scriptable, then reopen your paired phone dashboard.
+1. Install Scriptable, then reopen your paired phone dashboard. If you have a widget from an older release, the widget script is separate. Repeat setup to use the latest layout.
 2. Tap the FPS or Waiting for game card. Scroll down and expand iPhone widgets.
 3. Tap Generate script, then Copy script. Keep the setup script private.
 4. In Scriptable, tap +, paste, name the script Pulse and run it within five minutes. Save the script.
@@ -149,7 +149,7 @@ Add Pulse snapshots to your iPhone Home Screen or Lock Screen using Scriptable.
 Keep Tailscale connected and Pulse running on the PC. iOS decides when snapshots refresh. Open your dashboard for live readings. Lock Screen stats can be visible to others. Revoke widget in the same panel disconnects the widget without unpairing the dashboard.
 
 
-Mobile device switching
+### Mobile device switching
 
 Switch between Windows PCs and Apple silicon Macs from one phone dashboard. Update all hosts to Windows 1.19 or Mac 1.3 or later and connect them to Tailscale.
 

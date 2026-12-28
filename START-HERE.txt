@@ -106,7 +106,7 @@ MOBILE DASHBOARD FOR WINDOWS
 1. Install Tailscale on the PC and iPhone from https://tailscale.com/download and sign in to the same personal network on both.
 2. In Pulse for Windows choose Settings → Devices → Enable mobile. Approve private HTTPS in Tailscale if prompted. HTTPS certificates publish the PC's Tailscale DNS name in public certificate logs. Stats require pairing.
 3. Choose the phone pairing option. Scan the QR code in Camera and open the link in Safari. Choose Share → Add to Home Screen → Open as Web App. Launch Pulse from that icon before pairing.
-4. Select Pair a phone, then Create phone code on the PC and enter it on the phone. A code works once, for up to three minutes and five attempts. Pairing a new browser replaces the previous one. The phone session lasts up to 90 days.
+4. Select Create phone code on the PC and enter it on the phone. A code works once, for up to three minutes and five attempts. Pairing a new browser replaces the previous one. The phone session lasts up to 90 days.
 5. Leave the PC awake with Pulse open. Keep Tailscale connected on both devices for Wi-Fi and cellular. Use Keep awake on supported phones while the page is visible. The desktop Pause button pauses only the desktop display.
 
 Tap a dashboard card and drag along its chart to inspect readings. Choose Back to live to return to incoming samples.
@@ -187,7 +187,7 @@ elsewhere or Clear history to remove them. Raw frame samples are
 not saved.
 
 CPU TEMPERATURE AND PACKAGE POWER
-For automatic readings after restarting Windows, open Settings >
+For automatic readings after restarting Windows, open Settings > Sensors >
 CPU sensor service > Install sensor service. Review the confirmation.
 Approve the unsigned PulseSensorSetup.exe only if you trust this build.
 The Pulse CPU Sensors service runs as LocalSystem at startup. It keeps
