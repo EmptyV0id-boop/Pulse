@@ -50,6 +50,16 @@ jobs:
             macportable/background.png
             macportable/compact.png
             macportable/dashboard.png
+      - name: Upload validation build
+        if: github.ref == 'refs/heads/validate/history-hint' && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pulse-Mac-validation
+          path: |
+            macportable/out/Pulse-Mac-arm64.zip
+            macportable/out/SHA256.txt
+          if-no-files-found: error
+          retention-days: 1
       - name: Release Apple silicon beta
         if: github.ref == 'refs/heads/main'
         env:
