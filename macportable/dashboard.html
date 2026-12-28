@@ -734,12 +734,14 @@ $('seriesPeak').onclick=()=>{
  holdMoment(rows,best)
 }
 $('seriesLive').onclick=()=>{releaseMoment();showActivity()}
+$('seriesSlider').onclick=()=>{if(!$('seriesSlider').disabled)$('seriesSlider').focus({preventScroll:true})}
 $('seriesSlider').oninput=()=>{
  const rows=historyWindow()
  if(!rows.length)return
  const t=rows[0].stamp+Number($('seriesSlider').value)
  const i=rows.reduce((best,p,j)=>Math.abs(p.stamp-t)<Math.abs(rows[best].stamp-t)?j:best,0)
  holdMoment(rows,i)
+ $('seriesSlider').focus({preventScroll:true})
 }
 $('seriesSlider').onkeydown=e=>{
    const steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:1,ArrowDown:-1,PageUp:10,PageDown:-10}
