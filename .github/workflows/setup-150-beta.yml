@@ -1,0 +1,95 @@
+name: Publish the pinned Pulse Setup 1.5.0 beta
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/setup-150-beta.yml']
+permissions:
+  contents: read
+jobs:
+  beta:
+    if: github.repository == 'EmptyV0id-boop/Pulse' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      checks: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: '52242463167'
+      SOURCE: d34163b1ec2cacad0f24ba39ea386ec6ec4b2fe5
+      ARTIFACT: '18028961550'
+      ARCHIVE_SHA: acae2d39b7b74ca32fabe7cd794776ccb1ddd687c2d770b333c686ba821e9133
+      ZIP_SHA: c818356df81f028199597226955f23dbd9ec5244eec39535e2757943e35d468d
+      ZIP: Pulse-Setup-Mac-arm64.zip
+      APP_SHA: 3096cf2824cfc0ba07d8f9cad6209d5beb58b5c37e7342c1243ff7d238ab6ca7
+      TAG: mac-v1.5.0-beta.1
+      RELEASE: '500226688'
+    steps:
+      - name: Require the exact build and a confirmed runner allocation failure
+        run: |
+          set -euo pipefail
+          api="repos/$GH_REPO"
+          gh api "$api/actions/runs/$RUN" | jq -e --arg sha "$SOURCE" '
+            .head_sha==$sha and .path==".github/workflows/setup.yml" and
+            .event=="push" and .head_branch=="main" and .status=="completed" and
+            .conclusion=="failure" and .run_attempt==1'
+          gh api "$api/actions/runs/$RUN/jobs" > jobs.json
+          jq -e '
+            any(.jobs[]; .name=="build" and .conclusion=="success") and
+            any(.jobs[]; .id==161555283308 and .name=="smoke" and
+              .conclusion=="cancelled" and .runner_id==0 and
+              .runner_name=="" and (.steps|length)==0) and
+            any(.jobs[]; .name=="publish" and .conclusion=="skipped")' jobs.json
+          gh api "$api/check-runs/161555283308/annotations" > annotations.json
+          jq -r '.[] | "GitHub: " + (.message|@json)' annotations.json | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -e '
+            any(.[]; .message | test("not acquired by Runner of type hosted";"i"))' annotations.json
+          echo "::warning::Mac launch unverified. Publishing only the approved 1.5.0 beta archive."
+      - name: Check the immutable artifact, inner ZIP, metadata and embedded application
+        run: |
+          set -euo pipefail
+          api="repos/$GH_REPO"
+          gh api "$api/actions/runs/$RUN/artifacts" | jq -e --arg sha "$ARCHIVE_SHA" --arg id "$ARTIFACT" '
+            any(.artifacts[]; (.id|tostring)==$id and .name=="PulseSetup" and
+              .expired==false and .digest==("sha256:"+$sha))'
+          gh api "$api/actions/artifacts/$ARTIFACT/zip" > artifact.zip
+          echo "$ARCHIVE_SHA  artifact.zip" | sha256sum -c -
+          unzip -p artifact.zip "$ZIP" > "$ZIP"
+          unzip -p artifact.zip "$ZIP.sha256" > "$ZIP.sha256"
+          test "$(cat "$ZIP.sha256")" = "$ZIP_SHA  $ZIP"
+          echo "$ZIP_SHA  $ZIP" | sha256sum -c -
+          gh release download "$TAG" -p Pulse-Mac-arm64.zip
+          echo "$APP_SHA  Pulse-Mac-arm64.zip" | sha256sum -c -
+          python3 - <<'PY'
+          import os, pathlib, plistlib, zipfile
+          with zipfile.ZipFile(os.environ["ZIP"]) as archive:
+              assert archive.testzip() is None
+              root = "Pulse Setup.app/Contents/"
+              info = plistlib.loads(archive.read(root + "Info.plist"))
+              assert info["CFBundleIdentifier"] == "io.github.emptyv0id-boop.pulse.setup"
+              assert info["CFBundleShortVersionString"] == "1.5.0"
+              exe = root + "MacOS/Setup"
+              assert (archive.getinfo(exe).external_attr >> 16) & 0o111 == 0o111
+              assert pathlib.Path("Pulse-Mac-arm64.zip").read_bytes() in archive.read(exe)
+          PY
+      - name: Add the disclosure to this prerelease, upload without overwriting, then verify
+        env:
+          NOTICE: >-
+            **Pulse Setup 1.5.0 beta · Mac launch unverified.** For guided installation, unzip **Pulse-Setup-Mac-arm64.zip** and open **Pulse Setup.app**. Packaging and interface checks passed, and the bundled app matches this release. GitHub couldn’t assign a Mac for the launch test. For manual installation, use the DMG below.
+        run: |
+          set -euo pipefail
+          api="repos/$GH_REPO/releases/$RELEASE"
+          gh api "$api" > current.json
+          jq -e --arg tag "$TAG" --arg zip "$ZIP" '
+            .tag_name==$tag and .prerelease and (.draft|not) and
+            all(.assets[]; .name!=$zip and .name!=($zip+".sha256"))' current.json
+          jq --arg note "$NOTICE" '{body:(if (.body|contains($note)) then .body else ($note+"\n\n"+.body) end)}' current.json > note.json
+          gh api -X PATCH "$api" --input note.json | jq -e --arg note "$NOTICE" '.prerelease and (.body|contains($note))'
+          gh release upload "$TAG" "$ZIP" "$ZIP.sha256"
+          mkdir -p published
+          gh release download "$TAG" -D published -p "$ZIP" -p "$ZIP.sha256"
+          cmp "$ZIP.sha256" "published/$ZIP.sha256"
+          echo "$ZIP_SHA  published/$ZIP" | sha256sum -c -
+          echo "1.5.0 beta uploaded. Native launch unverified. SHA-256 $ZIP_SHA" >> "$GITHUB_STEP_SUMMARY"
