@@ -314,7 +314,8 @@ html.compact main{padding:8px 16px 10px}
 <small id=activityMeta></small>
 <div id=activityPanel>
 <div class=row><h3 id=seriesName></h3><small id=seriesState></small></div>
-<div id=seriesPlot><canvas id=seriesGraph></canvas><i id=seriesMarker></i><span id=seriesEmpty>No readings in this window</span><input type=range id=seriesSlider min=0 step=1 aria-label="Inspect history"></div>
+<small id=seriesHint style="display:block;margin-top:4px">Drag the chart or use arrow keys when focused to hold this window across cards. Latest resumes live history.</small>
+ <div id=seriesPlot><canvas id=seriesGraph></canvas><i id=seriesMarker></i><span id=seriesEmpty>No readings in this window</span><input type=range id=seriesSlider aria-describedby=seriesHint min=0 step=1 aria-label="Inspect history"></div>
 <div class=row id=seriesSummary><div><small id=seriesAt>Latest</small><b id=seriesValue></b></div><div><small>Average</small><b id=seriesMean></b></div><div><small>Peak</small><b id=seriesHigh></b></div></div>
 <div class=row id=seriesBar><small id=seriesSpan></small><div class=group><button id=compare>Set baseline</button><button id=seriesPeak>Go to peak</button><button id=seriesLive>Latest</button></div></div>
 </div>
@@ -693,7 +694,7 @@ function activityExtra(rows,h){
 function showActivity(){
  if(!$('activity')?.open)return
  const [tone,hint,defs]=panels[sectionKey],rows=historyWindow()
- put('activityHint',hint+' Drag on the chart to hold this window across cards. Latest resumes live history.')
+ put('activityHint',hint)
  $('activity').style.setProperty('--tone',tone)
  const group=$('activityTiles')
  if(group.dataset.area!==sectionKey){
