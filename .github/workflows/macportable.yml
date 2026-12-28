@@ -56,7 +56,7 @@ jobs:
         with:
           name: Pulse-Mac-validation
           path: |
-            macportable/out/Pulse-Mac-arm64.zip
+            macportable/Pulse-Mac-arm64.zip
             macportable/out/SHA256.txt
           if-no-files-found: error
           retention-days: 1
