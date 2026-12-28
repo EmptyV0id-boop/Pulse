@@ -314,7 +314,7 @@ html.compact main{padding:8px 16px 10px}
 <small id=activityMeta></small>
 <div id=activityPanel>
 <div class=row><h3 id=seriesName></h3><small id=seriesState></small></div>
-<small id=seriesHint style="display:block;margin-top:4px">Drag the chart or use arrow keys when focused to hold this window across cards. Latest resumes live history.</small>
+<small id=seriesHint style="display:block;margin-top:4px"></small>
  <div id=seriesPlot><canvas id=seriesGraph></canvas><i id=seriesMarker></i><span id=seriesEmpty>No readings in this window</span><input type=range id=seriesSlider aria-describedby=seriesHint min=0 step=1 aria-label="Inspect history"></div>
 <div class=row id=seriesSummary><div><small id=seriesAt>Latest</small><b id=seriesValue></b></div><div><small>Average</small><b id=seriesMean></b></div><div><small>Peak</small><b id=seriesHigh></b></div></div>
 <div class=row id=seriesBar><small id=seriesSpan></small><div class=group><button id=compare>Set baseline</button><button id=seriesPeak>Go to peak</button><button id=seriesLive>Latest</button></div></div>
@@ -563,6 +563,8 @@ function inspectSensor(rows,i){
  put('seriesAt',cursorTime&&p?sessionTime(p.stamp):'Latest')
  put('seriesValue',measure(p?.[def[0]],def))
  $('seriesLive').ariaPressed=String(!cursorTime)
+ const chartHint=$('seriesSlider').disabled?(cursorTime?'Choose another metric or select Latest to leave the held window.':'Choose a metric with readings to inspect.'):'Drag or use arrow keys to hold history across cards. Page Up/Down: 10 samples. Home/End: first/last. Latest returns to '+(paused?'paused history.':'live history.')
+ if($('seriesHint').textContent!==chartHint)put('seriesHint',chartHint)
  $('seriesMarker').hidden=!p||!cursorTime
  for(const [j,d] of panels[sectionKey][2].entries()){
  const b=$('activityTiles').children[j]
@@ -740,11 +742,14 @@ $('seriesSlider').oninput=()=>{
  holdMoment(rows,i)
 }
 $('seriesSlider').onkeydown=e=>{
- if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
+   const steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:1,ArrowDown:-1,PageUp:10,PageDown:-10}
+ const key=e.key,delta=steps[key]
+ if(!ok(delta)&&key!=='Home'&&key!=='End')return
  e.preventDefault()
- const rows=historyWindow(),delta=['ArrowLeft','ArrowDown'].includes(e.key)?-1:1
+ const rows=historyWindow()
+ if(!rows.length)return
  const j=cursorTime?rows.findIndex(p=>p.stamp===cursorTime):rows.length-1
- const i=clamp(j+delta,0,rows.length-1)
+ const i=key==='Home'?0:key==='End'?rows.length-1:clamp((j<0?rows.length-1:j)+delta,0,rows.length-1)
  holdMoment(rows,i)
 }
 $('saveActivity').onclick=()=>{
