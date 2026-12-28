@@ -6,7 +6,8 @@ const slot = "Pulse.widget." + site + "." + ticket.slice(0,12)
 const family = config.widgetFamily || "medium"
 const accessory = family.startsWith("accessory")
 const widget = new ListWidget()
-let stats, problem = "Check PC and Tailscale"
+widget.url = site + "/"
+let stats, problem = "Check Pulse and Tailscale"
 async function request(path, key, method) {
   const r = new Request(site + "/widget/" + path)
   r.method = method
@@ -31,8 +32,14 @@ widget.refreshAfterDate = new Date(now.getTime()+15*60000)
 const num = (x,suffix="") => Number.isFinite(x) ? Math.round(x)+suffix : "—"
 const pct = (x,total) => Number.isFinite(x)&&total>0 ? num(x/total*100,"%") : "—"
 const s = stats || {}
-const fps = s.mac ? num(s.batterylevel,"% battery") : num(s.fps," FPS"), gpu = num(s.load,"%"), cpu = num(s.cpu,"%")
+const gpu = num(s.load,"%"), cpu = num(s.cpu,"%")
 const ram = pct(s.ram,s.memory), vram = pct(s.vram,s.total)
+// Keep the widget useful on a desktop Mac or when no game is running.
+const game = !s.mac && Number.isFinite(s.fps)
+const battery = s.mac && Number.isFinite(s.batterylevel)
+const headline = game ? num(s.fps," FPS") : battery ? num(s.batterylevel,"% battery") :
+  ram !== "—" ? ram+" RAM" : cpu !== "—" ? cpu+" CPU" : gpu !== "—" ? gpu+" GPU" : "Waiting"
+const memory = Number.isFinite(s.ram) ? (s.ram/2**30).toFixed(1)+" GiB" : "—"
 const clock = now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})
 function label(parent,text,size,color,bold=true){
   const l = parent.addText(text)
@@ -44,14 +51,14 @@ function label(parent,text,size,color,bold=true){
 }
 if (accessory) {
   if (family === "accessoryInline") {
-    widget.addText(stats ? "Pulse · "+fps+" · "+clock : "Pulse · Offline")
+    widget.addText(stats ? "Pulse · "+headline+" · "+clock : "Pulse · Offline")
   } else if (family === "accessoryCircular") {
-    label(widget,stats ? (s.mac?num(s.cpu,"%"):num(s.fps)) : "—",19).centerAlignText()
+    label(widget,stats ? headline.replace(" battery"," bat") : "—",14).centerAlignText()
     label(widget,stats ? clock : "Offline",9).centerAlignText()
   } else {
     label(widget,stats ? "Pulse  ·  "+clock : "Pulse offline",12)
-    label(widget,stats ? fps+"   GPU "+gpu : problem,14)
-    if(stats) label(widget,"CPU "+cpu+"   RAM "+ram,12)
+    label(widget,stats ? (game||battery ? headline+"   GPU "+gpu : "CPU "+cpu+"   GPU "+gpu) : problem,14)
+    if(stats) label(widget,game||battery ? "CPU "+cpu+"   RAM "+ram : "RAM "+ram+"   "+memory,12)
   }
 } else {
   const small = family==="small"
@@ -76,7 +83,7 @@ if (accessory) {
     const msg=label(widget,problem,13,"#d1cce2",false)
     msg.lineLimit=2
   } else {
-    label(widget,s.mac?(Number.isFinite(s.batterylevel)?fps:"Apple silicon"):Number.isFinite(s.fps)?fps:"No frames",small?22:26)
+    label(widget,headline,small?22:26)
     widget.addSpacer()
     for(const [name,value,temp,color] of [["GPU",gpu,s.gt,"#67dfca"],["CPU",cpu,s.ct,"#ffb47c"]]){
       const row=widget.addStack()
@@ -86,8 +93,8 @@ if (accessory) {
       if(!small) row.addSpacer()
       if(!small){
         const video=name==="GPU"
-        if(s.mac&&video){label(row,"Mac",13,"#c5aeff");continue}
-        label(row,(video?"VRAM   ":"RAM   ")+(video?vram:ram),13,"#c5aeff")
+        if(s.mac&&video) label(row,"Integrated",13,"#c5aeff")
+        else label(row,video?"VRAM   "+vram:game||battery?"RAM   "+ram:memory+" used",13,"#c5aeff")
       }
       widget.addSpacer(3)
     }
@@ -96,3 +103,4 @@ if (accessory) {
 Script.setWidget(widget)
 if(config.runsInApp) await widget.presentMedium()
 Script.complete()
+

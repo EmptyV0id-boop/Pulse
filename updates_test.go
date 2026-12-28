@@ -71,13 +71,13 @@ func TestSettings(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", d)
 	t.Setenv("APPDATA", d)
 	w := httptest.NewRecorder()
-	settings(w, httptest.NewRequest("POST", "/prefs", strings.NewReader(`{"Game":"Roblox","Target":"480","Temp":"85","Range":"60","Color":"#ad91ff","password":"private"}`)))
+	settings(w, httptest.NewRequest("POST", "/prefs", strings.NewReader(`{"Game":"Roblox","Target":"480","Temp":"85","Range":"60","Color":"#ad91ff","Compact":true,"password":"private"}`)))
 	if w.Code != 204 {
 		t.Fatal(w.Code)
 	}
 	w = httptest.NewRecorder()
 	settings(w, httptest.NewRequest("GET", "/prefs", nil))
-	if !strings.Contains(w.Body.String(), "Roblox") || strings.Contains(w.Body.String(), "private") {
+	if !strings.Contains(w.Body.String(), `"Compact":true`) || !strings.Contains(w.Body.String(), "Roblox") || strings.Contains(w.Body.String(), "private") {
 		t.Fatal("preferences")
 	}
 }

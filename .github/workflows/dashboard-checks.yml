@@ -1,0 +1,40 @@
+name: Check dashboards
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.4'
+          cache: false
+      - name: Generate app icons used by the real dashboards
+        run: go run ./internal/branding
+      - name: Prepare dashboard tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          "$RUNNER_TEMP/browser/bin/pip" install playwright
+          echo "$RUNNER_TEMP/browser/bin" >> "$GITHUB_PATH"
+      - name: Check the Scriptable widget with sample readings
+        run: node tests/widget_preview.mjs
+      - name: Exercise the Windows dashboard and settings
+        if: ${{ !cancelled() }}
+        run: python3 tests/windows_preview.py
+      - name: Exercise mobile layouts, pairing and history
+        if: ${{ !cancelled() }}
+        run: python3 tests/mobile_preview.py
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: Dashboard-previews
+          path: |
+            /tmp/windows-*.png
+            /tmp/mobile-*.png
+          if-no-files-found: warn

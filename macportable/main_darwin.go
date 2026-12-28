@@ -119,10 +119,6 @@ func listApps(desktop bool) []row {
 		rows = append(rows, row{Name: name, PID: pid, Bytes: usage[9], appRef: a})
 	}
 	sort.Slice(rows, func(i, j int) bool {
-		for i := range rows {
-			rows[i].Icon = appPNG(rows[i].appRef)
-			rows[i].appRef = 0
-		}
 		return rows[i].Bytes > rows[j].Bytes
 	})
 	if len(rows) > 8 {
@@ -176,6 +172,8 @@ func message(_ id, _ objc.SEL, _ id, msg id) {
 		return
 	}
 	switch req {
+	case "display:compact", "display:standard":
+		send(send(class("NSUserDefaults"), "standardUserDefaults"), "setBool:forKey:", req == "display:compact", str("PulseCompactDashboard"))
 	case "checkUpdate":
 		checkForUpdates()
 	case "installUpdate":
@@ -312,7 +310,12 @@ func main() {
 		constraint := send(class("NSLayoutConstraint"), "constraintWithItem:attribute:relatedBy:toItem:attribute:multiplier:constant:", view, edge, 0, guide, edge, 1.0, 0.0)
 		send(constraint, "setActive:", true)
 	}
-	send(view, "loadHTMLString:baseURL:", str(html), id(0))
+	version := strings.Replace(strings.TrimPrefix(current, "mac-v"), "-beta.", " beta ", 1)
+	page := strings.Replace(html, "Apple silicon · Mac beta", "Apple silicon · "+version, 1)
+	if send(send(class("NSUserDefaults"), "standardUserDefaults"), "boolForKey:", str("PulseCompactDashboard")) != 0 {
+		page = strings.Replace(page, `<html lang="en">`, `<html lang="en" class="compact">`, 1)
+	}
+	send(view, "loadHTMLString:baseURL:", str(page), id(0))
 	send(window, "center")
 	// Never hide the only way to reach Pulse if the status item failed.
 	if !startInMenu(loginStatus(), statusItem != 0) {

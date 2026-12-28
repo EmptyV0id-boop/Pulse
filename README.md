@@ -1,14 +1,16 @@
 # Pulse
 
-A Windows x64 gaming dashboard with live frame graphs, hardware readings and Streamlabs Desktop statistics.
+[Pulse](https://pulseperformance.app/) monitors your Windows PC or Apple silicon Mac. Track frame times and Streamlabs on Windows, inspect hardware readings on either desktop, or keep a paired dashboard on your phone.
+
+Choose **Settings → Display → Compact view** for a smaller desktop layout. Press **Space** on the dashboard to pause or resume. On Windows, **Ctrl + comma** opens Settings.
 
 **[Download Pulse Setup for Windows x64](https://github.com/EmptyV0id-boop/Pulse/releases/latest/download/Pulse-Setup-x64.exe)** · [Portable ZIP](https://github.com/EmptyV0id-boop/Pulse/releases/latest/download/Pulse-Windows-x64.zip) · [All releases](https://github.com/EmptyV0id-boop/Pulse/releases) · [Setup guide](START-HERE.txt)
 
 ## Mac beta
 
-[Download the Apple silicon DMG](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.2-beta.1/Pulse-Mac-arm64.dmg) · [Mac features and setup](INSTALL-MAC.md)
+[Mac downloads](https://pulseperformance.app/#download) · [Mac features and setup](INSTALL-MAC.md)
 
-Open the disk image, drag Pulse into Applications, then eject the disk and launch Pulse from Applications.
+Unzip Pulse Setup, choose a destination and select **Install Pulse**. Or open the optional disk image, drag Pulse into Applications and eject it.
 
 The packaged build requires macOS 14 or later and is ad hoc signed, without Apple notarization. For an existing installation with Updates use Updates → Check for updates → Install and restart.
 
@@ -43,7 +45,7 @@ Use **Uninstall sensor service** in the same panel to stop and remove it for all
 
 ## Windows tray and startup
 
-Open Settings and enable Run in background and Launch at sign-in. Both are off by default. With both on, Pulse starts directly in the notification area when you sign in to Windows. Leave Pulse.exe in its current folder. To move it, turn off Launch at sign-in first and re-enable it from the new location.
+Open Settings → Windows and enable Run in background and Launch at sign-in. Both are off by default. With both on, Pulse starts directly in the notification area when you sign in to Windows. Leave Pulse.exe in its current folder. To move it, turn off Launch at sign-in first and re-enable it from the new location.
 
 With Run in background enabled, closing the dashboard leaves the collector and any enabled phone link running. Click the Pulse tray icon (it may be under the hidden icons arrow) or open Pulse from Start to bring the dashboard back. Right-click the icon and choose Quit Pulse to stop monitoring and mobile access. The optional CPU sensor service has its own separate lifecycle.
 
@@ -52,10 +54,12 @@ Launch at sign-in alone opens the dashboard. Run in background alone keeps Pulse
 ## Mobile dashboard for Windows
 
 1. Install Tailscale on the PC and iPhone from https://tailscale.com/download and sign in to the same personal network on both.
-2. In Pulse for Windows choose Settings → Mobile dashboard → Enable mobile. Approve private HTTPS in Tailscale if prompted. HTTPS certificates publish the PC's Tailscale DNS name in public certificate logs. Stats require pairing.
-3. Scan the QR code in Camera and open the link in Safari. Choose Share → Add to Home Screen → Open as Web App. Launch Pulse from that icon before pairing.
-4. Click New code on the PC and enter it on the phone. A code works once, for up to three minutes and five attempts. Pairing a new browser replaces the previous one. The phone session lasts up to 90 days.
+2. In Pulse for Windows choose Settings → Devices → Enable mobile. Approve private HTTPS in Tailscale if prompted. HTTPS certificates publish the PC's Tailscale DNS name in public certificate logs. Stats require pairing.
+3. Choose the phone pairing option. Scan the QR code in Camera and open the link in Safari. Choose Share → Add to Home Screen → Open as Web App. Launch Pulse from that icon before pairing.
+4. Select Pair a phone, then Create phone code on the PC and enter it on the phone. A code works once, for up to three minutes and five attempts. Pairing a new browser replaces the previous one. The phone session lasts up to 90 days.
 5. Leave the PC awake with Pulse open. Keep Tailscale connected on both devices for Wi-Fi and cellular. Use Keep awake on supported phones while the page is visible. The desktop Pause button pauses only the desktop display.
+
+Tap a dashboard card and drag along its chart to inspect readings. Choose Back to live to return to incoming samples.
 
 Mobile sharing is off by default. Once enabled it starts with Pulse. Disable & unpair stops sharing and revokes the session. Tap a dashboard card to see recent readings. Memory → RAM or VRAM shows the top eight apps. In addition to game title and readings, the paired phone can request app names, process counts and memory use. It requests these every three seconds while Top apps is visible. Disk activity → Storage map lets the paired phone start a read-only scan of a listed PC drive, see category sizes and folder paths, and cancel its own scan. Scanning continues on the PC when you close the panel. A new scan replaces the previous results. The phone cannot change files, control applications, adjust settings or install updates.
 
@@ -149,7 +153,7 @@ Mobile device switching
 
 Switch between Windows PCs and Apple silicon Macs from one phone dashboard. Update all hosts to Windows 1.19 or Mac 1.3 or later and connect them to Tailscale.
 
-1. Open Settings → Mobile dashboard on Windows or Devices on Mac. Enable mobile on the additional computer and select Device code. Leave the original dashboard paired.
+1. Open Settings → Devices on Windows or Devices on Mac. Enable mobile on the additional computer and choose the existing dashboard option and create a device code. Leave the original dashboard paired.
 2. In the original phone dashboard, tap Switch device → Add device. Enter a nickname, the additional computer’s Pulse URL and the six-digit Device code. You can copy the QR link using the iPhone Camera.
 3. Tap Switch device and select a saved computer. Repeat for more devices. Edit lets you rename, reconnect or forget a device.
 

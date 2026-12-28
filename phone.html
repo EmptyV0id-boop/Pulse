@@ -123,7 +123,16 @@ article .expand{position:absolute;inset:0;width:100%;height:100%;background:tran
 #ranking b{white-space:nowrap;font-size:13px}
 .track{background:#2a2b38;border-radius:6px;margin-top:7px;overflow:hidden;height:4px}
 .track i{display:block;height:100%;background:var(--tone);border-radius:inherit}
-#trend{height:86px;display:block;margin:12px 0}
+#trace{position:relative;margin:12px 0}
+#trend{height:86px;display:block}
+#scrub{position:absolute;inset:0;margin:0;width:100%;height:100%;padding:0;border:0;opacity:0;appearance:none;-webkit-appearance:none;cursor:crosshair;touch-action:pan-y}
+#scrub::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:44px}
+#scrub::-moz-range-thumb{width:8px;height:44px;border:none}
+#trace:has(:focus-visible){outline:2px solid var(--tone);outline-offset:4px;border-radius:6px}
+#samples{flex-shrink:0;text-align:right;font-variant-numeric:tabular-nums}
+#resume{margin-left:auto;flex:none;color:var(--tone)}
+#sheet:has(#resume:not([hidden])) #samples{color:var(--tone)}
+#moreTitle{overflow-wrap:anywhere}
 #metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 #metrics button{padding:11px;text-align:left;font-weight:500;color:#bdbed1;background:#1c1d29;overflow-wrap:anywhere}
 #metrics button[aria-pressed=true]{border-color:var(--tone)}
@@ -178,7 +187,8 @@ img.appGlyph{background:none;object-fit:contain}
 /* Keep scan controls in place as categories arrive. */
 #sheet.scanningView{height:680px}
 @media(max-height:550px) and (max-width:400px){
- #trend{height:44px;margin-block:6px}
+ #trend{height:44px}
+ #trace{margin-block:6px}
  #metrics{gap:5px;margin-top:7px}
  #metrics button{padding-block:7px}
  #hint:empty{display:none}
@@ -286,10 +296,11 @@ h2.partHeading{display:flex;align-items:center;min-width:0;max-width:100%}
  <button id="awake" title="Keep awake" hidden aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span id="awakeLabel">Keep awake</span></button>
 </header>
 <form id="pair" hidden>
-<h1>Pair with your PC</h1><p>On Mac, open Devices → Phone code. On Windows, open Settings → Mobile dashboard → New code.</p>
+<h1>Pair this phone</h1><p>Open <b>Devices</b> in Pulse on your Mac or <b>Settings → Devices</b> on Windows. Choose <b>Pair a phone</b> or <b>Replace paired phone</b> and generate a phone code.</p>
+<p>Pairing disconnects the previously paired phone.</p>
 <input id="number" aria-label="Six-digit pairing code" inputmode="numeric" pattern="[0-9]{6}" required maxlength="6" autocomplete="one-time-code" placeholder="000000">
 <button>Pair this phone</button><p id="error" role="status"></p><p>For a Home Screen shortcut, add this page in Safari first, then enter the code from the shortcut.</p></form>
-<div id="more"><h1 id="moreTitle">Looking for your computer</h1><p>Keep Pulse open and Tailscale connected on both devices. Reconnecting automatically…</p><button onclick="location.reload()">Try again</button></div>
+<div id="more"><h1 id="moreTitle">Looking for your computer</h1><p id="moreHint">Keep Pulse running on your computer and Tailscale connected on both devices. Reconnecting automatically…</p><button id="retry">Try again</button></div>
 <main id="board" hidden>
 <article id="game"><h2 id="gameName"><span id="gameLabel">Waiting for game</span><span id="backgroundBadge" hidden>Background</span></h2><div class="row"><div><span class="val" id="fps">—</span> <small id="mainUnit">FPS</small></div><canvas id="fpsChart"></canvas></div><small id="idleNote">FPS starts when you play</small><div id="lows" class="sub"></div></article>
 <article id="gpuCard"><h2>GPU</h2><div class="val" id="gpu"></div><canvas id="gpuChart"></canvas><div class="sub" id="gpuInfo"></div><div class="sub deskStats" id="gpuStats"></div></article>
@@ -304,15 +315,15 @@ h2.partHeading{display:flex;align-items:center;min-width:0;max-width:100%}
  <div id="pcList"></div><button id="addPC">＋ Add device</button>
  <form id="editPC" hidden>
  <label>Device name<input id="pcLabel" maxlength="24" required placeholder="Gaming PC"></label>
- <div id="linkFields"><p>On the other device, open Pulse → Devices on Mac or Settings → Mobile dashboard on Windows. Enable mobile, copy the QR link and choose Device code. Keep Tailscale connected.</p>
+ <div id="linkFields"><p>On the other computer, open <b>Devices</b> on Mac or <b>Settings → Devices</b> on Windows. Choose the option to add it to an existing dashboard. Enter the address and a <b>device code</b> below.</p>
  <label>Pulse address<input id="pcAddress" placeholder="https://pc.example.ts.net:8443/" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
  <label>Device code<input id="pcCode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Only needed to link or reconnect"></label>
- <small>Readings and top apps only. Scans and widget setup stay on the main dashboard.</small></div>
+ <small>This replaces that computer’s previous dashboard link. Scans and widget setup stay on the main dashboard.</small></div>
  <p id="pcError" role="status"></p><button id="savePC">Connect</button><button id="backPC" type="button">Back</button><button id="forgetPC" type="button">Forget device</button>
  </form>
 </dialog>
 <dialog id="sheet" aria-labelledby="sheetTitle">
- <div id="sheetHead"><strong id="sheetTitle"></strong><button id="done" autofocus>Done</button></div>
+ <div id="sheetHead"><strong id="sheetTitle"></strong><button id="resume" hidden>Back to live</button><button id="done" autofocus>Done</button></div>
  <div id="sheetBody">
   <section id="hardware" aria-label="Hardware" hidden></section>
   <div class="tabs" id="tabs"><button data-tab="ram">RAM</button><button data-tab="vram">VRAM</button><button data-tab="usage">Details</button></div>
@@ -333,7 +344,10 @@ h2.partHeading{display:flex;align-items:center;min-width:0;max-width:100%}
   </div>
   <div id="history">
    <div class="split"><strong id="metricName"></strong><small id="samples"></small></div>
-   <canvas id="trend"></canvas>
+   <div id="trace">
+    <canvas id="trend" aria-hidden="true"></canvas>
+    <input id="scrub" type="range" min="0" max="0" value="0" aria-labelledby="metricName" aria-describedby="samples">
+   </div>
    <div class="split"><small id="average"></small><small id="peak"></small></div>
    <div id="metrics"></div><p id="hint"></p><div id="threads"></div>
    <details id="widgetSetup" hidden>
@@ -373,10 +387,29 @@ function pcFetch(path,opts={}){
  if(pc.url===home)return fetch(path,opts)
  return fetch(pc.url+path,{...opts,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{...opts.headers,'X-Pulse-Viewer':pc.token}})
 }
-const chooser=$('devices')
+const chooser=$('devices'),offlineHint=$('moreHint').textContent
+let linkRequest,unlinked=false,homeMac=false
+const displayName=p=>p.url===home&&p.name==='My PC'&&homeMac?'My Mac':p.name
+function cancelLink(){
+ linkRequest?.abort()
+ linkRequest=null
+ $('savePC').disabled=false
+ $('pcCode').value=''
+}
+function connectionScreen(label,title){
+ unlinked=label==='Unlinked'
+ put('moreTitle',title)
+ put('moreHint',unlinked?'The link to this computer has expired or been revoked. Enter a new device code from Pulse to reconnect.':offlineHint)
+ put('retry',unlinked?'Reconnect':'Try again')
+ mode('more',label)
+}
+$('retry').onclick=()=>{
+ if(unlinked){editPC(pc,true);chooser.showModal()}
+ else poll()
+}
 function pcHeading(){
- put('pcName',pc.name)
- $('choose').title='Switch device · '+pc.name
+ put('pcName',displayName(pc))
+ $('choose').title='Switch device · '+displayName(pc)
 }
 function selectPC(next){
  generation++;clearTimeout(timer);inflight=false
@@ -384,68 +417,81 @@ function selectPC(next){
  pc=next;pcHeading()
  try{persist()}catch{alert('This device selection could not be saved.')}
  chooser.close()
- put('moreTitle','Connecting to '+pc.name)
  $('number').value='';put('error','')
- mode('more','Connecting');poll()
+ connectionScreen('Connecting','Connecting to '+displayName(pc));poll()
 }
 function displayPCs(){
+ cancelLink()
+ put('pcTitle','Switch device')
  $('pcList').replaceChildren(...pcs.map(p=>{
   const row=document.createElement('div'),pick=document.createElement('button'),edit=document.createElement('button')
-  pick.textContent=(p===pc?'✓  ':'')+p.name
+  pick.textContent=(p===pc?'✓  ':'')+displayName(p)
   pick.setAttribute('aria-pressed',p===pc)
   const hint=document.createElement('small')
-  hint.textContent=p.url===home?'Main dashboard':new URL(p.url).hostname
+  hint.textContent=(p.url===home?'Main dashboard':new URL(p.url).hostname)+(p===pc?' · '+$('state').textContent:'')
   pick.append(hint)
-  pick.onclick=()=>selectPC(p)
+  pick.onclick=()=>p===pc?chooser.close():selectPC(p)
   edit.textContent='Edit'
-  edit.onclick=()=>editPC(p)
+  edit.setAttribute('aria-label','Edit '+displayName(p))
+  edit.onclick=()=>editPC(p,p===pc&&unlinked)
   row.append(pick,edit);return row
  }))
  $('pcList').hidden=$('addPC').hidden=false
  $('editPC').hidden=true
 }
-function editPC(existing){
+function editPC(existing,reconnect=false){
+ put('pcTitle',reconnect?'Reconnect device':existing?'Edit device':'Add device')
  $('pcList').hidden=$('addPC').hidden=true
  $('editPC').hidden=false
- $('pcLabel').value=existing?.name||''
+ $('pcLabel').value=existing?displayName(existing):''
  $('pcAddress').value=existing?.url||''
  $('pcAddress').disabled=!!existing
  $('linkFields').hidden=existing?.url===home
- $('pcCode').value='';$('pcCode').required=!existing
- $('pcCode').placeholder=existing?'Leave blank to keep pairing':'Six digits'
+ $('pcCode').value='';$('pcCode').required=!existing||reconnect
+ $('pcCode').placeholder=$('pcCode').required?'Six digits':'Leave blank to keep pairing'
  $('forgetPC').hidden=!existing||existing.url===home
  $('forgetPC').onclick=()=>{
-  if(!confirm('Forget this PC on this phone? To revoke access on the PC, use Revoke device in Mobile dashboard.'))return
+  if(!confirm('Forget this computer on your phone? To revoke access, disconnect the linked dashboard in Pulse on that computer.'))return
+  cancelLink()
   pcs=pcs.filter(p=>p!==existing)
   if(existing===pc)selectPC(pcs[0]);else{persist();displayPCs()}
  }
- put('savePC',existing?'Save':'Connect')
+ put('savePC',reconnect?'Reconnect':existing?'Save':'Connect')
  put('pcError','')
  $('editPC').onsubmit=async e=>{
   e.preventDefault()
+  if(linkRequest)return
   const url=existing?.url||pcOrigin($('pcAddress').value),name=$('pcLabel').value.trim(),code=$('pcCode').value
   if(!name||!url)return put('pcError','Enter a device name and the Pulse Tailscale address.')
-  if(pcs.some(p=>p!==existing&&(p.url===url||p.name.toLowerCase()===name.toLowerCase())))return put('pcError','That address or name is already saved. Choose Edit instead.')
+  if(pcs.some(p=>p!==existing&&(p.url===url||displayName(p).toLowerCase()===name.toLowerCase())))return put('pcError','That address or name is already saved. Choose Edit instead.')
   let token=existing?.token
+  const task=linkRequest=new AbortController()
+  const deadline=setTimeout(()=>task.abort(),9000)
   $('savePC').disabled=true
   try{
    if(url!==home&&code){
     put('pcError','Connecting…')
-    const res=await fetch(url+'/viewer/pair',{method:'POST',headers:{'X-Pulse':'1'},credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',body:code,signal:AbortSignal.timeout(9000)})
-    if(!res.ok)return put('pcError','Check the Device code or generate another on that PC.')
+    const res=await fetch(url+'/viewer/pair',{method:'POST',headers:{'X-Pulse':'1'},credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',body:code,signal:task.signal})
+    if(task!==linkRequest)return
+    if(!res.ok)return put('pcError','Check the device code or generate a new one on that computer.')
     token=(await res.json()).token
+    if(task!==linkRequest)return
     if(!/^[a-f0-9]{64}$/.test(token))throw Error()
    }
    const next={url,name,token}
    if(existing)pcs[pcs.indexOf(existing)]=next;else pcs.push(next)
    $('pcCode').value=''
    selectPC(next)
-  }catch{put('pcError','Check the address, Pulse version and Tailscale connection on both devices.')}
-  finally{$('savePC').disabled=false}
+  }catch{if(task===linkRequest)put('pcError','Check the address, Pulse version and Tailscale connection on both devices.')}
+  finally{
+   clearTimeout(deadline)
+   if(task===linkRequest){linkRequest=null;$('savePC').disabled=false}
+  }
  }
 }
 $('choose').onclick=()=>{displayPCs();chooser.showModal()}
-$('pcDone').onclick=()=>chooser.close()
+$('pcDone').onclick=()=>{cancelLink();chooser.close()}
+chooser.addEventListener('close',()=>{if(!chooser.open)cancelLink()})
 $('addPC').onclick=()=>editPC(null)
 $('backPC').onclick=displayPCs
 pcHeading()
@@ -466,7 +512,7 @@ function fitView(){
  syncInsets()
  const v=window.visualViewport
  if(v&&Math.abs(v.scale-1)>.01)return
- if(document.activeElement?.matches('input,textarea,[contenteditable]')&&$('pair').hidden)return
+ if(document.activeElement?.matches('input:not([type=range]),textarea,[contenteditable]')&&$('pair').hidden)return
  if(window.scrollY||window.scrollX)window.scrollTo(0,0)
  document.documentElement.style.setProperty('--viewHeight',Math.round(Math.min(v?.height||innerHeight,innerHeight))+'px')
  if(!$('board').hidden){
@@ -512,32 +558,47 @@ const paths=[
  'M2 8q10-9 20 0M5 12q7-6 14 0M8 16q4-4 8 0M12 20h.1',
  'M2 13l4-8h12l4 8v6H2zM2 13h20M6 16h1m3 0h1']
 document.querySelectorAll('article h2').forEach((el,i)=>el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+paths[i]+'"/></svg>'))
-function chart(id,k,color,limit){
+function chart(id,k,color,limit,series=points,marker=-1){
  const c=$(id),w=c.clientWidth,h=c.clientHeight,r=devicePixelRatio
  if(!w||!h)return
  c.width=w*r;c.height=h*r
  const ctx=c.getContext('2d');ctx.scale(r,r)
- const top=limit||Math.max(1,...points.map(p=>p[k]||0))*1.08
+ const values=series.map(p=>p[k]).filter(ok)
+ const top=limit||Math.max(1,...values)*1.08
+ const bottom=Math.min(0,...values)*1.08
+ const pad=id==='trend'?4:2
+ const xAt=i=>pad+(w-pad*2)*(series.length===1?1:i/(series.length-1))
+ const yAt=v=>h-4-(h-8)*(v-bottom)/(top-bottom)
+ const zero=yAt(0)
  const fill=ctx.createLinearGradient(0,0,0,h)
  fill.addColorStop(0,color+'40');fill.addColorStop(1,color+'00')
+ if(bottom<0){ctx.fillStyle='#ffffff38';ctx.fillRect(0,zero,w,1)}
  ctx.fillStyle=fill
  let prev=null
- points.forEach((p,i)=>{
- const x=2+(w-4)*(points.length===1?1:i/(points.length-1)),y=h-3-(h-6)*p[k]/top
+ series.forEach((p,i)=>{
  if(!ok(p[k])){prev=null;return}
- if(prev){ctx.beginPath();ctx.moveTo(prev.x,h);ctx.lineTo(prev.x,prev.y);ctx.lineTo(x,y);ctx.lineTo(x,h);ctx.fill()}
+ const x=xAt(i),y=yAt(p[k])
+ if(prev){ctx.beginPath();ctx.moveTo(prev.x,zero);ctx.lineTo(prev.x,prev.y);ctx.lineTo(x,y);ctx.lineTo(x,zero);ctx.fill()}
  prev={x,y}
  })
  ctx.beginPath()
  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.lineJoin='round'
  let line=false
- points.forEach((p,i)=>{
- const v=p[k],x=2+(w-4)*(points.length===1?1:i/(points.length-1)),y=h-3-(h-6)*v/top
+ series.forEach((p,i)=>{
+ const v=p[k],x=xAt(i),y=yAt(v)
  if(!ok(v)){line=false;return}
  if(!line){ctx.moveTo(x,y);line=true}else ctx.lineTo(x,y)
- if(i===points.length-1){ctx.fillStyle=color;ctx.fillRect(x-2,y-2,4,4)}
+ if(i===series.length-1&&marker<0){ctx.fillStyle=color;ctx.fillRect(x-2,y-2,4,4)}
  })
  ctx.stroke()
+ if(marker>=0){
+  const x=xAt(marker),v=series[marker][k]
+  ctx.fillStyle=color+'aa';ctx.fillRect(x-.75,0,1.5,h)
+  if(ok(v)){
+   ctx.beginPath();ctx.arc(x,yAt(v),3.5,0,2*Math.PI)
+   ctx.fillStyle='#14151e';ctx.fill();ctx.stroke()
+  }
+ }
 }
 const sheet=$('sheet'),panels={
  game:['Performance','#af97ff',[['fps','Frame rate','FPS'],['100','1% low','FPS'],['1000','0.1% low','FPS'],['ms','Frame time','ms',2]]],
@@ -750,9 +811,26 @@ function showHardware(p){
   return row
  }))
 }
+// Keep a private copy while inspecting. The live buffer can roll over or
+// clear its FPS fields when the active game changes during the gesture.
+let inspection=null
+const scrub=$('scrub'),clock=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})
+function resumeLive(){
+ inspection=null
+ $('resume').hidden=true
+}
+scrub.oninput=()=>{
+ if(!sheet.open||tab!=='usage'||scrub.disabled)return
+ if(!inspection)inspection={series:points.map(p=>({...p})),game:$('gameLabel').textContent,stream:$('sl').textContent}
+ inspection.index=Number(scrub.value)
+ $('resume').hidden=false
+ showDetails()
+}
+$('resume').onclick=()=>{resumeLive();showDetails();scrub.focus({preventScroll:true})}
 function showDetails(){
  if(!sheet.open)return
- const p=points.at(-1)
+ const series=inspection?.series||points,index=inspection?.index??series.length-1
+ const p=series[index]
  if(!p)return
  showHardware(p)
  if(tab==='storage')return
@@ -767,14 +845,20 @@ function showDetails(){
   btn.setAttribute('aria-pressed',i===selected)
   btn.lastChild.textContent=fmt(p[key],unit&&unit!=='%'&&unit!=='/s'?' '+unit:unit,d)
  })
- const [key,label,unit,d]=defs[selected],values=points.map(x=>x[key]).filter(ok)
- const measure=v=>fmt(v,unit?' '+unit:'',d)
- put('metricName',label);put('samples',values.length?values.length+(values.length===1?' sample':' samples'):'No data')
+ const [key,label,unit,d]=defs[selected],values=series.map(x=>x[key]).filter(ok)
+ const measure=v=>fmt(v,unit&&unit!=='%'&&unit!=='/s'?' '+unit:unit,d)
+ const reading=clock.format(p.sampleTime)+' · '+measure(p[key])
+ scrub.max=series.length-1
+ scrub.value=index
+ scrub.disabled=series.length<2||!values.length
+ scrub.setAttribute('aria-valuetext',reading)
+ put('metricName',label)
+ put('samples',inspection?reading:!values.length?'No data':scrub.disabled?'1 sample':'Drag to inspect')
  put('average','Avg  '+measure(values.length?values.reduce((a,b)=>a+b,0)/values.length:undefined))
  put('peak','Peak  '+measure(values.length?Math.max(...values):undefined))
- chart('trend',key,tone,unit==='%'?100:0)
+ chart('trend',key,tone,unit==='%'?100:0,series,inspection?index:-1)
  const loads=current==='cpuCard'?p.loads||[]:[]
- put('hint',loads.length?(macMode()?'Live load by core':'Live load by logical processor'):current==='netCard'?'Transfer totals since Pulse started.':current==='slCard'?$('sl').textContent:current==='game'?(macMode()?(p.batterystate||'Cooling')+' · Fan speeds in RPM':$('gameLabel').textContent):'')
+ put('hint',loads.length?(macMode()?'Load by core':'Load by logical processor'):current==='netCard'?'Transfer totals since Pulse started.':current==='slCard'?(inspection?.stream??$('sl').textContent):current==='game'?(macMode()?(p.batterystate||'Cooling')+' · Fan speeds in RPM':inspection?.game??$('gameLabel').textContent):'')
  $('threads').replaceChildren(...loads.map((v,i)=>{
   const el=document.createElement('span');el.textContent=i+' · '+fmt(v,'%')
   el.style.background='rgba(255,160,78,'+(.07+(v||0)/230)+')';return el
@@ -879,6 +963,7 @@ function openDisk(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDisk();else if(seeingDisk())openDisk()})
 function switchTab(next){
+ resumeLive()
  tab=next
  const apps=tab==='ram'||tab==='vram'
  $('topApps').hidden=!apps;$('history').hidden=tab!=='usage'
@@ -951,7 +1036,7 @@ for(const [id,[title]] of Object.entries(panels)){
    if($('board').hidden||document.hidden)return
   }
   const [title,,defs]=cardInfo(id)
-  current=id;selected=0
+  current=id;selected=id==='game'&&macMode()&&!ok(points.at(-1)?.batterylevel)?defs.findIndex(([key])=>key==='ct'):0
   document.querySelector('#tabs [data-tab=vram]').hidden=macMode()
   clearWidget()
   $('widgetSetup').hidden=id!=='game'||pc.url!==home
@@ -968,7 +1053,7 @@ for(const [id,[title]] of Object.entries(panels)){
 }
 $('done').onclick=()=>sheet.close()
 sheet.onclick=e=>{if(e.target===sheet)sheet.close()}
-sheet.onclose=()=>{if(!sheet.open){clearWidget();stopApps();stopDisk();report=null;$('folderList').replaceChildren()}}
+sheet.onclose=()=>{if(!sheet.open){resumeLive();clearWidget();stopApps();stopDisk();report=null;$('folderList').replaceChildren()}}
 window.addEventListener('resize',showDetails)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopApps();else if(wantsApps()){showApps();loadApps()}})
 function render(p){
@@ -976,7 +1061,7 @@ function render(p){
  hardwareTitles(p)
  if(Date.now()-lastTime>3500)points=[]
  if(lastGame!==p.title)points.forEach(a=>{for(const [key] of panels.game[2])delete a[key]})
- lastGame=p.title;lastTime=Date.now();points.push(p);points=points.slice(-60)
+ lastGame=p.title;lastTime=Date.now();p.sampleTime=lastTime;points.push(p);points=points.slice(-60)
  if(p.mac||ok(p.fps))lastFrames=lastTime
  $('board').classList.toggle('idle',lastTime-lastFrames>3000)
  $('backgroundBadge').hidden=!p.background
@@ -1003,9 +1088,9 @@ function render(p){
  details('netStats',[['↓ Down',fmt(div(p.down,8),' MB/s',1)],['↑ Up',fmt(p.up,' Mbps',1)]])
  details('diskStats',[['Read',fmt(div(p.read,1e6),' MB/s',1)],['Write',fmt(div(p.write,1e6),' MB/s',1)]])
  if(p.mac)macCards(p);else put('mainUnit','FPS')
- if(pc.url===home&&pc.name==='My PC')put('pcName',p.mac?'My Mac':'My PC')
+ if(pc.url===home&&homeMac!==!!p.mac){homeMac=!!p.mac;pcHeading()}
  $('game').querySelector('.expand').setAttribute('aria-label',p.mac?'Power and cooling details':'Performance details')
- drawCharts();showDetails()
+ drawCharts();if(!inspection)showDetails()
 }
 function drawCharts(){
  chart('netChart','down','#86bcff');chart('diskChart',macMode()?'readMB':'busy','#f2adce',macMode()?0:100)
@@ -1025,14 +1110,14 @@ async function poll(){
  try{
  const r=await pcFetch('/stats',{cache:'no-store',signal:AbortSignal.timeout(4500)})
  if(turn!==generation)return
- if(r.status===401&&pc.url!==home){put('moreTitle','Open Devices → Edit to reconnect '+pc.name);mode('more','Unlinked');return}
+ if(r.status===401&&pc.url!==home){points=[];connectionScreen('Unlinked','Reconnect '+pc.name);return}
  if(r.status===401){points=[];mode('pair','Pairing');return}
  if(!r.ok)throw Error()
  const data=await r.json()
  if(turn!==generation)return
- mode('board','Live');render(data)
- }catch{if(turn===generation){put('moreTitle','Looking for '+pc.name);mode('more','Offline')}}
- finally{if(turn!==generation)return;inflight=false;if($('pair').hidden)timer=setTimeout(poll,$('board').hidden?3000:1000)}
+ unlinked=false;mode('board','Live');render(data)
+ }catch{if(turn===generation)connectionScreen('Offline','Looking for '+displayName(pc))}
+ finally{if(turn!==generation)return;inflight=false;if($('pair').hidden&&!unlinked)timer=setTimeout(poll,$('board').hidden?3000:1000)}
 }
 $('pair').onsubmit=async e=>{
  e.preventDefault()
@@ -1042,14 +1127,38 @@ $('pair').onsubmit=async e=>{
  $('number').value='';put('error','');poll()
  }catch{put('error','Check your Tailscale connection.')}
 }
-async function wake(){
- if(!keep||document.hidden||lock)return
- try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null;$('awake').setAttribute('aria-pressed','false');put('awakeLabel','Keep awake')})
- $('awake').setAttribute('aria-pressed','true');put('awakeLabel','Awake ✓')
- }catch{keep=false;put('awakeLabel','Retry awake')}
+let waking=false
+function showWake(label){
+ $('awake').setAttribute('aria-pressed',!!lock)
+ $('awake').title=label
+ put('awakeLabel',label)
 }
-$('awake').onclick=async()=>{keep=!lock;if(lock)await lock.release();else wake()}
+async function wake(){
+ if(!keep||document.hidden||lock||waking)return
+ waking=true
+ try{
+  const request=await navigator.wakeLock.request('screen')
+  if(!keep||document.hidden||request.released){await request.release();return}
+  lock=request
+  lock.addEventListener('release',()=>{
+   if(lock!==request)return
+   lock=null
+   showWake('Keep awake')
+  })
+  showWake('Awake ✓')
+ }catch{if(!document.hidden){keep=false;showWake('Retry awake')}}
+ finally{waking=false}
+}
+$('awake').onclick=async()=>{
+ keep=!lock&&!waking
+ if(keep)return wake()
+ const previous=lock
+ lock=null
+ showWake('Keep awake')
+ try{await previous?.release()}catch{}
+}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();wake()}})
-window.addEventListener('pageshow',poll)
+window.addEventListener('pageshow',()=>{poll();wake()})
 poll()
 </script></html>
+

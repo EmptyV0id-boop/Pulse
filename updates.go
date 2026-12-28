@@ -266,7 +266,7 @@ func updates(w http.ResponseWriter, req *http.Request, op string, quit chan stru
 
 type prefs struct {
 	Game, Target, Range, Color, Temp string
-	FrameTime, Offline               bool
+	FrameTime, Offline, Compact      bool
 }
 
 var refreshTargets = []int{60, 75, 90, 100, 120, 144, 165, 180, 200, 240, 280, 360, 480, 500, 540, 600}

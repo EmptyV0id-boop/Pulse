@@ -188,28 +188,114 @@ html{scrollbar-gutter:stable}
 #threadMap b{display:block;margin-top:4px}
 @media(max-width:1080px){.detailsBtn span{display:none}.detailsBtn{padding:0 6px}#deviceGrid>section>.row:first-child{flex-wrap:wrap;gap:6px}}
 @media(max-width:520px){#activity{padding:14px}#activityTiles{grid-template-columns:repeat(2,minmax(0,1fr))}#seriesSummary b{font-size:14px}#activityPanel{padding:11px}#activity .activityTools{flex-wrap:wrap}#activity .activityTools>*{flex:auto}#seriesSummary{overflow-wrap:anywhere}#activity .row{flex-wrap:wrap}}
-#phonePanel{margin:16px 0;border:1px solid var(--line);border-radius:14px;padding:13px;background:#101118}
-#phonePanel summary{cursor:pointer;color:#e4dcff;font-weight:600}
-#phonePanel p{overflow-wrap:anywhere;user-select:text;font-size:14px;margin:10px 0}
-#phonePanel .row{flex-wrap:wrap;gap:7px}
-#phonePanel button{width:auto;min-height:34px;padding:6px 10px;margin:0;font-size:14px}
-#pairImage{display:block;width:180px;max-width:100%;margin:14px auto;border-radius:8px}
-#pairImage[hidden],#phonePanel [hidden]{display:none}
-#pairPin{font-size:26px;color:var(--a);letter-spacing:5px;text-align:center;margin:12px 0}
-#phonePanel a{color:var(--a)}
-#desktopPanel{padding:15px;margin:16px 0;background:#101118;border:1px solid var(--line);border-radius:14px}
-#desktopPanel h2{margin:0 0 12px}
-#desktopPanel label{display:flex;justify-content:space-between;gap:10px;margin:10px 0}
-#desktopPanel p{margin:12px 0 0;color:var(--mut);font-size:13px;line-height:1.45}
-#desktopPanel input{width:18px;height:18px;accent-color:var(--a)}
-
+/* Settings are split by task, with a fixed header and a single scrolling pane. */
+#modal{width:min(570px,95vw);height:min(575px,92dvh);max-height:92dvh;padding:0;overflow:hidden;background:#121319}
+#modal[open]{display:flex;flex-direction:column}
+#modal [hidden]{display:none!important}
+#modal .settingsHead{padding:16px 20px 12px;flex:none}
+#modal h2{font-size:19px;letter-spacing:-.5px}
+#modal h3{font-size:15px;letter-spacing:-.2px;margin:0 0 10px}
+#modal .row{gap:8px;flex-wrap:wrap}
+#modal button{font-size:14px;min-height:34px;height:auto;padding:7px 11px}
+#modal button:not(:disabled):focus-visible,#modal summary:focus-visible{outline:2px solid var(--a);outline-offset:-2px}
+#modal button:disabled{color:#a2a3b3;cursor:default}
+#modal #closeBtn{background:none;border:0;padding:6px;color:var(--a)}
+#modal #settingsNav{display:flex;padding:3px;gap:2px;margin-top:12px;background:#0b0c12;border-radius:12px;border:1px solid var(--line)}
+#modal #settingsNav button{flex:1;background:transparent;border:1px solid transparent;color:var(--mut);padding:7px 5px;font-size:13px}
+#modal #settingsNav button:hover{color:white}
+#modal #settingsNav button[aria-pressed=true]{background:color-mix(in srgb,var(--a) 13%,#14151f);border-color:color-mix(in srgb,var(--a) 24%,#181921);color:var(--a);font-weight:600}
+#settingsBody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:3px 20px 19px}
+#modal .cluster{border:1px solid #2b2c38;background:#191a22;border-radius:13px;padding:0 15px;margin-bottom:13px}
+#modal .cluster:last-child{margin-bottom:0}
+#modal .padded{padding:15px}
+#modal p{margin-top:8px;font-size:14px;line-height:1.48;overflow-wrap:anywhere;user-select:text}
+#modal small{display:block;font-weight:400;line-height:1.45;font-size:13px;margin-top:3px}
+#modal label{padding:12px 0;margin:0;cursor:pointer;min-height:54px}
+#modal label+label{border-top:1px solid var(--line)}
+#modal select{max-width:50%;font-size:14px}
+#modal label>span{min-width:0}
+#modal input[type=checkbox]{appearance:none;flex:none;width:38px;height:23px;margin:0;cursor:pointer;background:#48495a;border-radius:20px;padding:3px}
+#modal input[type=checkbox]:checked{background:var(--a)}
+#modal input[type=checkbox]:disabled{cursor:default;opacity:.65}
+#modal input[type=checkbox]:after{content:"";display:block;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006}
+#modal input[type=checkbox]:checked:after{transform:translateX(15px);background:#15151e}
+@media(forced-colors:active){#modal input[type=checkbox]{appearance:auto}#modal input[type=checkbox]:after{display:none}}
+#modal input[type=color]{cursor:pointer}
+#modal .actions{margin-top:12px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#modal summary{font-size:14px;cursor:pointer;color:#ddddec;line-height:1.5}
+#modal .settingsFooter{padding:12px 20px;border-top:1px solid var(--line);flex:none}
+#modal #saved{font-size:12px;margin:0}
+#modal #quit,#modal .danger{color:#ffb4bf}
+#modal .danger:hover,#modal #quit:hover{background:#38222e}
+#modal .primary,#modal #serviceBtn.install{background:var(--a);color:#10111a;font-weight:600}
+#modal .primary:hover,#modal #serviceBtn.install:hover{background:color-mix(in srgb,var(--a) 80%,white)}
+#modal kbd{display:inline-block;padding:2px 5px;border:1px solid #3e4050;background:#232431;border-radius:5px;color:#ddddec;font:inherit;font-size:12px}
+#modal p:empty{display:none}
+#modal #phoneStatus{margin:0 0 12px;color:var(--mut)}
+#modal #phoneStatus.ready{color:#63e4ce}
+#modal #phoneStatus:before{content:"";display:inline-block;background:currentColor;width:7px;height:7px;margin:0 8px 2px 0;border-radius:50%}
+#modal #phonePanel a{color:var(--a)}
+#modal .pairChoice{padding:14px;display:flex;justify-content:start;align-items:center;color:inherit;gap:12px;text-align:left;width:100%;border:0;background:transparent;border-radius:0}
+#modal .pairChoice:hover{background:#242531}
+#modal .pairChoice+.pairChoice{border-top:1px solid #2b2c38}
+#modal .pairChoice:after{content:"";width:7px;height:7px;flex:none;border-right:1.5px solid var(--mut);border-top:1.5px solid var(--mut);transform:rotate(45deg);margin-left:auto}
+#modal .pairChoice i{display:grid;place-items:center;flex:none;width:34px;height:34px;background:#2c2642;color:var(--a);border-radius:10px}
+#modal .pairChoice+.pairChoice i{background:#1a3240;color:#80caff}
+#modal #pairChoices{padding:0;overflow:hidden}
+#modal #pairImage{display:block;width:150px;height:150px;border-radius:9px;flex:none}
+#modal .pairInfo{display:flex;align-items:center;gap:14px}
+#modal #phoneURL{color:var(--a);display:block;overflow-wrap:anywhere;user-select:text;font-size:14px;margin-top:8px}
+#modal #pairPin{font-size:24px;color:var(--a);letter-spacing:4px;user-select:text}
+#modal #servicePanel{margin-top:0}
+#modal #servicePanel .row{font-size:14px;margin:8px 0}
+#modal #serviceMsg,#modal #shortcutStatus{color:var(--a)}
+#modal #notes{max-height:190px;overflow:auto;white-space:pre-line}
+@media(max-width:490px){
+ #modal .settingsHead,#modal .settingsFooter{padding:10px 12px}
+ #settingsBody{padding:0 12px 12px}
+ #modal #settingsNav{display:grid;grid-template-columns:repeat(3,1fr)}
+ #modal .pairInfo{flex-direction:column}
+ #modal .cluster{padding-left:11px;padding-right:11px}
+ #modal .settingsFooter{display:grid;grid-template-columns:1fr auto}
+}
+@media(prefers-reduced-motion:no-preference){
+ #modal input[type=checkbox]{transition:background .18s}#modal input[type=checkbox]:after{transition:transform .18s}
+ #modal [data-pane]:not([hidden]),#modal #pairStep:not([hidden]),#modal details[open]>p{animation:settingsAppear .18s ease-out}
+}
+@keyframes settingsAppear{from{opacity:0;transform:translateY(4px)}}
+body.compact main{padding:0 clamp(14px,2.4vw,36px) 14px}
+body.compact header{height:56px}
+body.compact #logo{width:29px;height:29px}
+body.compact header strong{font-size:22px}
+body.compact header button{height:32px;width:32px;padding:0}
+body.compact .tools{margin:12px 0}
+body.compact h1{font-size:21px}
+body.compact #game,body.compact #benchButton,body.compact #sessionButton{height:32px;font-size:13px}
+body.compact main section{padding:14px 16px;border-radius:15px}
+body.compact .heroBody{margin-top:9px}
+body.compact .plot{height:clamp(102px,14vh,162px)}
+body.compact .big{font-size:clamp(42px,5.8vw,75px)}
+body.compact .low{margin-top:8px;gap:14px}
+body.compact .low b{font-size:18px}
+body.compact .reading{margin-top:6px}
+body.compact .spark{height:42px}
+body.compact .grid{gap:11px;margin-top:11px}
+body.compact .usage{font-size:33px}
+body.compact main h2{font-size:15px}
+body.compact .line{margin-top:10px;font-size:13px}
+body.compact .line b,body.compact .stats b{font-size:15px}
+body.compact .bar{height:6px;margin:7px 0 10px}
+body.compact #memoryCard .bar:has(#mb){margin-bottom:0}
+body.compact .foot{margin-top:10px;padding-top:10px;font-size:13px}
+body.compact footer{font-size:12px;margin-top:12px}
+@media(max-width:700px){body.compact .big{font-size:11vw}body.compact .low{gap:10px;margin:0}body.compact main section{padding:12px}}
 .appGlyph{display:inline-grid;place-items:center;flex:0 0 auto;width:19px;height:19px;vertical-align:middle;font:700 11px system-ui;border-radius:5px;background:#34324b;color:#d4cdff}
 img.appGlyph{background:none;object-fit:contain}
 #backgroundBadge{font-size:12px;font-weight:600;letter-spacing:0;color:#c3b3ff;background:#ab94ff17;border:1px solid #ab94ff36;padding:4px 8px;border-radius:8px}
 .hero>.row>.group{flex-wrap:wrap;min-width:0}
 </style>
 <main>
-<header><div class=group><img id=logo src="brand.png" alt=""><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" data-i=settings></button></div></header>
+<header><div class=group><img id=logo src="brand.png" alt=""><strong>Pulse</strong></div><div class=group><span id=status>Starting</span><button id=pause aria-label="Pause display" aria-keyshortcuts="Space" title="Pause display (Space)"></button><button id=expand aria-label="Toggle fullscreen" data-i=expand></button><button id=settings aria-label="Settings" aria-keyshortcuts="Control+," title="Settings (Ctrl+,)" data-i=settings></button></div></header>
 <div class="row tools"><div class=group><h1>Overview</h1><button id=sessionButton><i data-i=screen></i>Sessions</button><button id=benchButton><i data-i=pulse></i><span id=benchLabel>Benchmark</span></button></div><button id=game class=pick aria-pressed="false"><span id=lockIcon></span><span id=gameName>Auto</span></button></div>
 <button id=notice hidden></button><div id=warning hidden role=status></div>
 <section class=hero><div class=row><div class="group accent"><i data-i=pulse></i><h2 style="color:white" id=title>Performance</h2><span id=backgroundBadge hidden>Background</span></div><div class=tabs><button class=on>FPS</button><button>Frametime</button></div></div>
@@ -302,46 +388,101 @@ img.appGlyph{background:none;object-fit:contain}
 <p id=compareHint></p>
 <details><summary>How to read the results</summary><p>Frame budget is the percentage of individual frames at or below the target interval. At 480 Hz, that’s 2.08 ms. Long frames took over 16.67 ms. The lows use the average of the slowest 1% or 0.1% of frame intervals and need at least 100 or 1,000 frames.</p><p>Choose another run with the same game, duration and target as your baseline. The closest older match is selected first. Streamlabs activity means Pulse detected it at least once. Only summaries are kept, up to 10 on this PC.</p></details>
 <button id=clearRuns>Clear history</button></div></dialog>
-<dialog id=modal><div class=row><h2>Dashboard settings</h2><button id=closeBtn aria-label="Close" data-i=x></button></div>
-<h2>Pulse v__VERSION__</h2><p id=updateStatus role=status>Updates via GitHub</p><p id=notes></p>
-<button id=apply hidden>Update &amp; restart</button><button id=check>Check for updates</button>
-<label>Check GitHub on startup<input type=checkbox id=autoCheck checked></label><p id=saved>Preferences save on this PC</p>
-<section id=desktopPanel>
-<h2>Windows</h2>
-<label>Run in background<input id=trayMode type=checkbox disabled></label>
-<label>Launch at sign-in<input id=loginMode type=checkbox disabled></label>
-<p id=desktopNote role=status>Loading Windows settings…</p>
-</section>
-<details id=phonePanel>
-<summary>Mobile dashboard</summary>
-<p>Connect your PC and iPhone to the same <a href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Tailscale account</a>. Pulse uses private HTTPS on port 8443 while running. Your paired phone can view readings, the detected game title and top apps by RAM and VRAM usage. The paired phone can also start read-only storage scans and see folder paths and sizes from those scans. HTTPS registers the PC’s Tailscale DNS name in public certificate logs.</p>
-<p id=phoneStatus role=status></p>
-<div id=phoneLink hidden>
-<img id=pairImage alt="Open Pulse on your phone" hidden>
-<p id=phoneURL></p>
-<p>Scan the QR in Camera. In Safari, choose Share → Add to Home Screen, then open Pulse from that icon. Choose New code here and enter it on the phone. Pairing replaces the previous session.</p>
-<div id=pairPin></div>
-<p>To view this PC from another Pulse dashboard, choose Device code. In the other dashboard tap the device name → Add device. Enter this URL and the device code. This shares readings and top apps with one additional dashboard. A new link replaces the previous one.</p>
-<div class=row><button id=viewerCode>Device code</button><button id=viewerOff hidden>Revoke device</button></div>
-<p id=viewerStatus></p>
-<p id=pairLimit hidden>Valid for 3 minutes or 5 attempts. Keep this code private.</p>
+<dialog id=modal aria-labelledby=settingsTitle>
+<div class=settingsHead>
+ <div class=row><h2 id=settingsTitle>Settings</h2><button id=closeBtn>Done</button></div>
+ <div id=settingsNav role=group aria-label="Settings sections">
+  <button data-pref=display aria-pressed=true>Display</button>
+  <button data-pref=windows aria-pressed=false>Windows</button>
+  <button data-pref=devices aria-pressed=false>Devices</button>
+  <button data-pref=sensors aria-pressed=false>Sensors</button>
+  <button data-pref=updates aria-pressed=false>Updates</button>
+ </div>
 </div>
-<div class=row><button id=phoneStart>Enable mobile</button><button id=phoneCode hidden>New code</button><button id=phoneOff hidden>Disable &amp; unpair</button></div>
-</details>
-<button id=shortcut>Restore Start menu shortcut</button><p id=shortcutStatus role=status></p>
-<label>Refresh target<select id=target><option>600</option><option>540</option><option>500</option><option selected>480</option><option>360</option><option>280</option><option>240</option><option>200</option><option>180</option><option>165</option><option>144</option><option>120</option><option>100</option><option>90</option><option>75</option><option>60</option></select></label>
-<label>Graph history<select id=range><option value=60>60 seconds</option><option value=30>30 seconds</option><option value=120>2 minutes</option></select></label>
-<label>Accent color<input type=color id=color value="#ad91ff"></label>
-<label>Temperature alert<select id=temp><option value=85>85 °C</option><option value=75>75 °C</option><option value=65>65 °C</option><option value=55>55 °C</option></select></label>
-<section id=servicePanel><h2>CPU sensor service</h2>
-<div class=row><span>Windows service</span><b id=serviceState>Checking…</b></div>
-<div class=row><span>PawnIO driver</span><b id=driverState>Checking…</b></div>
-<div class=row><span>Reading from</span><b id=cpuSource>Waiting</b></div>
-<p id=serviceHint>Checking Windows service status…</p>
-<button id=serviceBtn disabled>Checking…</button><p id=serviceMsg role=status></p></section>
-<h2>Sensor setup</h2><p id=help></p><p>If you see Access denied, check Windows trace permissions for your account (Performance Log Users). Exit Pulse and sign out and back in after a group change. No firewall changes are needed.</p><p>Windows Setup includes PresentMon. If it is missing, run Setup again to repair Pulse. For portable builds, place the Intel PresentMon 2.x console tool beside Pulse as PresentMon.exe and restart. With Auto selected, play in the foreground for a few seconds. Click Auto to lock onto the current game. Click Locked to resume automatic detection. Java detection includes other javaw.exe apps.</p><p id=cpuInfo>Starting built-in CPU sensors…</p><p>Pulse includes LibreHardwareMonitorLib 0.9.6. Ryzen readings require the PawnIO driver. No separate monitor window or logging is needed.</p><div id=cpuActions><button id=cpuRetry>Retry CPU sensors</button><button id=cpuAdmin>Request Windows approval</button><p>Request Windows approval runs PulseSensors.exe with administrator access for this session only.</p></div><p>Frame lows average the slowest 1% and 0.1% of frame times over up to 60 seconds, then convert to FPS. Target percentage uses the visible graph samples.</p><br><button id=quit>Quit Pulse</button></dialog>
+<div id=settingsBody>
+ <div data-pane=display>
+  <div class=cluster>
+   <label><span>Compact view<small>Fit more readings on screen with shorter charts.</small></span><input type=checkbox id=compact></label>
+   <label>Refresh target (Hz)<select id=target><option>600</option><option>540</option><option>500</option><option selected>480</option><option>360</option><option>280</option><option>240</option><option>200</option><option>180</option><option>165</option><option>144</option><option>120</option><option>100</option><option>90</option><option>75</option><option>60</option></select></label>
+   <label>Graph history<select id=range><option value=60>60 seconds</option><option value=30>30 seconds</option><option value=120>2 minutes</option></select></label>
+   <label>Accent color<input type=color id=color value="#ad91ff"></label>
+   <label>Temperature alert<select id=temp><option value=85>85 °C</option><option value=75>75 °C</option><option value=65>65 °C</option><option value=55>55 °C</option></select></label>
+  </div>
+  <p><kbd>Space</kbd> Pause or resume the display &nbsp; · &nbsp; <kbd>Ctrl</kbd> + <kbd>,</kbd> Settings</p>
+ </div>
+ <div data-pane=windows id=desktopPanel hidden>
+  <div class=cluster>
+   <label><span>Run in background<small>Keep monitoring when you close the window.</small></span><input id=trayMode type=checkbox disabled></label>
+   <label><span>Launch at sign-in<small>Start Pulse when you sign in to Windows.</small></span><input id=loginMode type=checkbox disabled></label>
+  </div>
+  <p id=desktopNote role=status>Loading Windows settings…</p>
+  <div class=actions><button id=shortcut>Restore Start menu shortcut</button><p id=shortcutStatus role=status></p></div>
+ </div>
+ <div data-pane=devices id=phonePanel hidden>
+  <p id=phoneStatus role=status>Checking mobile access…</p>
+  <div id=phoneLink hidden>
+   <div id=pairChoices class=cluster>
+    <button class=pairChoice id=choosePhone><i data-i=phone></i><span><b id=pairLabel>Pair a phone</b><small>Set up a new mobile dashboard with a QR code.</small></span></button>
+    <button class=pairChoice id=chooseViewer><i data-i=screen></i><span><b>Add this PC to an existing dashboard</b><small>Switch between computers on the same phone.</small></span></button>
+   </div>
+   <div id=pairStep class="cluster padded" hidden>
+    <button id=pairBack>‹ Back</button>
+    <div class=pairInfo>
+     <img id=pairImage alt="Open Pulse on your phone" hidden>
+     <div>
+      <p id=phoneSteps>Scan the QR code or open this address in Safari. Choose Share → Add to Home Screen, launch Pulse from that icon, then enter the phone code. Pairing replaces the previous phone.</p>
+      <p id=viewerSteps>On your phone, open Pulse and choose Switch device → Add device. Enter this address and a device code. This shares readings and top apps with one additional dashboard and replaces any existing link.</p>
+      <p id=phoneURL></p>
+     </div>
+    </div>
+    <div class=actions>
+     <button class=primary id=phoneCode>Create phone code</button>
+     <button class=primary id=viewerCode>Create device code</button>
+     <div id=pairPin role=status></div>
+    </div>
+    <p id=pairLimit hidden>Valid for 3 minutes or 5 attempts. Keep this code private.</p>
+   </div>
+   <div id=linkedViewer class="cluster padded" hidden>
+    <h3>Additional dashboard</h3>
+    <p id=viewerStatus></p>
+    <div class=actions><button id=viewerOff class=danger>Revoke access</button></div>
+   </div>
+  </div>
+  <div id=phoneOptions>
+   <details id=privacy class="cluster padded" open>
+    <summary>Mobile access and privacy</summary>
+    <p>Connect your PC and iPhone to the same <a href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Tailscale account</a>. Pulse uses private HTTPS on port 8443 while running. Your paired phone can view readings, the detected game title and top apps by RAM and VRAM usage. The paired phone can also start read-only storage scans and see folder paths and sizes from those scans. HTTPS registers the PC’s Tailscale DNS name in public certificate logs.</p>
+   </details>
+   <div class=actions><button id=phoneStart class=primary hidden>Enable mobile</button><button id=phoneOff class=danger hidden>Disable &amp; unpair</button></div>
+  </div>
+ </div>
+ <div data-pane=sensors hidden>
+  <div id=servicePanel class="cluster padded"><h3>CPU sensor service</h3>
+  <div class=row><span>Windows service</span><b id=serviceState>Checking…</b></div>
+  <div class=row><span>PawnIO driver</span><b id=driverState>Checking…</b></div>
+  <div class=row><span>Reading from</span><b id=cpuSource>Waiting</b></div>
+  <p id=serviceHint>Checking Windows service status…</p>
+  <button id=serviceBtn disabled>Checking…</button><p id=serviceMsg role=status></p></div>
+  <div class="cluster padded"><h3>CPU readings</h3>
+   <p id=cpuInfo>Starting built-in CPU sensors…</p><p>Pulse includes LibreHardwareMonitorLib 0.9.6. Ryzen readings require the PawnIO driver. No separate monitor window or logging is needed.</p><div id=cpuActions><button id=cpuRetry>Retry CPU sensors</button><button id=cpuAdmin>Request Windows approval</button><p>Request Windows approval runs PulseSensors.exe with administrator access for this session only.</p></div>
+  </div>
+  <details class="cluster padded"><summary>Frame capture and troubleshooting</summary>
+   <p id=help></p><p>If you see Access denied, check Windows trace permissions for your account (Performance Log Users). Exit Pulse and sign out and back in after a group change. No firewall changes are needed.</p><p>Windows Setup includes PresentMon. If it is missing, run Setup again to repair Pulse. For portable builds, place the Intel PresentMon 2.x console tool beside Pulse as PresentMon.exe and restart. With Auto selected, play in the foreground for a few seconds. Click Auto to lock onto the current game. Click Locked to resume automatic detection. Java detection includes other javaw.exe apps.</p>
+   <p>Frame lows average the slowest 1% and 0.1% of frame times over up to 60 seconds, then convert to FPS. Target percentage uses the visible graph samples.</p>
+  </details>
+ </div>
+ <div data-pane=updates hidden>
+  <div class="cluster padded">
+   <h3>Pulse v__VERSION__</h3><p id=updateStatus role=status>Updates via GitHub</p><p id=notes></p>
+   <button id=apply hidden>Update &amp; restart</button><button id=check>Check for updates</button>
+  </div>
+  <div class=cluster><label>Check GitHub on startup<input type=checkbox id=autoCheck checked></label></div>
+ </div>
+</div>
+<div class="row settingsFooter"><p id=saved role=status>Preferences save on this PC</p><button id=quit>Quit Pulse</button></div>
+</dialog>
 <script>
-const $=id=>document.getElementById(id),icons={lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2',unlock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0M12 15v2',game:'M7 6h10q3 0 4 5l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-5 4-5M6 11h4m-2-2v4m7-2h.1m2-2h.1',down:'M6 9l6 6 6-6',pause:'M8 5v14M16 5v14',play:'M6 4l13 8-13 8Z',expand:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5',settings:'M4 7h7m4 0h5M4 17h3m4 0h9M11 5h4v4h-4zM7 15h4v4H7z',pulse:'M2 12h5l3-9 4 18 3-9h5',screen:'M2 4h20v13H2zM12 17v4m-4 0h8',gpu:'M2 5h20v13H2zM5 18v2h10v-2M11 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M19 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0',cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',ram:'M2 6h20v11H2zM6 10v3m4-3v3m4-3v3m4-3v3M5 17v2m4-2v2m6-2v2m4-2v2',sl:'M4 4h16v13h-5l-5 4v-4H4zM9 9v3m6-3v3',wifi:'M2 8Q12 0 22 8M5 12q7-6 14 0M8 16q4-4 8 0M12 20h.1',disk:'M2 14l4-9h12l4 9v6H2zM2 14h20M6 17h1',x:'M6 6l12 12M18 6L6 18'}
+const $=id=>document.getElementById(id),icons={phone:'M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1M11 18h2',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2',unlock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0M12 15v2',game:'M7 6h10q3 0 4 5l1 6q0 5-6-1H8q-6 6-6 1l1-6q1-5 4-5M6 11h4m-2-2v4m7-2h.1m2-2h.1',down:'M6 9l6 6 6-6',pause:'M8 5v14M16 5v14',play:'M6 4l13 8-13 8Z',expand:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5',settings:'M4 7h7m4 0h5M4 17h3m4 0h9M11 5h4v4h-4zM7 15h4v4H7z',pulse:'M2 12h5l3-9 4 18 3-9h5',screen:'M2 4h20v13H2zM12 17v4m-4 0h8',gpu:'M2 5h20v13H2zM5 18v2h10v-2M11 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M19 11.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0',cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',ram:'M2 6h20v11H2zM6 10v3m4-3v3m4-3v3m4-3v3M5 17v2m4-2v2m6-2v2m4-2v2',sl:'M4 4h16v13h-5l-5 4v-4H4zM9 9v3m6-3v3',wifi:'M2 8Q12 0 22 8M5 12q7-6 14 0M8 16q4-4 8 0M12 20h.1',disk:'M2 14l4-9h12l4 9v6H2zM2 14h20M6 17h1',x:'M6 6l12 12M18 6L6 18'}
 const icon=k=>'<svg style="display:block" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
 $('hardware').innerHTML=['NVIDIA GPU','Processor'].map((n,i)=>'<section class=sensor><div class=group>'+icon(i?'cpu':'gpu')+'<h2>'+n+'</h2>'+(i?'<button class=detailsBtn data-panel=cpu aria-label="CPU details" title="CPU details"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 4 6-8"/></svg><span>Details</span></button>':'<button class=detailsBtn data-panel=gpu aria-label="GPU details" title="GPU details"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 4 6-8"/></svg><span>Details</span></button>')+'</div><div class="row reading"><b class=usage id=u'+i+'></b><div class=spark><canvas id=s'+i+'></canvas></div></div><div class="stats foot" id=d'+i+'></div></section>').join('')
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i))
@@ -694,7 +835,7 @@ put('low',ms?fmt(1000/f[100],'',2):fmt(f[100]));put('rare',ms?fmt(1000/f[1000],'
 put('l1',ms?'1% slow':'1% low');put('l2',ms?'0.1% slow':'0.1% low')
 put('goal',tar+' Hz');put('time',ms?fmt(f.fps,' FPS'):fmt(f.ms,' ms',2))
 put('hit',valid.length?round(100*valid.filter(n=>n>=tar).length/valid.length)+'% on target':'— on target')
-let message=chosen==='Roblox'&&h.pm==='Waiting for game frames'?'Waiting for Roblox frames. Join an experience and keep the game visible.':h.pm==='PresentMon.exe missing'?'FPS needs PresentMon.exe. Open settings for setup.':h.pm||'Connecting to Pulse…'
+let message=chosen==='Roblox'&&h.pm==='Waiting for game frames'?'Waiting for Roblox frames. Join an experience and keep the game visible.':h.pm==='PresentMon.exe missing'?'FPS needs PresentMon.exe. Open Settings → Sensors for setup.':h.pm||'Connecting to Pulse…'
 if(f.waiting&&(!h.pm||h.pm==='Waiting for game frames'))message='Waiting for new frames from the game'
 $('empty').hidden=!!f.fps;put('empty',message);put('help',[h.gpu||'No NVIDIA data',f.fps?'Frames received':message,h.sensorSource||'No CPU sensor feed',ok(h.ct)?'Temperature connected':'No CPU temperature',ok(h.cw)?'Power connected':'No package power'].join(' · '))
 function graph(id,series,color,full=false){let el=$(id);if(series.length<2||!ok(series.at(-1))){el.width=el.width;return}plot(el,series,color,full)}
@@ -715,61 +856,121 @@ async function poll(){if(busy)return;busy=true
 try{let resp=await fetch('data',{signal:AbortSignal.timeout(3000)});if(!resp.ok)throw Error();let h=await resp.json();if(document.title==='Pulse stopped')document.title='Pulse | Gaming monitor';if(!paused&&h){alive=true;current=h;let stamp=Date.now(),gap=Math.min(120,Math.round((stamp-(historyData.at(-1)?.stamp||stamp))/1000)-1);for(let n=0;n<gap;n++)historyData.push({});h.stamp=stamp;recordSample(h);historyData.push(h);historyData=historyData.slice(-121);sampleTime=new Date().toLocaleTimeString()}}
 catch{document.title='Pulse stopped';if(!paused){alive=false;current={pm:'Collector offline. Restart Pulse.exe.'};historyData=[];sampleTime='Offline'}}
 finally{busy=false}if(!paused)render()}
-$('pause').innerHTML=icon('pause');$('pause').onclick=()=>{paused=!paused;$('pause').innerHTML=icon(paused?'play':'pause');$('pause').ariaLabel=paused?'Resume display':'Pause display';if(!paused){historyData=[];poll()}render()}
-let phoneTimer,phoneBusy=false,phoneImageURL='',phoneSite=''
-async function phoneFetch(action){
+$('pause').innerHTML=icon('pause');$('pause').onclick=()=>{paused=!paused;$('pause').innerHTML=icon(paused?'play':'pause');$('pause').ariaLabel=paused?'Resume display':'Pause display';$('pause').title=$('pause').ariaLabel+' (Space)';if(!paused){historyData=[];poll()}render()}
+let phoneTimer,phoneBusy=false,phoneNext='',phoneImageURL='',phoneSite='',pairMode='',sharing
+const devicesVisible=()=>$('modal').open&&!$('phonePanel').hidden
+function phoneFetch(action){
  return fetch('mobile?action='+action,{method:'POST',headers:{'X-Pulse':'1'},signal:AbortSignal.timeout(5000)})
 }
-async function showPhone(action='status'){
- if(phoneBusy)return
- clearTimeout(phoneTimer);phoneBusy=true
- try{
- const r=await phoneFetch(action)
- if(!r.ok)throw Error()
- const d=await r.json()
- put('phoneStatus',!d.on?'Sharing is off.':d.live?'Phone connected':d.url&&d.paired?'Paired · Waiting for phone':d.notice)
- const link=d.notice?.match(/https:\/\/login[.]tailscale[.]com\/\S+/)
- if(link&&!d.url){
- const a=document.createElement('a')
- a.href=link[0];a.target='_blank';a.rel='noopener noreferrer';a.textContent='Review Tailscale approval'
- put('phoneStatus','');$('phoneStatus').append(a)
- }
- $('phoneStart').hidden=false
- put('phoneStart',d.url?'Restart link':d.on?'Retry':'Enable mobile')
- $('phoneOff').hidden=!d.on
- $('phoneCode').hidden=$('phoneLink').hidden=!d.url
- put('phoneURL',d.url)
- put('pairPin',d.code)
- $('viewerOff').hidden=!d.viewer&&!d.viewerCode
- put('viewerStatus',d.viewerCode?'Device code '+d.viewerCode+' · Valid for 3 minutes or 5 attempts':d.viewer?'Linked to '+d.viewer:'')
- $('pairLimit').hidden=!d.code
- if(phoneSite!==d.url){
+function choosePair(mode){
+ pairMode=mode
+ $('pairChoices').hidden=$('phoneOptions').hidden=!!mode
+ $('pairStep').hidden=!mode
+ $('phoneSteps').hidden=$('phoneCode').hidden=mode!=='phone'
+ $('viewerSteps').hidden=$('viewerCode').hidden=mode!=='viewer'
+ $('pairLimit').hidden=true
+ put('pairPin','')
+ if(mode!=='phone')$('pairImage').hidden=true
+ $('settingsBody').scrollTop=0
+}
+function leaveDevices(){
+ clearTimeout(phoneTimer)
+ choosePair('')
+ $('phoneLink').hidden=true
+ $('phoneStart').hidden=$('phoneOff').hidden=true
+ $('phoneStatus').classList.remove('ready')
+ put('phoneStatus','Checking mobile access…')
+ put('phoneURL','')
+ put('viewerStatus','')
  if(phoneImageURL)URL.revokeObjectURL(phoneImageURL)
- $('pairImage').hidden=true
- phoneSite=''
- if(d.url){
- const qr=await phoneFetch('qr')
- if(qr.ok){
- phoneImageURL=URL.createObjectURL(await qr.blob())
- $('pairImage').src=phoneImageURL
- $('pairImage').hidden=false
- phoneSite=d.url
+ $('pairImage').removeAttribute('src')
+ phoneImageURL=phoneSite=''
+ sharing=undefined
+}
+async function showPhone(action='status'){
+ // A background refresh must never swallow a click on a pairing action.
+ if(phoneBusy){if(action!=='status')phoneNext=action;return}
+ clearTimeout(phoneTimer)
+ phoneBusy=true
+ try{
+  const r=await phoneFetch(action)
+  if(!r.ok)throw Error()
+  const d=await r.json()
+  if(!devicesVisible())return
+  if(sharing!==d.on){sharing=d.on;$('privacy').open=!sharing}
+  if(!d.url&&pairMode)choosePair('')
+  $('phoneStatus').classList.toggle('ready',!!d.url)
+  put('phoneStatus',!d.on?'Sharing is off':d.live?'Phone connected':d.url&&d.paired?'Paired · Waiting for phone':d.notice||'Private link ready')
+  const link=d.notice?.match(/https:\/\/login[.]tailscale[.]com\/\S+/)
+  if(link&&!d.url){
+   const a=document.createElement('a')
+   a.href=link[0];a.target='_blank';a.rel='noopener noreferrer';a.textContent='Review Tailscale approval'
+   put('phoneStatus','');$('phoneStatus').append(a)
+  }
+  $('phoneStart').hidden=false
+  $('phoneStart').classList.toggle('primary',!d.url)
+  put('phoneStart',d.url?'Restart link':d.on?'Retry':'Enable mobile')
+  $('phoneOff').hidden=!d.on
+  $('phoneLink').hidden=!d.url
+  put('pairLabel',d.paired?'Replace paired phone':'Pair a phone')
+  $('linkedViewer').hidden=!!pairMode||(!d.viewer&&!d.viewerCode)
+  put('viewerStatus',d.viewer?'Linked to '+d.viewer:'Waiting for a device code to be used.')
+  put('phoneURL',pairMode?d.url:'')
+  const pin=pairMode==='phone'?d.code:pairMode==='viewer'?d.viewerCode:''
+  put('pairPin',pin||'')
+  $('pairLimit').hidden=!pin
+  if(phoneSite!==d.url){
+   if(phoneImageURL)URL.revokeObjectURL(phoneImageURL)
+   $('pairImage').hidden=true
+   phoneSite=phoneImageURL=''
+  }
+  if(d.url&&pairMode==='phone'){
+   if(!phoneImageURL){
+    const qr=await phoneFetch('qr')
+    if(!qr.ok)return
+    const blob=await qr.blob()
+    if(!devicesVisible()||pairMode!=='phone')return
+    phoneImageURL=URL.createObjectURL(blob)
+    $('pairImage').src=phoneImageURL
+    phoneSite=d.url
+   }
+   $('pairImage').hidden=false
+  }
+ }catch{
+  if(devicesVisible()){
+   $('phoneStatus').classList.remove('ready')
+   put('phoneStatus','Cannot read mobile settings. Retrying…')
+   put('pairPin','')
+   $('pairLimit').hidden=true
+  }
+ }finally{
+  phoneBusy=false
+  const next=phoneNext
+  phoneNext=''
+  if(next)showPhone(next)
+  else if(devicesVisible())phoneTimer=setTimeout(()=>showPhone(),2000)
  }
- }
- }
- }catch{put('phoneStatus','Cannot read mobile settings. Reopen this panel to retry.')}
- finally{
- phoneBusy=false
- if($('modal').open&&$('phonePanel').open)phoneTimer=setTimeout(()=>showPhone(),2000)
- }
+}
+function openPair(mode){
+ choosePair(mode)
+ $('linkedViewer').hidden=true
+ $('pairBack').focus()
+ showPhone()
+}
+$('choosePhone').onclick=()=>openPair('phone')
+$('chooseViewer').onclick=()=>openPair('viewer')
+$('pairBack').onclick=()=>{
+ const from=pairMode
+ choosePair('')
+ $(from==='phone'?'choosePhone':'chooseViewer').focus()
+ showPhone()
 }
 $('phoneStart').onclick=()=>showPhone('on')
 $('viewerCode').onclick=()=>showPhone('viewer-code')
-$('viewerOff').onclick=()=>showPhone('revoke-viewer')
+$('viewerOff').onclick=()=>{if(confirm('Disconnect the additional dashboard and cancel its pending code?'))showPhone('revoke-viewer')}
 $('phoneCode').onclick=()=>showPhone('code')
-$('phoneOff').onclick=()=>showPhone('off')
-$('phonePanel').ontoggle=()=>{clearTimeout(phoneTimer);if($('phonePanel').open)showPhone()}
-$('modal').addEventListener('close',()=>{clearTimeout(phoneTimer);$('phonePanel').open=false;put('pairPin','')})
+$('phoneOff').onclick=()=>{if(confirm('Turn off mobile access and unpair linked devices?'))showPhone('off')}
+$('modal').addEventListener('close',leaveDevices)
 let desktopSaving=false
 async function desktopMode(action='status'){
  if(desktopSaving)return
@@ -792,11 +993,41 @@ async function desktopMode(action='status'){
 }
 $('trayMode').onchange=()=>desktopMode($('trayMode').checked?'tray-on':'tray-off')
 $('loginMode').onchange=()=>desktopMode($('loginMode').checked?'startup-on':'startup-off')
-$('settings').onclick=()=>{$('modal').showModal();desktopMode()};$('closeBtn').onclick=()=>$('modal').close()
+function selectPrefs(tab){
+ if(!$('phonePanel').hidden&&tab!=='devices')leaveDevices()
+ for(const button of $('settingsNav').children)button.setAttribute('aria-pressed',button.dataset.pref===tab)
+ for(const pane of $('settingsBody').children)pane.hidden=pane.dataset.pane!==tab
+ $('settingsBody').scrollTop=0
+ if(tab==='windows')desktopMode()
+ if(tab==='devices')showPhone()
+}
+function openSettings(tab='display'){
+ selectPrefs(tab)
+ $('modal').showModal()
+}
+for(const button of $('settingsNav').children)button.onclick=()=>selectPrefs(button.dataset.pref)
+$('settings').onclick=()=>openSettings()
+$('closeBtn').onclick=()=>$('modal').close()
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.isComposing||e.metaKey||e.altKey||e.shiftKey||document.querySelector('dialog[open]'))return
+ if(e.target.isContentEditable||e.target.closest('input,textarea,select'))return
+ if(e.ctrlKey&&e.key===','){
+  e.preventDefault()
+  if(!e.repeat)openSettings()
+ }else if(!e.ctrlKey&&e.key===' '&&!e.target.closest('button,a,summary,[role=button],[role=slider]')){
+  e.preventDefault()
+  if(!e.repeat)$('pause').click()
+ }
+})
 if(!document.fullscreenEnabled)$('expand').style.display='none'
 $('expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 $('game').onclick=()=>{if(!activeGame)return;selection=selection==='Auto'?activeGame:'Auto';render();savePrefs()}
-$('modal').oninput=()=>{document.body.style.setProperty('--a',$('color').value);render()}
+function applyDisplay(){
+ document.body.style.setProperty('--a',$('color').value)
+ document.body.classList.toggle('compact',$('compact').checked)
+ render()
+}
+$('modal').oninput=applyDisplay
 document.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>{ms=!!i;document.querySelector('.on').classList.remove('on');b.classList.add('on');render();savePrefs()})
 function streamlabs(s={}){
 const active=s.State==='live',rec=s.Recording==='recording'
@@ -820,7 +1051,7 @@ $('cpuRetry').onclick=()=>retryCPU(false);$('cpuAdmin').onclick=()=>retryCPU(tru
 let prefsReady=false,saveChain=Promise.resolve(),offer=''
 function savePrefs(){
  if(!prefsReady)return
- let body=JSON.stringify({Game:selection,Target:$('target').value,Range:$('range').value,Temp:$('temp').value,Color:$('color').value,FrameTime:ms,Offline:!$('autoCheck').checked})
+ let body=JSON.stringify({Game:selection,Target:$('target').value,Range:$('range').value,Temp:$('temp').value,Color:$('color').value,FrameTime:ms,Offline:!$('autoCheck').checked,Compact:$('compact').checked})
  saveChain=saveChain.then(async()=>{try{let r=await fetch('prefs',{method:'POST',body});if(!r.ok)throw Error();put('saved','Settings saved on this PC')}catch{put('saved','Could not save settings')}})
 }
 async function updateCall(action){
@@ -835,7 +1066,7 @@ async function checkUpdate(){
  if(offer){put('notes',j.notes.slice(0,900));$('apply').hidden=false;put('notice','Pulse '+offer+' is ready · Review update');$('notice').hidden=false}
  }catch(e){put('updateStatus',e.message)}finally{$('check').disabled=false}
 }
-$('notice').onclick=()=>{$('modal').showModal();desktopMode();$('modal').scrollTop=0}
+$('notice').onclick=()=>openSettings('updates')
 $('check').onclick=checkUpdate
 $('shortcut').onclick=async()=>{
  $('shortcut').disabled=true
@@ -861,14 +1092,14 @@ async function initPrefs(){
  if(p.Game){
  for(let k of ['Target','Temp','Color','Range'])$(k.toLowerCase()).value=p[k]
  $('autoCheck').checked=!p.Offline;selection=p.Game
- document.body.style.setProperty('--a',p.Color)
+ $('compact').checked=!!p.Compact
  if(p.FrameTime)document.querySelectorAll('.tabs button')[1].click()
- render()
+ applyDisplay()
  }}catch{put('saved','Could not load preferences')}
  prefsReady=true
  if($('autoCheck').checked)checkUpdate()
 }
-$('modal').addEventListener('change',savePrefs)
+$('modal').addEventListener('change',e=>{if(e.target!==$('trayMode')&&e.target!==$('loginMode'))savePrefs()})
 initPrefs()
 let benchData={},review=0,benchBusy=false
 const runMetrics=[

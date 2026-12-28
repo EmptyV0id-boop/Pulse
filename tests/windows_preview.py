@@ -1,0 +1,188 @@
+"""Exercise the Windows dashboard against synthetic readings in local Chrome.
+
+Run from the repo root with python tests/windows_preview.py. No Windows
+processes, account data, device credentials, or external requests are used.
+"""
+import math
+import os
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def sample(i):
+    fps = round(181 + 8 * math.sin(i / 5) + 6 * math.cos(i * 1.83) - (15 if i % 29 == 4 else 0))
+    return {
+        "games": {"demo.exe": {"title": "Game session", "fps": fps, "ms": 1000 / fps,
+                               "100": 146, "1000": 124}},
+        "focused": "demo.exe",
+        "gpu": "GPU", "load": 77 + 8 * math.cos(i / 6) + 6 * math.sin(i * 2),
+        "gt": 67, "clock": 2445, "watts": 193, "vram": 6230, "total": 12288,
+        "model": "CPU", "cpu": 42 + 11 * math.sin(i / 5) + 7 * math.sin(i * 1.2),
+        "ct": 61, "freq": 4200, "cw": 66, "ram": 15.4 * 2**30, "memory": 32 * 2**30,
+        "sensorSource": "CPU service", "service": "Running", "driver": "Installed",
+        "cpuInfo": "CPU sensors connected", "down": 18.49, "up": 7.03,
+        "read": 8400000, "write": 3100000, "busy": 9,
+        "streamlabs": {"State": "live", "FPS": 60, "Kbps": 6000, "Skipped": 0, "Dropped": 0},
+    }
+
+
+def preview(page):
+    version = Path("VERSION").read_text().strip()
+    html = Path("index.html").read_text(encoding="utf-8").replace("__VERSION__", version)
+    prefs = dict(Game="Auto", Target="165", Range="60", Temp="85", Color="#ad91ff",
+                 FrameTime=False, Offline=True)  # Before Compact was introduced
+    desktop = dict(background=True, startup=True, icon=True)
+    mobile = dict(on=True, paired=True, live=True, viewer="", url="https://desktop.example.invalid:8443/")
+    actions, errors = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+
+    def mock(route):
+        req = route.request
+        url = urlsplit(req.url)
+        action = parse_qs(url.query).get("action", [""])[0]
+        if url.path == "/":
+            return route.fulfill(content_type="text/html", body=html)
+        if url.path == "/brand.png":
+            return route.fulfill(path="brand.png")
+        if url.path == "/data":
+            return route.fulfill(json=sample(60))
+        if url.path == "/prefs":
+            if req.method == "POST":
+                prefs.update(req.post_data_json)
+                return route.fulfill(status=204)
+            return route.fulfill(json=prefs)
+        if url.path == "/benchmark":
+            return route.fulfill(json={"history": []})
+        if url.path == "/desktop":
+            if action == "startup-off":
+                desktop["startup"] = False
+            return route.fulfill(json=desktop)
+        if url.path == "/mobile":
+            actions.append(action)
+            if action == "qr":
+                # Use an icon to exercise the image path without a real pairing QR.
+                return route.fulfill(path="brand.png")
+            if action == "viewer-code":
+                mobile["viewerCode"] = "123456"
+            if action == "code":
+                mobile["code"] = "654321"
+            if action == "off":
+                mobile.clear()
+                mobile.update(on=False, url="")
+            return route.fulfill(json=mobile)
+        if url.path == "/memory-apps":
+            return route.fulfill(json={"ram": [{"Name": "Browser", "Bytes": 2**30}],
+                                       "vram": [{"Name": "Game", "Bytes": 2**31}]})
+        if url.path == "/check":
+            return route.fulfill(json={"available": True, "tag": "v99.0.0", "notes": "Test release"})
+        errors.append(f"Unexpected request to {url.path}")
+        return route.abort()
+
+    page.route("**/*", mock)
+    page.goto("http://127.0.0.1:48999/")
+    page.wait_for_function("prefsReady && alive")
+    el = page.locator
+    expect(el("body")).not_to_have_class("compact")
+    normal_height = el(".plot").bounding_box()["height"]
+    page.keyboard.press("Space")
+    expect(el("#status")).to_have_text("Paused")
+    page.keyboard.press("Space")
+    expect(el("#status")).to_have_text("Live")
+    page.keyboard.press("Control+,")
+    expect(el("[data-pane=display]")).to_be_visible()
+    el("#compact").focus()
+    page.keyboard.press("Space")
+    expect(el("#compact")).to_be_checked()
+    expect(el("#saved")).to_have_text("Settings saved on this PC")
+    assert prefs["Compact"] is True
+    el("#closeBtn").click()
+    expect(el("#status")).to_have_text("Live")
+    page.reload()
+    page.wait_for_function("prefsReady && alive")
+    expect(el("body")).to_have_class("compact")
+    assert el(".plot").bounding_box()["height"] < normal_height
+    # Fill a minute of chart history without a minute-long CI delay.
+    page.evaluate("""rows => {
+        const now = Date.now()
+        historyData = rows.map((row,i) => ({...row,stamp:now-(rows.length-1-i)*1000}))
+        current = historyData.at(-1)
+        render()
+    }""", [sample(i) for i in range(61)])
+    page.screenshot(path="/tmp/windows-compact.png", full_page=True, animations="disabled")
+    el("#settings").focus()
+    page.keyboard.press("Space")  # The focused button must keep native keyboard behavior.
+    expect(el("#modal")).to_be_visible()
+    expect(el("#status")).to_have_text("Live")
+    page.mouse.move(0, 0)
+    page.screenshot(path="/tmp/windows-settings.png", animations="disabled")
+    el("[data-pref=windows]").click()
+    expect(el("#loginMode")).to_be_checked()
+    el("#loginMode").uncheck()
+    expect(el("#desktopNote")).to_contain_text("Closing the dashboard")
+    expect(el("#loginMode")).to_be_enabled()
+    assert not desktop["startup"]
+    el("[data-pref=sensors]").click()
+    expect(el("#serviceState")).to_have_text("Running")
+    el("[data-pref=devices]").click()
+    expect(el("#pairLabel")).to_have_text("Replace paired phone")
+    assert set(actions) == {"status"}
+    page.mouse.move(0, 0)
+    page.screenshot(path="/tmp/windows-devices.png", animations="disabled")
+    el("#chooseViewer").click()
+    expect(el("#phoneCode")).to_be_hidden()
+    el("#viewerCode").click()
+    expect(el("#pairPin")).to_have_text("123456")
+    el("#pairBack").click()
+    expect(el("#pairPin")).to_be_empty()
+    el("#choosePhone").click()
+    expect(el("#viewerCode")).to_be_hidden()
+    expect(el("#pairImage")).to_be_visible()
+    expect(el("#pairPin")).to_be_empty()
+    el("#phoneCode").click()
+    expect(el("#pairPin")).to_have_text("654321")
+    el("[data-pref=updates]").click()
+    expect(el("#pairPin")).to_be_empty()
+    expect(el("[data-pane=updates] h3")).to_have_text(f"Pulse v{version}")
+    el("#check").click()
+    expect(el("#apply")).to_be_visible()
+    page.keyboard.press("Escape")
+    el("#notice").click()
+    expect(el("[data-pref=updates]")).to_have_attribute("aria-pressed", "true")
+    expect(el("#notes")).to_have_text("Test release")
+    el("[data-pref=devices]").click()
+    expect(el("#pairChoices")).to_be_visible()
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    el("#phoneOff").click()
+    assert "off" not in actions
+    page.once("dialog", lambda dialog: dialog.accept())
+    el("#phoneOff").click()
+    expect(el("#phoneStart")).to_have_text("Enable mobile")
+    expect(el("#privacy p")).to_be_visible()
+    expect(el("#pairChoices")).to_be_hidden()
+    page.set_viewport_size({"width": 440, "height": 500})
+    for tab in ("display", "windows", "devices", "sensors", "updates"):
+        el(f"[data-pref={tab}]").click()
+        expect(el(f"[data-pane={tab}]")).to_be_visible()
+        assert el("#settingsBody").evaluate("el => el.scrollWidth <= el.clientWidth + 1"), tab
+    el("#closeBtn").click()
+    page.set_viewport_size({"width": 1152, "height": 720})
+    el("#appToggle").click()
+    expect(el("#appList")).to_contain_text("Browser")
+    el("#appVRAM").click()
+    expect(el("#appList")).to_contain_text("Game")
+    assert not errors, errors
+    print("Windows preview passed. Synthetic data only.")
+
+
+if __name__ == "__main__":
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            executable_path=os.getenv("CHROME_BIN", "/usr/bin/google-chrome"), headless=True
+        )
+        try:
+            preview(browser.new_page(viewport={"width": 1440, "height": 900},
+                                     reduced_motion="reduce", locale="en-US"))
+        finally:
+            browser.close()

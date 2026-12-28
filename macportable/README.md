@@ -1,6 +1,8 @@
-# Pulse for Apple silicon · 1.4.5 beta 1
+# Pulse for Apple silicon · 1.5.0 beta 1
 
-The Settings gear now fits the toolbar. Devices explains when to replace a phone pairing and when to add the Mac to an existing dashboard.
+Choose **Compact view** in Settings for a denser dashboard. Press **Space** to pause or resume readings. The CPU and GPU charts now show recent averages and peaks. Top apps keeps keyboard focus on the same app when the list changes.
+
+On your phone, drag through a detail chart to inspect readings at a moment in time. Return to live readings when ready. Reopen your dashboard while connected to load the update.
 
 Download **Pulse-Mac-arm64.zip**, extract it and drag **Pulse.app** into Applications. Requires an Apple silicon Mac and macOS 14 or later. No developer tools, separate browser or helper service required.
 

@@ -8,7 +8,12 @@ permissions:
   contents: write
 concurrency: pulse-release
 jobs:
+  dashboards:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/dashboard-checks.yml
   release:
+    needs: dashboards
     if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
     steps:

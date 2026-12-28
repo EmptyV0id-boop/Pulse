@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
-    page = browser.new_page(viewport=dict(width=930,height=650),reduced_motion='reduce')
+    page = browser.new_page(viewport=dict(width=930,height=650),device_scale_factor=2,reduced_motion='reduce')
     page.set_default_timeout(3500)
     errors=[]
     page.on('pageerror',lambda error:errors.append(str(error)))
@@ -68,4 +68,52 @@ with sync_playwright() as pw:
     page.keyboard.press('Escape')
     click('#devicesBtn')
     assert not page.is_visible('#pairStep') and not page.is_visible('#pin')
+    click('#mobileDone')
+    click('#settingsBtn')
+    click('#compactToggle')
+    assert page.get_attribute('#compactToggle','aria-checked')=='true'
+    assert 'display:compact' in page.evaluate('events')
+    click('#settingsDone')
+
+    # Exercise real rendering with deterministic samples and no hardware identifiers.
+    page.evaluate("""() => {
+        document.activeElement.blur()
+        for(let i=0;i<65;i++)update({
+            chip:'Apple silicon',cores:10,thermal:0,focus:'Preview',
+            cpu:35+Math.sin(i*.37)*10+Math.sin(i*.9)*6,
+            gpu:17+Math.sin(i*.25)*9+Math.cos(i*.69)*4,
+            total:16*2**30,memory:7.8*2**30,compressed:2**29,
+            down:4e6,up:225000,read:1980000,write:685000,
+            extra:{cpuTemp:56,gpuTemp:46,fanCount:2,fan0:1150,fan1:1180,
+                battery:{level:80,state:'On battery',watts:-12,health:94,cycles:41,temp:30}}
+        })
+    }""")
+    assert page.evaluate('series.cpu.length===60 && series.gpu.length===60')
+    assert set(page.locator('.sensorTitle em').all_text_contents())=={'CPU','GPU'}
+    assert 'Peak' in page.inner_text('#cpuStat') and page.get_attribute('#gpuArea','d')
+    assert page.evaluate('document.documentElement.classList.contains("compact")')
+    compact_height=page.locator('#grid').bounding_box()['height']
+    page.screenshot(path='compact.png',full_page=True)
+    page.keyboard.press('Space')
+    assert page.inner_text('#pause')=='Resume'
+    page.keyboard.press('Space')
+    assert page.inner_text('#pause')=='Pause'
+    click('#topApps')
+    assert page.evaluate("""() => {
+        const notes={PID:21,Name:'Notes',Bytes:780*2**20}
+        const other={PID:22,Name:'Preview',Bytes:500*2**20}
+        updateApps([notes,other])
+        const button=document.querySelector('#apps button')
+        button.focus()
+        updateApps([{...other,Bytes:2**30},notes])
+        return document.activeElement===button && button.getAttribute('aria-label')==='Quit Notes'
+    }""")
+    click('#topApps')
+    click('#settingsBtn')
+    click('#compactToggle')
+    assert 'display:standard' in page.evaluate('events')
+    click('#settingsDone')
+    assert page.locator('#grid').bounding_box()['height']>compact_height
+    page.mouse.move(0, 0)
+    page.screenshot(path='dashboard.png',full_page=True)
     assert not errors,errors
