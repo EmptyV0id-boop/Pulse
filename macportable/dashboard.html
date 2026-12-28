@@ -581,7 +581,7 @@ function inspectSensor(rows,i){
  put('compare',baseline?'Clear baseline':'Set baseline')
  $('compare').disabled=!p&&!baseline
  activityExtra(rows,p)
- if(!p)return
+ if(!p){$('seriesSlider').value=0;$('seriesSlider').removeAttribute('aria-valuetext');return}
  const span=rows.at(-1).stamp-rows[0].stamp
  const offset=p.stamp-rows[0].stamp
  $('seriesSlider').value=offset
