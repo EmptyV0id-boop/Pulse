@@ -1009,14 +1009,22 @@ const palette={Video:'#5bdac8',Games:'#af98ff',Apps:'#ffb479',Audio:'#73baff',Im
 function paint(){
  const list=Object.entries(report.Categories).filter(r=>r[1]).sort((a,b)=>b[1]-a[1]),tiles=$('map')
  const old=new Map([...tiles.children].map(b=>[b.dataset.name,b]))
- $('legend').replaceChildren()
+ const legend=$('legend'),oldLegend=new Map([...legend.children].map(b=>[b.dataset.name,b]))
+ const focused=legend.contains(document.activeElement)?document.activeElement:null
+ let legendIndex=0
  function split(a,x,y,w,h){
  if(!a.length)return
  if(a.length===1){
  const [k,n]=a[0],color=palette[k]||'#a7adbe',toggle=()=>{selected=k===selected?'':k;paint()}
- const key=node('button'),chip=node('i');chip.style.background=color;key.append(chip,k+' · '+bytes(n));key.onclick=toggle;key.classList.toggle('active',selected===k);$('legend').append(key)
+ const key=oldLegend.get(k)||node('button');oldLegend.delete(k);key.dataset.name=k
+ const label=k+' · '+bytes(n)
+ if(key.textContent!==label){const chip=node('i');chip.style.background=color;key.replaceChildren(chip,label)}
+ key.onclick=toggle;key.classList.toggle('active',selected===k);key.setAttribute('aria-pressed',String(selected===k))
+ if(legend.children[legendIndex]!==key)legend.insertBefore(key,legend.children[legendIndex]||null)
+ legendIndex++
  if(w<5||h<5)return
- const b=old.get(k)||node('button');old.delete(k);b.dataset.name=k;b.title=k+' · '+bytes(n);b.onclick=toggle;b.classList.toggle('active',selected===k)
+ const b=old.get(k)||node('button');old.delete(k);b.dataset.name=k;b.title=label;b.onclick=toggle;b.classList.toggle('active',selected===k)
+ b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(selected===k))
  Object.assign(b.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',background:color})
  b.replaceChildren();if(w>k.length*9+28&&h>34)b.append(node('b',k));if(w>106&&h>64)b.append(node('span',bytes(n)))
  if(!b.parentNode)tiles.append(b);return
@@ -1028,6 +1036,8 @@ function paint(){
  else{split(a.slice(0,i),x,y,w,h*t);split(a.slice(i),x,y+h*t,w,h*(1-t))}
  }
  split(list,0,0,tiles.clientWidth,tiles.clientHeight);old.forEach(b=>b.remove())
+ for(const stale of oldLegend.values())stale.remove()
+ if(focused&&document.activeElement!==focused&&!$('results').hidden)(focused.isConnected?focused:$('all')).focus({preventScroll:true})
  put('largest',selected||'Largest folders');const rows=report.Folders[selected||'All']||[];$('places').replaceChildren()
  for(const r of rows)$('places').append(item(r.Path,r.Size),line(100*r.Size/rows[0].Size))
 }
