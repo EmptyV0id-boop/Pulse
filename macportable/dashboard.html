@@ -654,8 +654,9 @@ function activityExtra(rows,h){
  }
  if(sectionKey==='net'&&h){
  const size=v=>ok(v)?v>=1e9?fmt(v/1e9,' GB',2):fmt(v/1e6,' MB',1):'—'
- heading('Since Pulse started'+when)
+ heading('Totals since Pulse started'+when)
  item('Received '+size(h.received)+' · Sent '+size(h.sent))
+ if((h.links||[]).length)heading('Interface rates'+when)
  for(const l of h.links||[]){
  item(l.Name+' · ↓ '+fmt(scale(l.Download,125000),' Mbps',2)+' · ↑ '+fmt(scale(l.Upload,125000),' Mbps',2))
  }
