@@ -1,0 +1,39 @@
+name: Update Pulse Setup 1.5.0 installation notes
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/setup-150-notes.yml']
+permissions:
+  contents: write
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    if: github.repository == 'EmptyV0id-boop/Pulse' && github.ref == 'refs/heads/main'
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PREVIOUS: >-
+        **Pulse Setup 1.5.0 beta · Mac launch unverified.** For guided installation, unzip **Pulse-Setup-Mac-arm64.zip** and open **Pulse Setup.app**. Packaging and interface checks passed, and the bundled app matches this release. GitHub couldn’t assign a Mac for the launch test. For manual installation, use the DMG below.
+      MANUAL: >-
+        Download **Pulse-Mac-arm64.zip**, extract it and drag **Pulse.app** into Applications.
+      INSTALL: >-
+        For guided installation, unzip **Pulse-Setup-Mac-arm64.zip** and open **Pulse Setup.app**. For manual installation, open the DMG and drag **Pulse** into Applications.
+      OLD_STATUS: >-
+        The interface and archive are tested separately. Hardware readings and launch on physical Macs remain unverified.
+      NEW_STATUS: >-
+        A manual Mac test confirmed that Pulse Setup opens and responds. Launching the installed app and checking hardware readings require separate testing.
+    steps:
+      - name: Remove the launch warning after manual testing of this build
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/releases/500226688"
+          gh api "$endpoint" > release.json
+          jq -e '
+            .tag_name=="mac-v1.5.0-beta.1" and .prerelease and (.draft|not) and
+            (.body|startswith(env.PREVIOUS+"\n\n")) and (.body|contains(env.MANUAL)) and
+            any(.assets[]; .name=="Pulse-Setup-Mac-arm64.zip" and .state=="uploaded" and
+              .digest=="sha256:c818356df81f028199597226955f23dbd9ec5244eec39535e2757943e35d468d")' release.json
+          jq '{body:(.body|ltrimstr(env.PREVIOUS+"\n\n")|split(env.MANUAL)|join(env.INSTALL)|split(env.OLD_STATUS)|join(env.NEW_STATUS))}' release.json > update.json
+          jq -e '(.body|contains("Apple notarization")) and (.body|contains(env.INSTALL)) and (.body|contains(env.NEW_STATUS)) and (.body|contains("launch unverified")|not)' update.json
+          gh api --method PATCH "$endpoint" --input update.json > result.json
+          jq -e --slurpfile expected update.json '.prerelease and .body==$expected[0].body' result.json

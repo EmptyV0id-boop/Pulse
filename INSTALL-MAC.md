@@ -4,8 +4,6 @@ Already using Pulse? Choose **Updates → Check for updates → Install and rest
 
 ## Pulse Setup
 
-**Mac launch unverified.** GitHub couldn’t assign a Mac for the installer launch test. To install Pulse manually, [use the disk image](#drag-and-drop-alternative).
-
 The guided installer includes **Pulse 1.5.0 beta 1** and works offline.
 
 [Download Pulse Setup for Apple silicon](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.5.0-beta.1/Pulse-Setup-Mac-arm64.zip) · [ZIP checksum](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.5.0-beta.1/Pulse-Setup-Mac-arm64.zip.sha256)
@@ -35,7 +33,7 @@ This build has an ad hoc signature. It has no Developer ID or Apple notarization
 - Top apps shows main processes by physical memory footprint. Quit asks for confirmation.
 - Storage map reads file sizes in a folder you choose. The animated map shows logical file sizes, which can differ from space used on disk. Links are skipped and inaccessible files may be omitted.
 
-The interface and archive are tested separately. Hardware readings and launch on physical Macs remain unverified. Game FPS, frame times and separate VRAM readings are unavailable. Streamlabs output FPS measures the stream or recording.
+A manual Mac test confirmed that Pulse Setup opens and responds. Launching the installed app and checking hardware readings require separate testing. Game FPS, frame times and separate VRAM readings are unavailable. Streamlabs output FPS measures the stream or recording.
 
 ## New in 1.5.0
 
