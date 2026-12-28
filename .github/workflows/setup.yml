@@ -8,8 +8,8 @@ on:
       runner:
         description: Apple silicon runner for the launch check
         type: choice
-        options: [macos-26, macos-15]
-        default: macos-26
+        options: [xcode-27, macos-26, macos-15]
+        default: xcode-27
 env:
   TAG: mac-v1.5.0-beta.1
   ZIP: Pulse-Setup-Mac-arm64.zip
@@ -17,6 +17,10 @@ permissions:
   contents: read
 jobs:
   build:
+    permissions:
+      contents: read
+      actions: read
+      checks: read
     outputs:
       existing: ${{ steps.select.outputs.existing }}
       digest: ${{ steps.select.outputs.digest }}
@@ -29,6 +33,23 @@ jobs:
         with:
           go-version: '1.24.4'
           cache: false
+      - name: Show GitHub's last Mac scheduling result
+        # Read-only diagnostics. Keep unrelated API outages from affecting the build.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          run=$(gh api "$api/actions/workflows/setup.yml/runs?status=failure&per_page=1" --jq '.workflow_runs[0].id // empty')
+          if [[ -z "$run" ]]; then exit 0; fi
+          job=$(gh api "$api/actions/runs/$run/jobs" --jq '.jobs[] | select(.name=="smoke") | .id')
+          if [[ -z "$job" ]]; then exit 0; fi
+          {
+            echo "Previous launch check: https://github.com/$GITHUB_REPOSITORY/actions/runs/$run/job/$job"
+            gh api "$api/actions/jobs/$job" --jq '"Runner: \(.runner_name // "" | if . == "" then "unassigned" else . end) / \(.labels | join(", ")) / \(.steps | length) steps"'
+            gh api "$api/check-runs/$job/annotations" --jq '.[] | "GitHub: \(.message | @json)"'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Install packaging tools
         run: |
           name=apple-codesign-0.29.0-x86_64-unknown-linux-musl
@@ -49,6 +70,19 @@ jobs:
           go test -buildvcs=false .
           GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go vet -buildvcs=false .
           python3 package.py
+          # Verify the same payload and UI whose source and install flow were tested.
+          python3 - <<'PY'
+          import os, pathlib, plistlib, zipfile
+          root = "Pulse Setup.app/Contents/"
+          with zipfile.ZipFile(os.environ["ZIP"]) as setup:
+              meta = plistlib.loads(setup.read(root + "Info.plist"))
+              assert meta["CFBundleIdentifier"] == "io.github.emptyv0id-boop.pulse.setup"
+              assert meta["CFBundleShortVersionString"] == os.environ["TAG"].split("-")[1][1:]
+              binary = setup.read(root + "MacOS/Setup")
+              for path in ("Pulse-Mac-arm64.zip", "setup.html"):
+                  assert pathlib.Path(path).read_bytes() in binary, "Embedded file differs: " + path
+              print("Verified installer version, embedded app ZIP and setup screen.")
+          PY
           sha256sum "$ZIP" > "$ZIP.sha256"
       - name: Check setup screens and control events
         working-directory: macsetup
@@ -99,7 +133,7 @@ jobs:
 
   smoke:
     needs: build
-    runs-on: ${{ inputs.runner == 'macos-15' && 'macos-15' || 'macos-26' }}
+    runs-on: ${{ inputs.runner == 'macos-15' && 'macos-15' || inputs.runner == 'macos-26' && 'macos-26' || 'xcode-27' }}
     timeout-minutes: 5
     steps:
       - uses: actions/download-artifact@v4
@@ -167,3 +201,7 @@ jobs:
           echo "$DIGEST  $ZIP" | sha256sum -c -
           test "$(cat "$ZIP.sha256")" = "$DIGEST  $ZIP"
           gh release upload "$TAG" "$ZIP" "$ZIP.sha256"
+          mkdir published
+          gh release download "$TAG" -D published -p "$ZIP" -p "$ZIP.sha256"
+          cmp "$ZIP.sha256" "published/$ZIP.sha256"
+          (cd published && sha256sum -c "$ZIP.sha256")
