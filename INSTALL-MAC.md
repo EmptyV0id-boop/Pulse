@@ -1,16 +1,18 @@
 # Pulse for Apple silicon · 1.5.0 beta 1
 
-Already using Pulse? Choose **Updates → Check for updates → Install and restart**. For a new installation of 1.5.0, use the [1.5.0 disk image](#drag-and-drop-alternative) or [download Pulse.app as a ZIP](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.5.0-beta.1/Pulse-Mac-arm64.zip) and drag the extracted app into Applications.
+Already using Pulse? Choose **Updates → Check for updates → Install and restart**. For a new installation, use the guided installer below or the [1.5.0 disk image](#drag-and-drop-alternative).
 
 ## Pulse Setup
 
-The guided installer currently includes **1.4.5**. Use **Updates** after installation to get **1.5.0**.
+**Mac launch unverified.** GitHub couldn’t assign a Mac for the installer launch test. To install Pulse manually, [use the disk image](#drag-and-drop-alternative).
 
-[Download Pulse Setup for Apple silicon](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.5-beta.1/Pulse-Setup-Mac-arm64.zip) · [ZIP checksum](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.4.5-beta.1/Pulse-Setup-Mac-arm64.zip.sha256)
+The guided installer includes **Pulse 1.5.0 beta 1** and works offline.
+
+[Download Pulse Setup for Apple silicon](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.5.0-beta.1/Pulse-Setup-Mac-arm64.zip) · [ZIP checksum](https://github.com/EmptyV0id-boop/Pulse/releases/download/mac-v1.5.0-beta.1/Pulse-Setup-Mac-arm64.zip.sha256)
 
 1. Unzip the download and open **Pulse Setup.app**.
 2. Choose **All users** for `/Applications` or **Just me** for `~/Applications`. Choose **Just me** if you lack permission to write to the shared folder.
-3. Select **Install Pulse**, then **Open Pulse**. The installer includes the app and works offline.
+3. Select **Install Pulse**, then **Open Pulse**.
 
 Setup leaves an existing Pulse.app in place. If you already have Pulse, use **Updates** inside the app. Both Setup and Pulse are ad hoc signed and lack Apple notarization.
 
