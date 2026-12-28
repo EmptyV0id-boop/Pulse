@@ -12,8 +12,8 @@ import Combine
 }
 
 extension View {
-    func card() -> some View {
-        self.frame(maxWidth:.infinity,alignment:.leading).padding(20)
+    func card(compact: Bool) -> some View {
+        self.frame(maxWidth:.infinity,alignment:.leading).padding(compact ? 13 : 20)
             .background(surface,in:RoundedRectangle(cornerRadius:18))
             .overlay(RoundedRectangle(cornerRadius:18).stroke(.white.opacity(0.09)))
     }
@@ -21,10 +21,16 @@ extension View {
 
 struct Trend: View {
     let title: String, icon: String, values: [Double], color: Color
+    let compact: Bool
+    var summary: String {
+        guard let peak = values.max() else { return "Waiting for a reading" }
+        let average = values.reduce(0, +) / Double(values.count)
+        return String(format:"Avg %.0f%%  ·  Peak %.0f%%",average,peak) + "  ·  " + String(values.count) + (values.count == 1 ? " sample" : " samples")
+    }
     var body: some View {
-        VStack(alignment:.leading,spacing:16) {
+        VStack(alignment:.leading,spacing:compact ? 10 : 16) {
             Label(title,systemImage:icon).font(.headline).foregroundStyle(color)
-            HStack(spacing:16) {
+            HStack(spacing:compact ? 10 : 16) {
                 Text(values.last.map { String(format:"%.0f%%",$0) } ?? "—")
                     .font(.system(size:38,weight:.bold)).monospacedDigit()
                     .contentTransition(.numericText())
@@ -38,15 +44,16 @@ struct Trend: View {
                         else { line.addLine(to:CGPoint(x:x,y:y)) }
                     }
                     ctx.stroke(line,with:.color(color),style:StrokeStyle(lineWidth:2,lineJoin:.round))
-                }.frame(height:68)
+                }.frame(height:compact ? 40 : 68).accessibilityHidden(true)
             }
-            Text(values.isEmpty ? "Waiting for a reading" : "Last 60 samples  ·  0–100%")
+            Text(summary).monospacedDigit().lineLimit(1).minimumScaleFactor(0.85)
                 .foregroundStyle(.secondary).font(.caption)
-        }.card()
+        }.card(compact:compact)
     }
 }
 
 struct Dashboard: View {
+    @AppStorage("PulseCompactDashboard") private var compact = false
     @StateObject private var model = Monitor()
     @StateObject private var storage = ScannerModel()
     @State private var showMap = false
@@ -57,17 +64,20 @@ struct Dashboard: View {
     var state: MonitorState { model.state }
     var body: some View {
         ScrollView {
-            VStack(alignment:.leading,spacing:16) {
+            VStack(alignment:.leading,spacing:compact ? 10 : 16) {
                 HStack {
                     Image(nsImage:NSApplication.shared.applicationIconImage).resizable().frame(width:42,height:42)
                     Text("Pulse").font(.largeTitle.bold())
-                    Text(model.chip).foregroundStyle(.secondary)
+                    Text(model.chip).lineLimit(1).foregroundStyle(.secondary)
                     Spacer()
                     Circle().fill(model.paused ? amber : mint).frame(width:7,height:7)
                     Text(model.paused ? "Paused" : "Live").foregroundStyle(.secondary)
+                    Toggle("Compact view",isOn:$compact).toggleStyle(.button)
                     Button { model.paused.toggle(); model.sample() } label: {
                         Image(systemName:model.paused ? "play.fill" : "pause.fill")
-                    }.help("Pause or resume updates")
+                    }.keyboardShortcut(.space,modifiers:[])
+                    .accessibilityLabel(model.paused ? "Resume updates" : "Pause updates")
+                    .help("Pause or resume updates (Space)")
                 }
                 HStack {
                     Label(state.focus,systemImage:"macwindow").lineLimit(1)
@@ -76,12 +86,12 @@ struct Dashboard: View {
                     Divider().frame(height:14)
                     Text("Thermal state  ·  "+state.thermal)
                 }.foregroundStyle(.secondary).padding(.vertical,4)
-                HStack(spacing:16) {
-                    Trend(title:"GPU",icon:"square.stack.3d.up",values:state.gpu,color:mint)
-                    Trend(title:"CPU",icon:"cpu",values:state.cpu,color:amber)
+                HStack(spacing:compact ? 10 : 16) {
+                    Trend(title:"GPU",icon:"square.stack.3d.up",values:state.gpu,color:mint,compact:compact)
+                    Trend(title:"CPU",icon:"cpu",values:state.cpu,color:amber,compact:compact)
                 }
                 memory
-                HStack(spacing:16) {
+                HStack(spacing:compact ? 10 : 16) {
                     stats("Network","network","Download",state.down,"Upload",state.up)
                     stats("Disk activity","internaldrive","Read",state.read,"Write",state.write)
                 }
@@ -90,7 +100,7 @@ struct Dashboard: View {
                     Spacer()
                     Link("Releases ↗",destination:URL(string:"https://github.com/EmptyV0id-boop/Pulse/releases")!)
                 }.font(.caption).foregroundStyle(.secondary)
-            }.padding(26)
+            }.padding(compact ? 16 : 26)
         }
         .background(Color(red:0.038,green:0.039,blue:0.057))
         .frame(minWidth:730,minHeight:530)
@@ -103,7 +113,7 @@ struct Dashboard: View {
         }
     }
     var memory: some View {
-        VStack(alignment:.leading,spacing:12) {
+        VStack(alignment:.leading,spacing:compact ? 8 : 12) {
             HStack {
                 Label("Unified memory",systemImage:"memorychip").font(.headline)
                 Spacer()
@@ -134,10 +144,10 @@ struct Dashboard: View {
                 }
                 if quitError { Text("The app declined the quit request.").foregroundStyle(amber) }
             }
-        }.card()
+        }.card(compact:compact)
     }
     func stats(_ name:String,_ icon:String,_ a:String,_ x:String,_ b:String,_ y:String) -> some View {
-        VStack(alignment:.leading,spacing:14) {
+        VStack(alignment:.leading,spacing:compact ? 8 : 14) {
             HStack {
                 Label(name,systemImage:icon).font(.headline)
                 Spacer()
@@ -148,6 +158,6 @@ struct Dashboard: View {
                 Spacer()
                 VStack(alignment:.trailing) { Text(b).foregroundStyle(.secondary); Text(y).font(.headline) }
             }.monospacedDigit()
-        }.card()
+        }.card(compact:compact)
     }
 }
