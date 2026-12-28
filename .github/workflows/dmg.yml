@@ -18,8 +18,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download mac-v1.4.5-beta.1 -p Pulse-Mac-arm64.zip
-          echo "a091c237f3bdfa1373b643830d28fa46341cc8792d8d792fef025a77a072e81e  Pulse-Mac-arm64.zip" | shasum -a 256 -c -
+          gh release download mac-v1.5.0-beta.1 -p Pulse-Mac-arm64.zip
+          echo "3096cf2824cfc0ba07d8f9cad6209d5beb58b5c37e7342c1243ff7d238ab6ca7  Pulse-Mac-arm64.zip" | shasum -a 256 -c -
           unzip -q Pulse-Mac-arm64.zip
           test -s Pulse.app/Contents/_CodeSignature/CodeResources
       - name: Build single-scale Finder layout
@@ -46,7 +46,7 @@ jobs:
           length = int.from_bytes(data[offset:offset+4], "big")
           icons = plistlib.loads(data[offset+4:offset+4+length])
           alias = icons["backgroundImageAlias"]
-          assert b"/Volumes/Pulse Setup 1.4.5" in alias and b"/.background/pulse-dark-v2.png" in alias
+          assert b"/Volumes/Pulse Setup 1.5.0" in alias and b"/.background/pulse-dark-v2.png" in alias
           assert icons["textSize"] == 14 and icons["iconSize"] == 108 and icons["labelOnBottom"]
           assert icons["backgroundType"] == 2
           for name, x in [('Pulse.app', 160), ('Applications', 500)]:
@@ -57,13 +57,13 @@ jobs:
           print(view)
           assert all(not view[key] for key in ("ShowToolbar","ShowSidebar","ShowStatusBar","ShowPathbar","ShowTabView"))
           PY
-          shasum -a 256 Pulse-Setup-1.4.5-arm64.dmg > Pulse-Setup-1.4.5-arm64.dmg.sha256
+          shasum -a 256 Pulse-Setup-1.5.0-arm64.dmg > Pulse-Setup-1.5.0-arm64.dmg.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: Pulse-DMG
           path: |
-            Pulse-Setup-1.4.5-arm64.dmg
-            Pulse-Setup-1.4.5-arm64.dmg.sha256
+            Pulse-Setup-1.5.0-arm64.dmg
+            Pulse-Setup-1.5.0-arm64.dmg.sha256
             backdrop.png
             packed.png
             finder-layout.bin
@@ -82,5 +82,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          sha256sum -c Pulse-Setup-1.4.5-arm64.dmg.sha256
-          gh release upload mac-v1.4.5-beta.1 Pulse-Setup-1.4.5-arm64.dmg Pulse-Setup-1.4.5-arm64.dmg.sha256
+          sha256sum -c Pulse-Setup-1.5.0-arm64.dmg.sha256
+          gh release upload mac-v1.5.0-beta.1 Pulse-Setup-1.5.0-arm64.dmg Pulse-Setup-1.5.0-arm64.dmg.sha256

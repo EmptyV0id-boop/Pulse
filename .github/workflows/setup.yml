@@ -11,7 +11,7 @@ on:
         options: [macos-26, macos-15]
         default: macos-26
 env:
-  TAG: mac-v1.4.5-beta.1
+  TAG: mac-v1.5.0-beta.1
   ZIP: Pulse-Setup-Mac-arm64.zip
 permissions:
   contents: read
@@ -42,9 +42,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download "$TAG" -p Pulse-Mac-arm64.zip
-          echo "a091c237f3bdfa1373b643830d28fa46341cc8792d8d792fef025a77a072e81e  Pulse-Mac-arm64.zip" | sha256sum -c -
+          echo "3096cf2824cfc0ba07d8f9cad6209d5beb58b5c37e7342c1243ff7d238ab6ca7  Pulse-Mac-arm64.zip" | sha256sum -c -
           python3 ../macportable/verify.py
-          cp ../macportable/go.{mod,sum} .
           go mod download
           go mod verify
           go test -buildvcs=false .

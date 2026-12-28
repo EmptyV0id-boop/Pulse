@@ -41,7 +41,7 @@ func load(name string) uintptr {
 
 var app, view, window id
 
-var installed string
+var installed, existing string
 var renameExclusive func(string,string,uint32) int32
 
 func publish(src,dst string)error{
@@ -60,6 +60,8 @@ func message(_ id,_ objc.SEL,_ id,msg id){
  cmd:=text(send(msg,"body"))
  switch cmd{
  case "quit":send(app,"terminate:",id(0))
+ case "showExisting":
+  if existing!=""{exec.Command("/usr/bin/open","-R",existing).Run()}
  case "open","reveal":
   if installed==""{return}
   if cmd=="reveal"{exec.Command("/usr/bin/open","-R",installed).Run();return}
@@ -67,6 +69,7 @@ func message(_ id,_ objc.SEL,_ id,msg id){
   send(app,"terminate:",id(0))
  case "all","mine":
   if installed!=""{return}
+  existing=""
   folder:="/Applications"
   if cmd=="mine"{
    home,e:=os.UserHomeDir()
@@ -75,7 +78,7 @@ func message(_ id,_ objc.SEL,_ id,msg id){
    if os.MkdirAll(folder,0755)!=nil{state("error");return}
   }
   err:=install(payload,folder,verify,publish)
-  if errors.Is(err,occupied){state("exists");return}
+  if errors.Is(err,occupied){existing=filepath.Join(folder,"Pulse.app");state("exists");return}
   if errors.Is(err,os.ErrPermission){state("permission");return}
   if err!=nil{state("error");return}
   installed=filepath.Join(folder,"Pulse.app")

@@ -24,7 +24,7 @@ progress{accent-color:#b69aff;width:250px;margin-top:46px}
 <i style="width:34px;height:34px;top:54px;left:70px"></i><i style="width:12px;height:12px;top:131px;left:136px;animation-delay:-3s"></i><i style="width:47px;height:47px;top:91px;right:55px;animation-delay:-2s"></i><i style="width:15px;height:15px;top:40px;right:156px"></i>
 <main><svg class="logo" viewBox="0 0 84 84" aria-hidden="true"><path d="M11 44H25L33 19 46 65 56 32 62 44H73" stroke="white" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <div id="panel" aria-live="polite"></div></main>
-<footer>Pulse 1.4.5 beta · Apple silicon · macOS 14+</footer>
+<footer>Pulse 1.5.0 beta · Apple silicon · macOS 14+</footer>
 <script>
 for(let n=0;n<8;n++)document.querySelector('.waves').insertAdjacentHTML('beforeend','<path opacity="'+(.32+n*.065)+'" d="M-5 '+(72+n*9)+' C135 '+(225-n*17)+' 220 '+(4+n*9)+' 340 82 S545 '+(161-n*16)+' 690 '+(38+n*10)+'"/>')
 const panel=document.querySelector('#panel')
@@ -33,8 +33,8 @@ const screens={
  ready:['Install Pulse','Choose who can use Pulse on this Mac.'],
  busy:['Installing Pulse…','Checking the app and copying it to Applications.'],
  done:['Pulse is ready','Installed in '],
- exists:['Pulse is already here','Setup left the existing Pulse.app untouched. Open it from Applications and use Updates to check for a new version.'],
- permission:['Permission needed','Choose “Just me” to install in your own Applications folder, or use an account with access to this folder.'],
+ exists:['Pulse is already here','Your copy is unchanged. Open Pulse from Finder and choose Updates to check for a new version.'],
+ permission:['Permission needed','Choose a folder your account can write to. “Just me” uses your own Applications folder.'],
  error:['Installation stopped','Check free space and folder permissions. If the issue persists, download a fresh copy of Pulse Setup.'],
  openError:['Pulse is installed','Open Pulse from Applications to review any message from macOS.']
 }
@@ -46,15 +46,19 @@ function render(s){
  let content='<h1>'+title+'</h1><p>'+desc+(s==='done'?path():s==='ready'?'<br><span id="path">'+path()+'</span>':'')+'</p>'
  if(s==='ready')content+='<nav aria-label="Install for">'+button('all','All users')+button('mine','Just me')+'</nav>'+button('install','Install Pulse →',true)
  else if(s==='busy')content+='<progress aria-label="Installing"></progress>'
+ else if(s==='exists')content+='<div class="actions">'+button('quit','Close')+button('showExisting','Show in Finder',true)+'</div>'
+ else if(s==='permission'&&dest==='all')content+='<div class="actions">'+button('quit','Close')+button('personal','Choose Just me',true)+'</div>'
  else content+='<div class="actions">'+(s==='done'||s==='openError'?button('reveal','Show in Finder')+button(s==='done'?'open':'quit',s==='done'?'Open Pulse':'Close',true):button('quit','Close')+button('back','Back to setup',true))+'</div>'
  panel.innerHTML='<section>'+content+'</section>'
  if(s==='ready')choose(dest)
+ if(s!=='busy'&&s!=='ready')panel.querySelector('.primary')?.focus({preventScroll:true})
 }
 function choose(v){dest=v;document.querySelector('#path').textContent=path();document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.action===dest))}
 panel.onclick=e=>{
  let a=e.target.dataset.action
  if(!a||mode==='busy')return
  if(a==='all'||a==='mine')return choose(a)
+ if(a==='personal'){dest='mine';return render('ready')}
  if(a==='back')return render('ready')
  const post=cmd=>window.webkit.messageHandlers.pulse.postMessage(cmd)
  if(a==='install'){render('busy');setTimeout(()=>post(dest),250)}else post(a)
