@@ -8,8 +8,8 @@ on:
       runner:
         description: Apple silicon runner for the launch check
         type: choice
-        options: [xcode-27, macos-26, macos-15]
-        default: xcode-27
+        options: [auto, macbook-test, xcode-27, macos-26, macos-15]
+        default: auto
 env:
   TAG: mac-v1.5.0-beta.1
   ZIP: Pulse-Setup-Mac-arm64.zip
@@ -22,6 +22,7 @@ jobs:
       actions: read
       checks: read
     outputs:
+      route: ${{ steps.route.outputs.route }}
       existing: ${{ steps.select.outputs.existing }}
       digest: ${{ steps.select.outputs.digest }}
     runs-on: ubuntu-latest
@@ -131,8 +132,54 @@ jobs:
           path: check/*
           if-no-files-found: error
 
+      - name: Choose a launch check
+        id: route
+        env:
+          CHOICE: ${{ inputs.runner || 'auto' }}
+          POLICY: ${{ vars.PULSE_MAC_RUNNER }}
+          EXISTING: ${{ steps.select.outputs.existing }}
+        run: |
+          set -euo pipefail
+          route=hosted
+          # A trial can only retest bytes already published, never publish a new ZIP.
+          if [[ "$CHOICE" == macbook-test ]]; then
+            [[ "$EXISTING" == true ]] || { echo "::error::A trial needs a published installer."; exit 1; }
+            route=test
+          elif [[ "$CHOICE" == auto && "$POLICY" == macbook ]]; then
+            route=release
+            if [[ "$EXISTING" == true ]]; then route=test; fi
+          elif [[ "$CHOICE" == auto && -z "$POLICY" && "$EXISTING" == true && "$GITHUB_EVENT_NAME" == push ]]; then
+            route=test
+          fi
+          echo "route=$route" >> "$GITHUB_OUTPUT"
+
+  request:
+    needs: build
+    if: needs.build.outputs.route == 'test' || needs.build.outputs.route == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      statuses: write
+    steps:
+      - name: Queue the exact installer for the private Mac check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.build.outputs.digest }}
+          ROUTE: ${{ needs.build.outputs.route }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY_ID" == 1501102759 && "$GITHUB_ACTOR_ID" == 370434867 ]]
+          [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_TRIGGERING_ACTOR" == EmptyV0id-boop ]]
+          [[ "$DIGEST" =~ ^[0-9a-f]{64}$ && "$TAG" =~ ^mac-v[0-9]+\.[0-9]\.[0-9]+-beta\.[0-9]+$ ]]
+          context="Pulse Mac/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f state=pending -f context="$context" -f description="$ROUTE $TAG $DIGEST" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --silent
+          echo "Pending $ROUTE check on the private Mac. This build has not published an installer." >> "$GITHUB_STEP_SUMMARY"
+
   smoke:
     needs: build
+    if: needs.build.outputs.route == 'hosted'
     runs-on: ${{ inputs.runner == 'macos-15' && 'macos-15' || inputs.runner == 'macos-26' && 'macos-26' || 'xcode-27' }}
     timeout-minutes: 5
     steps:
@@ -183,7 +230,7 @@ jobs:
 
   publish:
     needs: [build, smoke]
-    if: github.ref == 'refs/heads/main' && needs.build.outputs.existing == 'false'
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.route == 'hosted' && needs.smoke.result == 'success' && needs.build.outputs.existing == 'false'
     runs-on: ubuntu-latest
     permissions:
       contents: write

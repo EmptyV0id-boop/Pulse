@@ -1,0 +1,41 @@
+name: Pulse Setup after MacBook check
+on: status
+permissions: {}
+jobs:
+  publish:
+    if: >-
+      github.repository_id == '1501102759' && github.event.sender.id == 370434867 &&
+      github.event.state == 'success' && startsWith(github.event.context, 'Pulse Mac/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      actions: read
+      statuses: read
+      contents: write
+    env:
+      ZIP: Pulse-Setup-Mac-arm64.zip
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: approve
+        name: Match the owner result to the original main build and exact installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROUTE: ${{ vars.PULSE_MAC_RUNNER }}
+        run: python3 -I .github/scripts/accept-mac.py
+      - name: Publish the same bytes once and verify the download
+        if: steps.approve.outputs.tag != ''
+        env:
+          TAG: ${{ steps.approve.outputs.tag }}
+          DIGEST: ${{ steps.approve.outputs.digest }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          echo "$DIGEST  $ZIP" | sha256sum -c -
+          gh release upload "$TAG" "$ZIP" "$ZIP.sha256"
+          mkdir published
+          gh release download "$TAG" -D published -p "$ZIP" -p "$ZIP.sha256"
+          cmp "$ZIP.sha256" "published/$ZIP.sha256"
+          (cd published && sha256sum -c "$ZIP.sha256")
