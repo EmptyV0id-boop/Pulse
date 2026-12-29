@@ -187,10 +187,12 @@ def preview(page):
     el('#comparePeriods').click()
     expect(el('#periodComparison')).to_be_visible()
     expect(el('#comparePeriods')).to_have_attribute('aria-expanded','true')
-    expect(el('#periodCompareSummary')).to_have_text('Largest measured utilization change: CPU load rose from 30.0% to 80.0%.')
+    expect(el('#periodCompareSummary')).to_have_text('Largest measured utilization change: CPU load rose from 30.0% to 80.0%. 3 of 3 CPU, GPU and memory metrics had enough readings in both periods.')
     assert el('#periodCompareRows tr').first.locator('b').all_text_contents()==['30.0%','80.0%']
     assert el('#periodCompareRows tr').nth(4).locator('b').all_text_contents()==['0.0 Mbps','0.0 Mbps']
     assert el('#periodCompareRows tr').nth(6).locator('b').all_text_contents()==['Not enough data','Not enough data']
+    assert el('#periodCompareRows tr').nth(6).locator('small').all_text_contents()==['0 distinct readings; longest gap 15.000 s']*2
+    assert el('#periodCompareRows tr').first.locator('small').all_text_contents()==['15 distinct readings; longest gap 1.000 s']*2
     with page.expect_download() as info:
         el('#saveComparisonReport').click()
     download=info.value
@@ -203,6 +205,8 @@ def preview(page):
     assert 'not evidence of causation' in report
     lines=[line.split('\t') for line in report.splitlines() if line.startswith(('Earlier\t','Selected\t'))]
     assert len(lines)==180
+    assert all(len(line)==7 and line[3]==line[5]==line[6] for line in lines)
+    assert 'Held chart moment UTC: '+page.evaluate('new Date(visibleComparison.anchorStamp).toISOString()') in report
     assert [line[4] for line in lines if line[:2]==['Earlier','CPU load']]==['30']*15
     assert [line[4] for line in lines if line[:2]==['Selected','CPU load']]==['80']*15
     assert not any(line[1]=='Disk write' for line in lines)
@@ -241,6 +245,30 @@ def preview(page):
         if(byKey(compareHistoryPeriods(gpuStale,target),'load').recent.value!==null)return false
         const gpuDuplicate=rows.map(r=>({...r,gpuStamp:20000}))
         if(byKey(compareHistoryPeriods(gpuDuplicate,target),'load').recent.value!==null)return false
+        // A GPU sample received across the boundary still belongs to its source period.
+        const lagged=rows.map(r=>({...r,gpuStamp:r.sourceStamp-1000}))
+        const shifted=compareHistoryPeriods(lagged,target),gpu=byKey(shifted,'load')
+        if(gpu.earlier.count!==15||gpu.recent.count!==14||gpu.earlier.value!==40)return false
+        const boundary=gpu.earlier.points.at(-1)
+        if(boundary[0]!==end-15000||boundary[2]!==end-14000||boundary[3]!==end-14000)return false
+        if(gpu.recent.points.some(p=>p[0]===boundary[0]))return false
+        if(!comparisonReport(shifted,'Test').includes(boundary.map((v,i)=>i===1?v:new Date(v).toISOString()).join('\t')))return false
+        // A later observation of the same collector timestamp must not change the held result.
+        const anchor={...target,load:undefined}
+        const later={...target,stamp:end+1000,load:99}
+        const cutoff=compareHistoryPeriods([...rows.slice(0,-1),anchor,later],anchor)
+        if(byKey(cutoff,'load').recent.count!==14||byKey(cutoff,'load').recent.points.some(p=>p[3]>anchor.stamp))return false
+        // Eight readings and a four-second gap are inclusive; 4.001 seconds is not.
+        const edge=offsets=>offsets.map(offset=>{const t=end-15000+offset;return {stamp:t,sourceStamp:t,cpu:50}})
+        const limit=edge([1000,2000,3000,7000,8000,10000,12000,15000])
+        const over=edge([1000,2000,3000,7001,8000,10000,12000,15000])
+        const pass=byKey(compareHistoryPeriods(limit,limit.at(-1)),'cpu').recent
+        const fail=byKey(compareHistoryPeriods(over,over.at(-1)),'cpu').recent
+        if(pass.count!==8||pass.maxGapMs!==4000||pass.value!==50||fail.count!==8||fail.maxGapMs!==4001||fail.value!==null)return false
+        const partial=rows.map(r=>({...r,ramLoad:undefined,load:undefined}))
+        if(!periodSummary(compareHistoryPeriods(partial,target).fields).includes('1 of 3 CPU, GPU and memory metrics'))return false
+        const tied=rows.map((r,i)=>({...r,cpu:i<=15?0.1:0.3,load:i<=15?0.2:0.4,ramLoad:50}))
+        if(!periodSummary(compareHistoryPeriods(tied,target).fields).startsWith('One of the largest'))return false
         if(compareHistoryPeriods(rows,{...target,sourceStamp:undefined})!==null)return false
         const missing=rows.map(r=>({...r,ramLoad:undefined,load:undefined,cpu:undefined}))
         if(!periodSummary(compareHistoryPeriods(missing,target).fields).startsWith('Not enough'))return false

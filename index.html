@@ -343,7 +343,7 @@ img.appGlyph{background:none;object-fit:contain}
  <p id=periodCompareSummary></p>
  <small id=periodCompareTimes></small>
  <table id=periodCompareTable aria-label="Sample averages in two 15-second periods"><thead><tr><th scope=col>Metric</th><th scope=col>Earlier 15s</th><th scope=col>Selected 15s</th></tr></thead><tbody id=periodCompareRows></tbody></table>
- <p>Sample averages, not a diagnosis. Each period needs at least 8 distinct readings and no gap over 4 seconds, including at its edges. Missing or stale readings are excluded. GPU timing is approximate. Temperature, game and stream measurements are not included yet.</p>
+ <p>Averages of recorded readings, not a diagnosis or period totals. Each period needs at least 8 distinct readings with no gap over 4 seconds, including its edges. Only the held history is used. Pulse excludes missing readings and checks timestamps for stale data; timing is approximate. Memory use is not memory pressure. Temperature, game and stream readings are not included.</p>
 </div>
 <div id=activityTiles></div>
 <div id=activityExtra></div>
@@ -630,12 +630,11 @@ function freshHistorySource(p){
 function periodAverage(rows,def,from,to){
  const [key,,unit]=def,unique=new Map()
  for(const p of rows){
-  if(!freshHistorySource(p)||p.sourceStamp>to)continue
   const at=key==='load'?p.gpuStamp:p.sourceStamp,v=p[key]
   if(!ok(at)||at<=from||at>to||p.sourceStamp-at<0||p.sourceStamp-at>3000||!ok(v)||v<0||unit==='%'&&v>100)continue
-  if(!unique.has(at))unique.set(at,v)
+  if(!unique.has(at))unique.set(at,[at,v,p.sourceStamp,p.stamp])
  }
- const points=[...unique].sort((a,b)=>a[0]-b[0])
+ const points=[...unique.values()].sort((a,b)=>a[0]-b[0])
  const count=points.length
  const times=[from,...points.map(p=>p[0]),to]
  const maxGapMs=Math.max(...times.slice(1).map((t,i)=>t-times[i]))
@@ -644,43 +643,53 @@ function periodAverage(rows,def,from,to){
 }
 function compareHistoryPeriods(rows,selected){
  if(!freshHistorySource(selected))return null
- const end=selected.sourceStamp
- return {end,fields:comparisonFields.map(def=>({def,earlier:periodAverage(rows,def,end-30000,end-15000),recent:periodAverage(rows,def,end-15000,end)}))}
+ const end=selected.sourceStamp,anchorStamp=selected.stamp
+ // Use only readings observed by this held chart moment. Allocate GPU by
+ // its own timestamp, even when the collector received it after a period boundary.
+ const observed=rows.filter(p=>freshHistorySource(p)&&p.sourceStamp<=end&&p.stamp<=anchorStamp)
+ return {end,anchorStamp,fields:comparisonFields.map(def=>({def,earlier:periodAverage(observed,def,end-30000,end-15000),recent:periodAverage(observed,def,end-15000,end)}))}
 }
 function periodSummary(fields){
  const changes=fields.filter(x=>x.def[2]==='%'&&ok(x.earlier.value)&&ok(x.recent.value))
- const difference=x=>Number(x.recent.value.toFixed(1))-Number(x.earlier.value.toFixed(1))
+ const tenths=v=>Math.round(Number(v.toFixed(1))*10)
+ const difference=x=>tenths(x.recent.value)-tenths(x.earlier.value)
  changes.sort((a,b)=>Math.abs(difference(b))-Math.abs(difference(a)))
- if(!changes.length)return 'Not enough comparable utilization readings to summarize a change.'
- const top=changes[0],a=top.earlier.value,b=top.recent.value
- const delta=difference(top)
- if(!delta)return 'Comparable CPU, GPU or memory averages were unchanged at the shown precision.'
- return 'Largest measured utilization change: '+top.def[1]+' '+(delta>0?'rose':'fell')+' from '+measure(a,top.def)+' to '+measure(b,top.def)+'.'
+ if(!changes.length)return 'Not enough comparable CPU, GPU or memory readings to summarize a change. Network and disk may still have usable averages.'
+ const scope=' '+changes.length+' of 3 CPU, GPU and memory metrics had enough readings in both periods.'
+ const top=changes[0],a=top.earlier.value,b=top.recent.value,delta=difference(top)
+ if(!delta)return 'Comparable CPU, GPU or memory averages were unchanged at the shown precision.'+scope
+ const tied=changes.slice(1).some(x=>Math.abs(difference(x))===Math.abs(delta))
+ const label=changes.length===1?'Only comparable utilization metric: ':tied?'One of the largest measured utilization changes: ':'Largest measured utilization change: '
+ return label+top.def[1]+' '+(delta>0?'rose':'fell')+' from '+measure(a,top.def)+' to '+measure(b,top.def)+'.'+scope
+}
+function periodCoverage(part){
+ return part.count+' distinct '+(part.count===1?'reading':'readings')+'; longest gap '+(part.maxGapMs/1000).toFixed(3)+' s'
 }
 // A report is generated from the exact comparison on screen. All values
 // are from the existing bounded numeric history; no names or paths are added.
 function comparisonReport(result,platform){
- const iso=t=>new Date(t).toISOString(),{end,fields}=result
+ const iso=t=>new Date(t).toISOString(),{end,anchorStamp,fields}=result
  const range=(a,b)=>iso(a)+' to '+iso(b)+' (start exclusive, end inclusive)'
  const lines=['Pulse Insights - comparison report','Platform: '+platform,
+  'Held chart moment UTC: '+iso(anchorStamp),
   'Earlier: '+range(end-30000,end-15000),'Selected: '+range(end-15000,end),'',
   periodSummary(fields),'','Sample averages and coverage:']
  const part=(p,def)=>(ok(p.value)?measure(p.value,def):'Not enough data')+
-  ' ('+p.count+' distinct readings; longest gap '+(p.maxGapMs/1000).toFixed(3)+' s)'
+  ' ('+periodCoverage(p)+')'
  for(const {def,earlier,recent} of fields)lines.push(def[1]+': '+part(earlier,def)+' -> '+part(recent,def))
- lines.push('','Limits: Sample averages are not evidence of causation. Each average needs at least 8 distinct readings and no gap over 4 seconds, including period edges. Missing, stale and invalid readings are excluded. Repeated source timestamps are counted once per metric. Source times are approximate, especially GPU readings. Temperature, game and stream measurements are excluded. Memory use is an estimate, not memory pressure.',
+ lines.push('','Limits: Unweighted sample averages are not evidence of causation. Network and disk averages are rates, not period totals. The summary ranks percentage-point differences of displayed one-decimal averages. Only the held history window through the selected chart moment is used. Each average needs at least 8 distinct readings and no gap over 4 seconds, including period edges. Missing, stale and invalid readings are excluded. The chart observation must be at or within 3 seconds after the collector timestamp; a GPU source timestamp must also be within 3 seconds before or at the collector timestamp. Repeated source timestamps are counted once per metric. Source times are approximate, especially GPU readings; these checks do not prove sensor freshness. Temperature, game and stream measurements are excluded. Memory use is an estimate, not memory pressure.',
   '','Eligible samples (including samples from periods with insufficient coverage; not interpolated):',
-  'Period\tMetric\tUnit\tSource time UTC\tValue')
+  'Period\tMetric\tUnit\tSource time UTC\tValue\tCollector time UTC\tChart observation UTC')
  for(const {def,earlier,recent} of fields){
   for(const [name,part] of [['Earlier',earlier],['Selected',recent]]){
-   for(const [at,value] of part.points)lines.push([name,def[1],def[2],iso(at),value].join('\t'))
+   for(const [at,value,sourceStamp,stamp] of part.points)lines.push([name,def[1],def[2],iso(at),value,iso(sourceStamp),iso(stamp)].join('\t'))
   }
  }
  return lines.join('\r\n')+'\r\n'
 }
 let visibleComparison=null
 function updateComparisonReport(result){
- if(visibleComparison?.end!==result?.end)put('periodReportStatus','')
+ if(visibleComparison?.end!==result?.end||visibleComparison?.anchorStamp!==result?.anchorStamp)put('periodReportStatus','')
  visibleComparison=result
  $('saveComparisonReport').disabled=!result
 }
@@ -716,12 +725,12 @@ function drawPeriodComparison(rows,selected){
   return
  }
  const {end,fields}=result,range=(a,b)=>sessionTime(a)+' – '+sessionTime(b)
- put('periodCompareTimes','Earlier: '+range(end-30000,end-15000)+' · Selected: '+range(end-15000,end))
+ put('periodCompareTimes','Source time (local): Earlier '+range(end-30000,end-15000)+' · Selected '+range(end-15000,end))
  put('periodCompareSummary',periodSummary(fields))
  for(const {def,earlier,recent} of fields){
   const tr=sessionNode('tr'),head=sessionNode('th',def[1]);head.scope='row';tr.append(head)
   for(const part of [earlier,recent]){
-   const td=sessionNode('td');td.append(sessionNode('b',ok(part.value)?measure(part.value,def):'Not enough data'),sessionNode('small',part.count+' distinct readings'));tr.append(td)
+   const td=sessionNode('td');td.append(sessionNode('b',ok(part.value)?measure(part.value,def):'Not enough data'),sessionNode('small',periodCoverage(part)));tr.append(td)
   }
   $('periodCompareRows').append(tr)
  }

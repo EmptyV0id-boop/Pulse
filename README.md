@@ -69,7 +69,9 @@ Troubleshooting — check Tailscale is signed in, MagicDNS and HTTPS are enabled
 
 In desktop Hardware history, select a moment and choose **Compare periods**. Compare two adjacent 15-second periods of CPU, GPU, memory, network and disk readings together. Read the largest measured utilization change and inspect the sample averages and coverage counts. A period needs eight distinct, fresh readings per metric with no gap over four seconds. Missing data stays unavailable. GPU timestamps are approximate; temperature, game and stream metrics are excluded for now. This is descriptive evidence, not a diagnosis, and no report is saved automatically. Latest or closing Details clears the comparison.
 
-Choose **Save report** to request a local text-file download from the browser with the same comparison, UTC period boundaries, reading counts, longest gaps and eligible timestamped samples (including samples from periods with too little coverage for an average). No extra readings are collected and the report is not uploaded. Reports contain numeric metrics and timestamps, not app names or folder paths.
+Choose **Save report** to request a local text-file download from the browser with the same comparison, UTC period boundaries, the held chart moment, reading counts, longest gaps and eligible timestamped samples (including samples from periods with too little coverage for an average). No extra readings are collected and the report is not uploaded. Reports contain numeric metrics and timestamps, not app names or folder paths.
+
+The summary ranks only CPU, GPU and memory averages with enough readings in both periods, and states how many are comparable. The table shows coverage gaps. Windows GPU readings are assigned by their own approximate timestamps using only observations available through the held chart moment. Reports also list the collector and chart observation times for each eligible reading. Averages are unweighted and depend on the held history window; the timestamps cannot prove sensor freshness. Network and disk values are average sampled rates, not totals.
 
 ## Hardware history on Windows
 
