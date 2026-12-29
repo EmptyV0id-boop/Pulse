@@ -30,7 +30,8 @@ dialog{width:min(760px,95vw);max-height:92vh}dialog::backdrop{background:#000a}d
 #updates button:disabled{opacity:.55}
 header button{white-space:nowrap;height:32px}
 @media(max-width:465px){header{flex-wrap:wrap}main{padding:10px}section{padding:14px}}
-#activity{width:min(94vw,680px);max-height:92vh;--tone:var(--a)}
+#activity{width:min(94vw,680px);max-height:92vh;overflow-y:auto;scroll-padding-top:56px;--tone:var(--a)}
+#activityHeader{position:sticky;top:0;z-index:2;background:#171820;padding:6px 0}
 #activity h3{font-size:15px;margin:0}
 #activity small,#activity p{font-size:13px;color:var(--mut)}
 #activity p{margin:14px 0 0}
@@ -306,7 +307,7 @@ html.compact main{padding:8px 16px 10px}
 </div>
 </dialog>
 <dialog id=activity aria-labelledby=activityTitle>
-<div class=row><h2 id=activityTitle>Hardware history</h2><button id=activityClose aria-label="Close hardware history" >Done</button></div>
+<div class=row id=activityHeader><h2 id=activityTitle>Hardware history</h2><button id=activityClose aria-label="Close hardware history" >Done</button></div>
 <div class="row activityTools">
 <select id=area aria-label="Dashboard card"><option value=gpu>GPU</option><option value=cpu>CPU</option><option value=power>Battery</option><option value=fans>Cooling</option><option value=mem>Memory</option><option value=sl>Streamlabs</option><option value=net>Network</option><option value=disk>Disk activity</option></select>
 <select id=period aria-label="History window"><option value=60>1 minute</option><option value=300 selected>5 minutes</option><option value=900>15 minutes</option></select>

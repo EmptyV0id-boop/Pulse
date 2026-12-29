@@ -1,4 +1,6 @@
-# Pulse for Apple silicon · 1.5.0 beta 1
+# Pulse for Apple silicon · 1.5.0 beta 2
+
+Hardware history keeps **Done** visible while you scroll. Click or drag the chart, then use the arrow keys to inspect readings. Page Up/Down move ten samples; Home/End select the endpoints. Improved history hints and storage map keyboard selection.
 
 Choose **Compact view** in Settings for a denser dashboard. Press **Space** to pause or resume readings. The CPU and GPU charts now show recent averages and peaks. Top apps keeps keyboard focus on the same app when the list changes.
 
