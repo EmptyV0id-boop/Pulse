@@ -131,6 +131,18 @@ with sync_playwright() as pw:
         }finally{Date.now=now}
     }""")
     click('[data-panel="net"]')
+    labels=page.locator('#activityTiles button small')
+    assert labels.all_text_contents()==['Download (Mbps)','Upload (Mbps)','Combined','Download (MB/s)','Upload (MB/s)','Stream bitrate']
+    assert page.locator('#activityTiles button b').nth(0).inner_text()=='55.20 Mbps'
+    assert page.locator('#activityTiles button b').nth(3).inner_text()=='6.90 MB/s'
+    page.locator('#activityTiles button').nth(3).click()
+    assert page.inner_text('#seriesName')=='Download (MB/s)'
+    assert page.inner_text('#seriesValue')=='6.90 MB/s'
+    click('#saveActivity')
+    assert page.evaluate("events.filter(e=>e.startsWith('csv:')).at(-1).split('\\r\\n')[0]")== 'csv:Time UTC,Download (Mbps),Upload (Mbps),Combined (Mbps),Download (MB/s),Upload (MB/s),Stream bitrate (Mbps)'
+    page.locator('#activityTiles button').first.click()
+    assert page.inner_text('#seriesName')=='Download (Mbps)'
+    print('Verified distinct network history labels, unchanged rates and CSV headers')
     slider=page.locator('#seriesSlider')
     rect=slider.bounding_box()
     slider.click(position=dict(x=rect['width']*.4,y=rect['height']*.5))
@@ -183,12 +195,32 @@ with sync_playwright() as pw:
 
     # The previous storage accessibility change also ships with this branch.
     click('#storage')
-    page.evaluate("""storage({Drive:'Preview',Running:true,Count:10,Bytes:3000,Skipped:0,
-        Categories:{Games:2000,Apps:1000},Folders:{All:[],Games:[],Apps:[]}})""")
+    root='/Users/Preview/Library/Application Support'
+    long_rel='Games/'+'Nested folder/'*12+'Saves'
+    folders=[dict(Path=root+'/'+long_rel,Size=2000),dict(Path=root+'/Apps/Editor',Size=700),dict(Path=root,Size=300)]
+    page.evaluate('data=>storage(data)',dict(Drive=root,Running=True,Count=10,Bytes=3000,Skipped=0,
+        Categories=dict(Games=2000,Apps=1000),Folders=dict(All=folders,Games=folders[:1],Apps=folders[1:])))
+    paths=page.locator('#places .row span')
+    assert paths.all_text_contents()==[long_rel,'Apps/Editor','Selected folder']
+    assert paths.first.get_attribute('title')==folders[0]['Path']
+    assert page.inner_text('#where')==root
+    assert page.locator('#places .row b').all_text_contents()==['2 KB','700 B','300 B']
+    assert page.evaluate("folderLabel('/','/Users/Preview')")=='Users/Preview'
+    assert page.evaluate("folderLabel('/Users/Preview/','/Users/Preview/Documents')")=='Documents'
+    assert page.evaluate("folderLabel('/Users/Preview','/Users/PreviewBackup/Documents')")=='/Users/PreviewBackup/Documents'
+    page.set_viewport_size(dict(width=430,height=650))
+    page.wait_for_function("""() => {
+        const row=document.querySelector('#places .row'),label=row.querySelector('span'),size=row.querySelector('b')
+        return label.scrollWidth>label.clientWidth && getComputedStyle(label).textOverflow==='ellipsis' &&
+            size.getBoundingClientRect().right<=row.getBoundingClientRect().right+1 && row.scrollWidth<=row.clientWidth+1
+    }""")
+    page.set_viewport_size(dict(width=930,height=650))
+    print('Verified relative storage paths, full path titles and bounded row layout')
     games=page.locator('#legend button[data-name="Games"]')
     games.focus()
     page.keyboard.press('Space')
     assert games.get_attribute('aria-pressed')=='true'
+    assert paths.all_text_contents()==[long_rel]
     page.evaluate("""storage({Drive:'Preview',Running:true,Count:20,Bytes:6000,Skipped:0,
         Categories:{Games:2000,Apps:4000},Folders:{All:[],Games:[],Apps:[]}})""")
     assert page.evaluate('document.activeElement.dataset.name')=='Games'

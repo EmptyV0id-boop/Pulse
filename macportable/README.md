@@ -1,4 +1,6 @@
-# Pulse for Apple silicon · 1.5.0 beta 2
+# Pulse for Apple silicon · 1.5.0 beta 3
+
+Network history labels distinguish Mbps from MB/s in the tiles and chart title. Storage map shows folder paths relative to the selected scan root, keeps sizes aligned, and shows full paths on hover. Readings and CSV headers are unchanged.
 
 Hardware history keeps **Done** visible while you scroll. Click or drag the chart, then use the arrow keys to inspect readings. Page Up/Down move ten samples; Home/End select the endpoints. Improved history hints and storage map keyboard selection.
 
