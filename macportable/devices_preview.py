@@ -216,16 +216,51 @@ with sync_playwright() as pw:
     assert page.locator('#periodCompareRows tr').first.locator('b').all_text_contents()==['30.0%','80.0%']
     assert page.locator('#periodCompareRows tr').nth(4).locator('b').all_text_contents()==['0.0 Mbps','0.0 Mbps']
     assert page.locator('#periodCompareRows tr').nth(6).locator('b').all_text_contents()==['Not enough data','Not enough data']
+    # A user-requested report uses the held comparison, not incoming readings.
+    click('#saveComparisonReport')
+    assert page.locator('#saveComparisonReport').is_disabled()
+    report=page.evaluate("events.filter(e=>e.startsWith('report:')).at(-1).slice(7)")
+    assert report==page.evaluate("comparisonReport(visibleComparison,'macOS')")
+    assert 'CPU load: 30.0% (15 distinct readings; longest gap 1.000 s) -> 80.0%' in report
+    assert 'Upload: 0.0 Mbps (15 distinct readings;' in report
+    assert 'Disk write: Not enough data (0 distinct readings; longest gap 15.000 s)' in report
+    assert 'not evidence of causation' in report
+    lines=[line.split('\t') for line in report.splitlines() if line.startswith(('Earlier\t','Selected\t'))]
+    assert len(lines)==180
+    assert [line[4] for line in lines if line[:2]==['Earlier','CPU load']]==['30']*15
+    assert [line[4] for line in lines if line[:2]==['Selected','CPU load']]==['80']*15
+    assert not any(line[1]=='Disk write' for line in lines)
+    # Native save results are mocked here; no macOS save dialog or file I/O is exercised.
+    page.evaluate("savedComparisonReport('canceled')")
+    assert page.inner_text('#periodReportStatus')=='Save canceled'
+    assert page.locator('#saveComparisonReport').is_enabled()
+    click('#saveComparisonReport')
+    page.evaluate("savedComparisonReport('failed')")
+    assert page.inner_text('#periodReportStatus')=='Could not save report'
+    click('#saveComparisonReport')
+    page.evaluate("savedComparisonReport('saved')")
+    assert page.inner_text('#periodReportStatus')=='Report saved'
     page.locator('#area').select_option('net')
     assert 'CPU load rose' in page.inner_text('#periodCompareSummary')
     page.set_viewport_size(dict(width=430,height=500))
     assert page.locator('#periodComparison').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
     page.set_viewport_size(dict(width=930,height=650))
+    click('#saveComparisonReport')
     page.locator('#seriesSlider').focus()
     page.keyboard.press('Home')
     assert 'Not enough comparable' in page.inner_text('#periodCompareSummary')
+    # Ignore a late acknowledgement for the previous moment.
+    page.evaluate("savedComparisonReport('saved')")
+    assert page.inner_text('#periodReportStatus')==''
+    assert page.locator('#saveComparisonReport').is_enabled()
+    click('#saveComparisonReport')
+    report=page.evaluate("events.filter(e=>e.startsWith('report:')).at(-1).slice(7)")
+    assert 'Not enough comparable' in report
+    assert not any(line.startswith(('Earlier\t','Selected\t')) for line in report.splitlines())
+    page.evaluate("savedComparisonReport('canceled')")
     click('#seriesLive')
     assert page.locator('#periodComparison').is_hidden()
+    assert page.locator('#saveComparisonReport').is_disabled()
     assert not page.evaluate('heldRows || cursorTime')
     click('#activityClose')
     assert page.evaluate("""() => {

@@ -191,6 +191,22 @@ def preview(page):
     assert el('#periodCompareRows tr').first.locator('b').all_text_contents()==['30.0%','80.0%']
     assert el('#periodCompareRows tr').nth(4).locator('b').all_text_contents()==['0.0 Mbps','0.0 Mbps']
     assert el('#periodCompareRows tr').nth(6).locator('b').all_text_contents()==['Not enough data','Not enough data']
+    with page.expect_download() as info:
+        el('#saveComparisonReport').click()
+    download=info.value
+    assert download.suggested_filename.startswith('Pulse-Comparison-') and download.suggested_filename.endswith('.txt')
+    report=Path(download.path()).read_text(encoding='utf-8')
+    assert report.splitlines()==page.evaluate("comparisonReport(visibleComparison,'Windows')").splitlines()
+    assert 'CPU load: 30.0% (15 distinct readings; longest gap 1.000 s) -> 80.0%' in report
+    assert 'Upload: 0.0 Mbps (15 distinct readings;' in report
+    assert 'Disk write: Not enough data (0 distinct readings; longest gap 15.000 s)' in report
+    assert 'not evidence of causation' in report
+    lines=[line.split('\t') for line in report.splitlines() if line.startswith(('Earlier\t','Selected\t'))]
+    assert len(lines)==180
+    assert [line[4] for line in lines if line[:2]==['Earlier','CPU load']]==['30']*15
+    assert [line[4] for line in lines if line[:2]==['Selected','CPU load']]==['80']*15
+    assert not any(line[1]=='Disk write' for line in lines)
+    expect(el('#periodReportStatus')).to_have_text('Download requested')
     el('#area').select_option('net')
     expect(el('#periodCompareSummary')).to_contain_text('CPU load rose')
     page.set_viewport_size({"width":440,"height":500})
@@ -199,8 +215,10 @@ def preview(page):
     el('#seriesSlider').focus()
     page.keyboard.press('ArrowLeft')
     assert page.evaluate('cursorTime===heldRows.at(-2).stamp')
+    expect(el('#periodReportStatus')).to_have_text('')
     el('#seriesLive').click()
     expect(el('#periodComparison')).to_be_hidden()
+    expect(el('#saveComparisonReport')).to_be_disabled()
     assert not page.evaluate('heldRows || cursorTime')
     el('#activityClose').click()
     el('#pause').click()

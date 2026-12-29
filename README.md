@@ -69,6 +69,8 @@ Troubleshooting — check Tailscale is signed in, MagicDNS and HTTPS are enabled
 
 In desktop Hardware history, select a moment and choose **Compare periods**. Compare two adjacent 15-second periods of CPU, GPU, memory, network and disk readings together. Read the largest measured utilization change and inspect the sample averages and coverage counts. A period needs eight distinct, fresh readings per metric with no gap over four seconds. Missing data stays unavailable. GPU timestamps are approximate; temperature, game and stream metrics are excluded for now. This is descriptive evidence, not a diagnosis, and no report is saved automatically. Latest or closing Details clears the comparison.
 
+Choose **Save report** to request a local text-file download from the browser with the same comparison, UTC period boundaries, reading counts, longest gaps and eligible timestamped samples (including samples from periods with too little coverage for an average). No extra readings are collected and the report is not uploaded. Reports contain numeric metrics and timestamps, not app names or folder paths.
+
 ## Hardware history on Windows
 
 Open Details on any hardware or Streamlabs card. Select a metric and a 1, 5 or 15 minute window. Drag across the graph, use the arrow keys or choose Go to peak. Selecting a moment holds the displayed window across cards while new readings continue in the background. CPU thread loads and network adapter readings follow your selection. Select a Streamlabs loss entry to jump to its sample. CSV exports the displayed window. Choose Latest, change the time range or close Details to release the held window.

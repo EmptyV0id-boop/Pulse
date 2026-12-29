@@ -23,6 +23,8 @@ The interface and archive are tested separately. Hardware readings and launch on
 
 In Hardware history, choose **Compare periods** to hold the selected moment and compare the 15 seconds ending there with the previous 15 seconds. See sample averages, coverage counts and the largest measured change in CPU, GPU or memory use. Each metric needs eight distinct timestamped readings per period without gaps over four seconds. Missing or stale readings stay unavailable; the comparison does not diagnose a cause. GPU and source timestamps are approximate. Temperature, game and stream signals are excluded for now. Choose Latest or close the dialog to clear the comparison. No report is saved automatically.
 
+Choose **Save report** to save a local text file using the Mac save dialog with the same comparison, UTC period boundaries, reading counts, longest gaps and eligible timestamped samples (including samples from periods with too little coverage for an average). No extra readings are collected and the report is not uploaded. Reports contain numeric metrics and timestamps, not app names or folder paths.
+
 ## New in 1.4.2
 
 Hardware headings return to their full names when the phone unfolds and space allows. Pulse checks the space in each card again after resizing, reopening or rotating, even when the underlying readings stay the same. Reopen the mobile dashboard with the host online once to load the fix.

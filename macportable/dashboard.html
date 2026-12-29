@@ -51,6 +51,7 @@ header button{white-space:nowrap;height:32px}
 #seriesBar{margin-top:12px;flex-wrap:wrap}
 #seriesBar .group{gap:6px}
 #periodComparison{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0c0d14}
+#periodComparison>.row{flex-wrap:wrap;justify-content:space-between}
 #periodComparison p{margin:8px 0;line-height:1.5}
 #periodComparison table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}
 #periodComparison th,#periodComparison td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere;vertical-align:top}
@@ -331,7 +332,8 @@ html.compact main{padding:8px 16px 10px}
 <small id=baselineHint></small>
 <div class=row><button id=comparePeriods aria-controls=periodComparison aria-expanded=false disabled>Compare periods</button></div>
 <div id=periodComparison role=region aria-labelledby=periodCompareTitle hidden>
- <h3 id=periodCompareTitle>What changed?</h3>
+ <div class=row><h3 id=periodCompareTitle>What changed?</h3><button id=saveComparisonReport disabled>Save report</button></div>
+ <small id=periodReportStatus role=status></small>
  <p id=periodCompareSummary></p>
  <small id=periodCompareTimes></small>
  <table id=periodCompareTable aria-label="Sample averages in two 15-second periods"><thead><tr><th scope=col>Metric</th><th scope=col>Earlier 15s</th><th scope=col>Selected 15s</th></tr></thead><tbody id=periodCompareRows></tbody></table>
@@ -575,8 +577,9 @@ function periodAverage(rows,def,from,to){
  const points=[...unique].sort((a,b)=>a[0]-b[0])
  const count=points.length
  const times=[from,...points.map(p=>p[0]),to]
- const covered=count>=8&&times.slice(1).every((t,i)=>t-times[i]<=4000)
- return {count,value:covered?points.reduce((sum,p)=>sum+p[1],0)/count:null}
+ const maxGapMs=Math.max(...times.slice(1).map((t,i)=>t-times[i]))
+ const covered=count>=8&&maxGapMs<=4000
+ return {count,maxGapMs,points,value:covered?points.reduce((sum,p)=>sum+p[1],0)/count:null}
 }
 function compareHistoryPeriods(rows,selected){
  if(!freshHistorySource(selected))return null
@@ -593,7 +596,55 @@ function periodSummary(fields){
  if(!delta)return 'Comparable CPU, GPU or memory averages were unchanged at the shown precision.'
  return 'Largest measured utilization change: '+top.def[1]+' '+(delta>0?'rose':'fell')+' from '+measure(a,top.def)+' to '+measure(b,top.def)+'.'
 }
+// A report is generated from the exact comparison on screen. All values
+// are from the existing bounded numeric history; no names or paths are added.
+function comparisonReport(result,platform){
+ const iso=t=>new Date(t).toISOString(),{end,fields}=result
+ const range=(a,b)=>iso(a)+' to '+iso(b)+' (start exclusive, end inclusive)'
+ const lines=['Pulse Insights - comparison report','Platform: '+platform,
+  'Earlier: '+range(end-30000,end-15000),'Selected: '+range(end-15000,end),'',
+  periodSummary(fields),'','Sample averages and coverage:']
+ const part=(p,def)=>(ok(p.value)?measure(p.value,def):'Not enough data')+
+  ' ('+p.count+' distinct readings; longest gap '+(p.maxGapMs/1000).toFixed(3)+' s)'
+ for(const {def,earlier,recent} of fields)lines.push(def[1]+': '+part(earlier,def)+' -> '+part(recent,def))
+ lines.push('','Limits: Sample averages are not evidence of causation. Each average needs at least 8 distinct readings and no gap over 4 seconds, including period edges. Missing, stale and invalid readings are excluded. Repeated source timestamps are counted once per metric. Source times are approximate, especially GPU readings. Temperature, game and stream measurements are excluded. Memory use is an estimate, not memory pressure.',
+  '','Eligible samples (including samples from periods with insufficient coverage; not interpolated):',
+  'Period\tMetric\tUnit\tSource time UTC\tValue')
+ for(const {def,earlier,recent} of fields){
+  for(const [name,part] of [['Earlier',earlier],['Selected',recent]]){
+   for(const [at,value] of part.points)lines.push([name,def[1],def[2],iso(at),value].join('\t'))
+  }
+ }
+ return lines.join('\r\n')+'\r\n'
+}
+let visibleComparison=null,comparisonRevision=0
+function updateComparisonReport(result){
+ if(visibleComparison?.end!==result?.end){
+  comparisonRevision++
+  put('periodReportStatus','')
+ }
+ visibleComparison=result
+ $('saveComparisonReport').disabled=!result||comparisonReportBusy()
+}
+let pendingComparisonReport=null
+function comparisonReportBusy(){return pendingComparisonReport!==null}
+function savedComparisonReport(status){
+ const revision=pendingComparisonReport
+ pendingComparisonReport=null
+ $('saveComparisonReport').disabled=!visibleComparison
+ if(revision===null||revision!==comparisonRevision||$('periodComparison').hidden)return
+ put('periodReportStatus',({saved:'Report saved',canceled:'Save canceled',failed:'Could not save report'})[status]||'Could not confirm save')
+}
+$('saveComparisonReport').onclick=()=>{
+ if(!visibleComparison||$('periodComparison').hidden||comparisonReportBusy())return
+ pendingComparisonReport=comparisonRevision
+ $('saveComparisonReport').disabled=true
+ put('periodReportStatus','Opening save dialog…')
+ try{post('report:'+comparisonReport(visibleComparison,'macOS'))}
+ catch{savedComparisonReport('failed')}
+}
 function setPeriodComparison(open){
+ if(!open)updateComparisonReport(null)
  $('periodComparison').hidden=!open
  $('comparePeriods').setAttribute('aria-expanded',String(open))
  put('comparePeriods',open?'Hide comparison':'Compare periods')
@@ -602,6 +653,7 @@ function drawPeriodComparison(rows,selected){
  $('comparePeriods').disabled=!selected
  if($('periodComparison').hidden)return
  const result=compareHistoryPeriods(rows,selected)
+ updateComparisonReport(result)
  $('periodCompareTable').hidden=!result
  $('periodCompareRows').replaceChildren()
  if(!result){

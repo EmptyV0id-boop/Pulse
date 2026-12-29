@@ -209,16 +209,34 @@ func message(_ id, _ objc.SEL, _ id, msg id) {
 			evaluate("storage(" + *p + ")")
 		}
 	default:
-		if strings.HasPrefix(req, "csv:") && len(req) < 2<<20 {
+		report := strings.HasPrefix(req, "report:")
+		if report || (strings.HasPrefix(req, "csv:") && len(req) < 2<<20) {
+			if len(req) >= 2<<20 {
+				evaluate("savedComparisonReport('failed')")
+				return
+			}
+			prefix, extension, offset := "Pulse-", ".csv", 4
+			if report {
+				prefix, extension, offset = "Pulse-Comparison-", ".txt", len("report:")
+			}
 			panel := send(class("NSSavePanel"), "savePanel")
-			send(panel, "setNameFieldStringValue:", str("Pulse-"+time.Now().Format("2006-01-02-150405")+".csv"))
+			if report && panel == 0 {
+				evaluate("savedComparisonReport('failed')")
+				return
+			}
+			send(panel, "setNameFieldStringValue:", str(prefix+time.Now().Format("2006-01-02-150405")+extension))
+			status := "canceled"
 			if send(panel, "runModal") == 1 {
 				url := send(panel, "URL")
-				if send(str(req[4:]), "writeToURL:atomically:encoding:error:", url, true, 4, id(0)) != 0 {
-					evaluate("savedCSV(true)")
-				} else {
-					evaluate("savedCSV(false)")
+				status = "failed"
+				if send(str(req[offset:]), "writeToURL:atomically:encoding:error:", url, true, 4, id(0)) != 0 {
+					status = "saved"
 				}
+			}
+			if report {
+				evaluate("savedComparisonReport(" + strconv.Quote(status) + ")")
+			} else if status != "canceled" {
+				evaluate("savedCSV(" + strconv.FormatBool(status == "saved") + ")")
 			}
 			return
 		}
