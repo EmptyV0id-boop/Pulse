@@ -256,7 +256,12 @@ with sync_playwright() as pw:
     click('#saveComparisonReport')
     report=page.evaluate("events.filter(e=>e.startsWith('report:')).at(-1).slice(7)")
     assert 'Not enough comparable' in report
-    assert not any(line.startswith(('Earlier\t','Selected\t')) for line in report.splitlines())
+    assert report==page.evaluate("comparisonReport(visibleComparison,'macOS')")
+    # The ending sample is eligible even though coverage is too low for any average.
+    lines=[line.split('\t') for line in report.splitlines() if line.startswith(('Earlier\t','Selected\t'))]
+    assert len(lines)==6 and all(line[0]=='Selected' for line in lines)
+    assert all(line[3]==page.evaluate("new Date(visibleComparison.end).toISOString()") for line in lines)
+    assert 'CPU load: Not enough data (0 distinct readings; longest gap 15.000 s) -> Not enough data (1 distinct reading' in report
     page.evaluate("savedComparisonReport('canceled')")
     click('#seriesLive')
     assert page.locator('#periodComparison').is_hidden()
