@@ -19,6 +19,10 @@ This build has an ad hoc signature. It has no Developer ID or Apple notarization
 
 The interface and archive are tested separately. Hardware readings and launch on physical Macs remain unverified. Game FPS, frame times and separate VRAM readings are unavailable. Streamlabs output FPS measures the stream or recording.
 
+## Review preview: Compare periods
+
+In Hardware history, choose **Compare periods** to hold the selected moment and compare the 15 seconds ending there with the previous 15 seconds. See sample averages, coverage counts and the largest measured change in CPU, GPU or memory use. Each metric needs eight distinct timestamped readings per period without gaps over four seconds. Missing or stale readings stay unavailable; the comparison does not diagnose a cause. GPU and source timestamps are approximate. Temperature, game and stream signals are excluded for now. Choose Latest or close the dialog to clear the comparison. No report is saved automatically.
+
 ## New in 1.4.2
 
 Hardware headings return to their full names when the phone unfolds and space allows. Pulse checks the space in each card again after resizing, reopening or rotating, even when the underlying readings stay the same. Reopen the mobile dashboard with the host online once to load the fix.

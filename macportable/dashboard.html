@@ -50,6 +50,14 @@ header button{white-space:nowrap;height:32px}
 #seriesValue,#seriesLive[aria-pressed=true]{color:var(--tone)}
 #seriesBar{margin-top:12px;flex-wrap:wrap}
 #seriesBar .group{gap:6px}
+#periodComparison{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0c0d14}
+#periodComparison p{margin:8px 0;line-height:1.5}
+#periodComparison table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}
+#periodComparison th,#periodComparison td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere;vertical-align:top}
+#periodComparison th:first-child{width:34%}
+#periodComparison td small{display:block;font-size:11px}
+#periodComparison td b{font-size:14px;font-weight:600}
+#comparePeriods[aria-expanded=true]{color:var(--tone);border-color:var(--tone)}
 #activityTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #activityTiles button{height:auto;min-height:68px;display:block;text-align:left;padding:10px 12px;background:#ffffff03}
 #activityTiles button:hover{background:#ffffff09}
@@ -320,7 +328,16 @@ html.compact main{padding:8px 16px 10px}
 <div class=row id=seriesSummary><div><small id=seriesAt>Latest</small><b id=seriesValue></b></div><div><small>Average</small><b id=seriesMean></b></div><div><small>Peak</small><b id=seriesHigh></b></div></div>
 <div class=row id=seriesBar><small id=seriesSpan></small><div class=group><button id=compare>Set baseline</button><button id=seriesPeak>Go to peak</button><button id=seriesLive>Latest</button></div></div>
 </div>
-<small id=baselineHint></small><div id=activityTiles></div>
+<small id=baselineHint></small>
+<div class=row><button id=comparePeriods aria-controls=periodComparison aria-expanded=false disabled>Compare periods</button></div>
+<div id=periodComparison role=region aria-labelledby=periodCompareTitle hidden>
+ <h3 id=periodCompareTitle>What changed?</h3>
+ <p id=periodCompareSummary></p>
+ <small id=periodCompareTimes></small>
+ <table id=periodCompareTable aria-label="Sample averages in two 15-second periods"><thead><tr><th scope=col>Metric</th><th scope=col>Earlier 15s</th><th scope=col>Selected 15s</th></tr></thead><tbody id=periodCompareRows></tbody></table>
+ <p>Sample averages, not a diagnosis. Each period needs at least 8 distinct readings and no gap over 4 seconds, including at its edges. Missing or stale readings are excluded. GPU timing is approximate. Temperature, game and stream measurements are not included yet.</p>
+</div>
+<div id=activityTiles></div>
 <div id=activityExtra></div>
 <p id=activityHint></p>
 </dialog>
@@ -497,7 +514,7 @@ const measure=(v,[,,unit,d=0])=>fmt(v,unit&&unit!=='%'&&unit!=='/s'?' '+unit:uni
 const scale=(n,x)=>ok(n)?n/x:undefined
 function recordSample(s){
  const stamp=Date.now(),e=s.extra||{},b=e.battery||{},sl=s.streamlabs||{},prev=samples.at(-1),threadLoads=s.loads||[]
- const p={stamp,cpu:s.cpu,user:s.user,system:s.system,ct:e.cpuTemp,gt:e.gpuTemp,load:s.gpu,renderer:s.renderer,tiler:s.tiler,threadLoads,
+ const p={stamp,sourceStamp:s.sampledAt,gpuStamp:s.sampledAt,cpu:s.cpu,user:s.user,system:s.system,ct:e.cpuTemp,gt:e.gpuTemp,load:s.gpu,renderer:s.renderer,tiler:s.tiler,threadLoads,
  level:b.level,bt:b.temp,health:b.health,cycles:b.cycles,charge:b.state,thermal:$('thermal').textContent,lowPower:e.lowPower,
  ramUsed:scale(s.memory,2**30),compressed:scale(s.compressed,2**30),swap:scale(s.swap,2**30),wired:scale(s.wired,2**30),
  down:scale(s.down,125000),up:scale(s.up,125000),downMB:scale(s.down,1e6),upMB:scale(s.up,1e6),received:s.received,sent:s.sent,links:s.links,
@@ -539,8 +556,80 @@ function savedCSV(success){
  put('saveActivity',success?'Saved ✓':'Save failed')
  setTimeout(()=>put('saveActivity','Export CSV'),2300)
 }
+// Compare two adjacent, non-overlapping 15-second windows. A UI poll is
+// not itself a new source sample. Use native timestamps and never fill gaps.
+const comparisonFields=[
+ ['cpu','CPU load','%',1],['load','GPU load','%',1],['ramLoad','Memory use','%',1],
+ ['down','Download','Mbps',1],['up','Upload','Mbps',1],['readMB','Disk read','MB/s',1],['writeMB','Disk write','MB/s',1]]
+function freshHistorySource(p){
+ return !!p&&ok(p.stamp)&&ok(p.sourceStamp)&&p.stamp-p.sourceStamp>=0&&p.stamp-p.sourceStamp<=3000
+}
+function periodAverage(rows,def,from,to){
+ const [key,,unit]=def,unique=new Map()
+ for(const p of rows){
+  if(!freshHistorySource(p)||p.sourceStamp>to)continue
+  const at=key==='load'?p.gpuStamp:p.sourceStamp,v=p[key]
+  if(!ok(at)||at<=from||at>to||p.sourceStamp-at<0||p.sourceStamp-at>3000||!ok(v)||v<0||unit==='%'&&v>100)continue
+  if(!unique.has(at))unique.set(at,v)
+ }
+ const points=[...unique].sort((a,b)=>a[0]-b[0])
+ const count=points.length
+ const times=[from,...points.map(p=>p[0]),to]
+ const covered=count>=8&&times.slice(1).every((t,i)=>t-times[i]<=4000)
+ return {count,value:covered?points.reduce((sum,p)=>sum+p[1],0)/count:null}
+}
+function compareHistoryPeriods(rows,selected){
+ if(!freshHistorySource(selected))return null
+ const end=selected.sourceStamp
+ return {end,fields:comparisonFields.map(def=>({def,earlier:periodAverage(rows,def,end-30000,end-15000),recent:periodAverage(rows,def,end-15000,end)}))}
+}
+function periodSummary(fields){
+ const changes=fields.filter(x=>x.def[2]==='%'&&ok(x.earlier.value)&&ok(x.recent.value))
+ const difference=x=>Number(x.recent.value.toFixed(1))-Number(x.earlier.value.toFixed(1))
+ changes.sort((a,b)=>Math.abs(difference(b))-Math.abs(difference(a)))
+ if(!changes.length)return 'Not enough comparable utilization readings to summarize a change.'
+ const top=changes[0],a=top.earlier.value,b=top.recent.value
+ const delta=difference(top)
+ if(!delta)return 'Comparable CPU, GPU or memory averages were unchanged at the shown precision.'
+ return 'Largest measured utilization change: '+top.def[1]+' '+(delta>0?'rose':'fell')+' from '+measure(a,top.def)+' to '+measure(b,top.def)+'.'
+}
+function setPeriodComparison(open){
+ $('periodComparison').hidden=!open
+ $('comparePeriods').setAttribute('aria-expanded',String(open))
+ put('comparePeriods',open?'Hide comparison':'Compare periods')
+}
+function drawPeriodComparison(rows,selected){
+ $('comparePeriods').disabled=!selected
+ if($('periodComparison').hidden)return
+ const result=compareHistoryPeriods(rows,selected)
+ $('periodCompareTable').hidden=!result
+ $('periodCompareRows').replaceChildren()
+ if(!result){
+  put('periodCompareSummary','This moment lacks a fresh source timestamp. Choose another recorded moment.')
+  put('periodCompareTimes','')
+  return
+ }
+ const {end,fields}=result,range=(a,b)=>sessionTime(a)+' – '+sessionTime(b)
+ put('periodCompareTimes','Earlier: '+range(end-30000,end-15000)+' · Selected: '+range(end-15000,end))
+ put('periodCompareSummary',periodSummary(fields))
+ for(const {def,earlier,recent} of fields){
+  const tr=sessionNode('tr'),head=sessionNode('th',def[1]);head.scope='row';tr.append(head)
+  for(const part of [earlier,recent]){
+   const td=sessionNode('td');td.append(sessionNode('b',ok(part.value)?measure(part.value,def):'Not enough data'),sessionNode('small',part.count+' distinct readings'));tr.append(td)
+  }
+  $('periodCompareRows').append(tr)
+ }
+}
+$('comparePeriods').onclick=()=>{
+ if(!$('periodComparison').hidden){setPeriodComparison(false);return}
+ const rows=historyWindow(),i=cursorTime?rows.findIndex(p=>p.stamp===cursorTime):rows.length-1
+ if(i<0||!rows[i])return
+ setPeriodComparison(true)
+ holdMoment(rows,i,true)
+}
 // Hold references to one window while the rolling buffer keeps collecting.
 function releaseMoment(){
+ setPeriodComparison(false)
  heldRows=null
  cursorTime=0
  $('activity').removeAttribute('data-held')
@@ -582,6 +671,7 @@ function inspectSensor(rows,i){
  put('baselineHint',baseline?'Change from '+sessionTime(baseline.stamp)+' · percentage changes shown in points':'')
  put('compare',baseline?'Clear baseline':'Set baseline')
  $('compare').disabled=!p&&!baseline
+ drawPeriodComparison(rows,p)
  activityExtra(rows,p)
  if(!p){$('seriesSlider').value=0;$('seriesSlider').removeAttribute('aria-valuetext');return}
  const span=rows.at(-1).stamp-rows[0].stamp

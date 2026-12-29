@@ -193,6 +193,67 @@ with sync_playwright() as pw:
     click('#pause')
     print('Verified desktop history focus, navigation, disabled/paused states and sticky Done')
 
+    # Compare two real recorded periods using synthetic native timestamps.
+    page.evaluate("""() => {
+        const now=Date.now,end=now()-1000
+        samples.length=0
+        try {
+            for(let i=0;i<=30;i++){
+                const t=end-30000+i*1000
+                Date.now=()=>t
+                update({sampledAt:t,chip:'Preview',cores:8,thermal:0,
+                    cpu:i<=15?30:80,gpu:40,total:16*2**30,memory:8*2**30,
+                    up:0,down:i<=15?1e6:2e6,read:1e6})
+            }
+        } finally {Date.now=now}
+    }""")
+    click('[data-panel="cpu"]')
+    click('#comparePeriods')
+    assert page.locator('#periodComparison').is_visible()
+    assert page.locator('#comparePeriods').get_attribute('aria-expanded')=='true'
+    assert page.evaluate('cursorTime===heldRows.at(-1).stamp')
+    assert page.inner_text('#periodCompareSummary')=='Largest measured utilization change: CPU load rose from 30.0% to 80.0%.'
+    assert page.locator('#periodCompareRows tr').first.locator('b').all_text_contents()==['30.0%','80.0%']
+    assert page.locator('#periodCompareRows tr').nth(4).locator('b').all_text_contents()==['0.0 Mbps','0.0 Mbps']
+    assert page.locator('#periodCompareRows tr').nth(6).locator('b').all_text_contents()==['Not enough data','Not enough data']
+    page.locator('#area').select_option('net')
+    assert 'CPU load rose' in page.inner_text('#periodCompareSummary')
+    page.set_viewport_size(dict(width=430,height=500))
+    assert page.locator('#periodComparison').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+    page.set_viewport_size(dict(width=930,height=650))
+    page.locator('#seriesSlider').focus()
+    page.keyboard.press('Home')
+    assert 'Not enough comparable' in page.inner_text('#periodCompareSummary')
+    click('#seriesLive')
+    assert page.locator('#periodComparison').is_hidden()
+    assert not page.evaluate('heldRows || cursorTime')
+    click('#activityClose')
+    assert page.evaluate("""() => {
+        const end=40000,rows=Array.from({length:31},(_,i)=>{
+            const t=end-30000+i*1000
+            return {stamp:t,sourceStamp:t,gpuStamp:t,cpu:i<=15?30:80,load:40,ramLoad:50,up:0}
+        })
+        const target=rows.at(-1),result=compareHistoryPeriods(rows,target)
+        const byKey=(r,k)=>r.fields.find(x=>x.def[0]===k)
+        const cpu=byKey(result,'cpu'),up=byKey(result,'up')
+        if(cpu.earlier.value!==30||cpu.recent.value!==80||cpu.earlier.count!==15||cpu.recent.count!==15||up.recent.value!==0)return false
+        const duplicate=compareHistoryPeriods([...rows,...rows],target)
+        if(byKey(duplicate,'cpu').recent.count!==15)return false
+        const gap=compareHistoryPeriods(rows.filter((_,i)=>i<19||i>25),target)
+        if(byKey(gap,'cpu').recent.value!==null)return false
+        const bad=rows.map((r,i)=>i>15?{...r,stamp:r.sourceStamp+5000}:r)
+        if(byKey(compareHistoryPeriods(bad,target),'cpu').recent.value!==null)return false
+        const gpuStale=rows.map(r=>({...r,gpuStamp:r.sourceStamp-7000}))
+        if(byKey(compareHistoryPeriods(gpuStale,target),'load').recent.value!==null)return false
+        const gpuDuplicate=rows.map(r=>({...r,gpuStamp:20000}))
+        if(byKey(compareHistoryPeriods(gpuDuplicate,target),'load').recent.value!==null)return false
+        if(compareHistoryPeriods(rows,{...target,sourceStamp:undefined})!==null)return false
+        const missing=rows.map(r=>({...r,ramLoad:undefined,load:undefined,cpu:undefined}))
+        if(!periodSummary(compareHistoryPeriods(missing,target).fields).startsWith('Not enough'))return false
+        return true
+    }""")
+    print('Verified period comparison, shared evidence, source freshness, gaps and missing data')
+
     # The previous storage accessibility change also ships with this branch.
     click('#storage')
     root='/Users/Preview/Library/Application Support'

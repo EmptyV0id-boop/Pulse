@@ -104,6 +104,7 @@ var refreshDrives time.Time
 func takeSample() M {
 	now := time.Now()
 	data := sample()
+	data["sampledAt"] = now.UnixMilli()
 	lastSample = data
 	stats := macStats(data)
 	if now.After(refreshDrives) {

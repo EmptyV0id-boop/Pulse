@@ -172,6 +172,63 @@ def preview(page):
     expect(el("#appList")).to_contain_text("Browser")
     el("#appVRAM").click()
     expect(el("#appList")).to_contain_text("Game")
+    # Freeze the synthetic data feed while inspecting a known 30-second history.
+    el("#pause").click()
+    page.evaluate("""() => {
+        const end=Date.now()-1000
+        samples.length=0
+        for(let i=0;i<=30;i++){
+            const t=end-30000+i*1000
+            recordSample({stamp:t,sampledAt:t,gpuSampledAt:t,cpu:i<=15?30:80,load:40,
+                memory:16*2**30,ram:8*2**30,up:0,down:i<=15?8:16,read:1e6})
+        }
+    }""")
+    el('[data-panel="cpu"]').click()
+    el('#comparePeriods').click()
+    expect(el('#periodComparison')).to_be_visible()
+    expect(el('#comparePeriods')).to_have_attribute('aria-expanded','true')
+    expect(el('#periodCompareSummary')).to_have_text('Largest measured utilization change: CPU load rose from 30.0% to 80.0%.')
+    assert el('#periodCompareRows tr').first.locator('b').all_text_contents()==['30.0%','80.0%']
+    assert el('#periodCompareRows tr').nth(4).locator('b').all_text_contents()==['0.0 Mbps','0.0 Mbps']
+    assert el('#periodCompareRows tr').nth(6).locator('b').all_text_contents()==['Not enough data','Not enough data']
+    el('#area').select_option('net')
+    expect(el('#periodCompareSummary')).to_contain_text('CPU load rose')
+    page.set_viewport_size({"width":440,"height":500})
+    assert el('#periodComparison').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+    page.set_viewport_size({"width":1152,"height":720})
+    el('#seriesSlider').focus()
+    page.keyboard.press('ArrowLeft')
+    assert page.evaluate('cursorTime===heldRows.at(-2).stamp')
+    el('#seriesLive').click()
+    expect(el('#periodComparison')).to_be_hidden()
+    assert not page.evaluate('heldRows || cursorTime')
+    el('#activityClose').click()
+    el('#pause').click()
+    assert page.evaluate("""() => {
+        const end=40000,rows=Array.from({length:31},(_,i)=>{
+            const t=end-30000+i*1000
+            return {stamp:t,sourceStamp:t,gpuStamp:t,cpu:i<=15?30:80,load:40,ramLoad:50,up:0}
+        })
+        const target=rows.at(-1),result=compareHistoryPeriods(rows,target)
+        const byKey=(r,k)=>r.fields.find(x=>x.def[0]===k)
+        const cpu=byKey(result,'cpu'),up=byKey(result,'up')
+        if(cpu.earlier.value!==30||cpu.recent.value!==80||cpu.earlier.count!==15||cpu.recent.count!==15||up.recent.value!==0)return false
+        const duplicate=compareHistoryPeriods([...rows,...rows],target)
+        if(byKey(duplicate,'cpu').recent.count!==15)return false
+        const gap=compareHistoryPeriods(rows.filter((_,i)=>i<19||i>25),target)
+        if(byKey(gap,'cpu').recent.value!==null)return false
+        const bad=rows.map((r,i)=>i>15?{...r,stamp:r.sourceStamp+5000}:r)
+        if(byKey(compareHistoryPeriods(bad,target),'cpu').recent.value!==null)return false
+        const gpuStale=rows.map(r=>({...r,gpuStamp:r.sourceStamp-7000}))
+        if(byKey(compareHistoryPeriods(gpuStale,target),'load').recent.value!==null)return false
+        const gpuDuplicate=rows.map(r=>({...r,gpuStamp:20000}))
+        if(byKey(compareHistoryPeriods(gpuDuplicate,target),'load').recent.value!==null)return false
+        if(compareHistoryPeriods(rows,{...target,sourceStamp:undefined})!==null)return false
+        const missing=rows.map(r=>({...r,ramLoad:undefined,load:undefined,cpu:undefined}))
+        if(!periodSummary(compareHistoryPeriods(missing,target).fields).startsWith('Not enough'))return false
+        return true
+    }""")
+    print('Verified Windows period comparison, source freshness, gaps and missing data')
     assert not errors, errors
     print("Windows preview passed. Synthetic data only.")
 

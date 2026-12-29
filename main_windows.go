@@ -272,6 +272,9 @@ func monitor() {
 		last = now
 		for _, src := range []*atomic.Value{&lastGPU, &extra} {
 			if v, ok := src.Load().(reading); ok && time.Since(v.when) < 7*time.Second {
+				if src == &lastGPU && v.data["load"] != nil {
+					m["gpuSampledAt"] = v.when.UnixMilli()
+				}
 				for k, x := range v.data {
 					if k == "pci" {
 						continue
