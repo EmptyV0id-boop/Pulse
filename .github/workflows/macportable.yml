@@ -50,6 +50,22 @@ jobs:
             macportable/background.png
             macportable/compact.png
             macportable/dashboard.png
+      - name: Record review build provenance
+        if: github.ref == 'refs/heads/improve/history-hint'
+        working-directory: macportable
+        run: |
+          git rev-parse HEAD > out/BUILD-COMMIT.txt
+          sha256sum -c out/SHA256.txt
+      - name: Retain review Mac archive
+        if: github.ref == 'refs/heads/improve/history-hint'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pulse-Mac-review-${{ github.sha }}
+          path: |
+            macportable/Pulse-Mac-arm64.zip
+            macportable/out/SHA256.txt
+            macportable/out/BUILD-COMMIT.txt
+          if-no-files-found: error
       - name: Release Apple silicon beta
         if: github.ref == 'refs/heads/main'
         env:
@@ -60,3 +76,43 @@ jobs:
           title="Pulse for Mac · Apple silicon ${BASH_REMATCH[1]} beta ${BASH_REMATCH[2]}"
           if gh release view "$tag" >/dev/null 2>&1; then echo "$tag already published"; exit 0; fi
           gh release create "$tag" macportable/Pulse-Mac-arm64.zip macportable/out/SHA256.txt --target "$GITHUB_SHA" --prerelease --title "$title" --notes-file macportable/README.md
+
+  windows-review:
+    if: github.ref == 'refs/heads/improve/history-hint'
+    needs: dashboards
+    permissions:
+      contents: read
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.4'
+          cache: false
+      - name: Build and test bundled reader
+        shell: pwsh
+        run: ./sensor/build.ps1
+      - name: Test and build portable Windows review copy
+        shell: bash
+        run: |
+          set -eu
+          go run ./internal/branding
+          go test ./...
+          go vet ./...
+          CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-H windowsgui -s -w" -o Pulse.exe .
+          sha256sum Pulse.exe > SHA256.txt
+          git rev-parse HEAD > BUILD-COMMIT.txt
+          sha256sum -c SHA256.txt
+      - name: Retain portable Windows review copy
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pulse-Windows-review-${{ github.sha }}
+          path: |
+            Pulse.exe
+            SHA256.txt
+            BUILD-COMMIT.txt
+            NOTICES.md
+          if-no-files-found: error
